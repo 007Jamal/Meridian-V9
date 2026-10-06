@@ -1,0 +1,25 @@
+import Link from "next/link";
+
+const groups = [
+  { label: "Work", links: [["Dashboard", "/admin"], ["Projects", "/admin/projects"], ["Meetings", "/admin/meetings"], ["Support", "/admin/support"]] },
+  { label: "Commercial", links: [["Enquiries", "/admin/inquiries"], ["Invoices", "/admin/invoices"], ["Finance", "/admin/finance"]] },
+  { label: "People", links: [["People", "/admin/people"], ["HR", "/admin/hr"], ["Permissions", "/admin/permissions"]] },
+  { label: "Content", links: [["Services", "/admin/services"], ["Portfolio", "/admin/portfolio"], ["Blog", "/admin/blog"], ["Team", "/admin/team"], ["Testimonials", "/admin/testimonials"]] },
+  { label: "Knowledge", links: [["Resource Center", "/admin/resources"]] },
+  { label: "Governance", links: [["Notifications", "/admin/notifications"], ["Audit log", "/admin/audit-log"], ["Settings", "/admin/settings"]] },
+];
+
+export default function AdminShell({ children, title = "Administration" }: { children: React.ReactNode; title?: string }) {
+  return <div className="min-h-screen bg-pale text-navy">
+    <header className="border-b border-line bg-white">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+        <div><Link href="/admin" className="font-serif text-2xl">Meridian Admin</Link><p className="text-[11px] text-gray">{title}</p></div>
+        <div className="flex gap-2"><Link href="/" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold">Public site</Link><Link href="/portal" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold">Portal</Link></div>
+      </div>
+    </header>
+    <div className="mx-auto grid max-w-7xl gap-7 px-5 py-7 lg:grid-cols-[220px_minmax(0,1fr)] sm:px-8">
+      <aside className="space-y-5">{groups.map(group => <div key={group.label}><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-gray">{group.label}</p><nav className="space-y-1">{group.links.map(([label, href]) => <Link key={href} href={href} className="block rounded-lg px-3 py-2 text-xs font-medium hover:bg-white">{label}</Link>)}</nav></div>)}</aside>
+      <main>{children}</main>
+    </div>
+  </div>;
+}

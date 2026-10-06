@@ -1,0 +1,5 @@
+import AdminShell from "@/components/admin/AdminShell";
+
+export default function AdminTablePage({ title, eyebrow, description, rows, columns }: { title: string; eyebrow?: string; description?: string; rows: Record<string, unknown>[]; columns: { key: string; label: string }[] }) {
+  return <AdminShell title={title}><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow ?? "Administration"}</p><h1 className="mt-1 font-serif text-4xl">{title}</h1>{description && <p className="mt-2 text-sm text-gray">{description}</p>}<div className="mt-7 overflow-x-auto rounded-2xl border border-line bg-white"><table className="w-full text-left text-xs"><thead><tr className="border-b border-line">{columns.map(c => <th key={c.key} className="px-4 py-3 font-semibold text-gray">{c.label}</th>)}</tr></thead><tbody>{rows.map((row, i) => <tr key={String(row.id ?? i)} className="border-b border-line last:border-0">{columns.map(c => <td key={c.key} className="px-4 py-4">{String(row[c.key] ?? "—")}</td>)}</tr>)}</tbody></table>{!rows.length && <p className="p-7 text-sm text-gray">No records yet.</p>}</div></AdminShell>;
+}
