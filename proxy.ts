@@ -6,7 +6,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  // Only contexts that actually carry an authenticated server session need a refreshed
+  // Supabase cookie: the /portal and /admin Server Components (they cannot write cookies
+  // themselves) and the API surface. Public marketing pages are static/ISR and do not read
+  // the session, so excluding them removes a Supabase round-trip from every public request
+  // and keeps those responses CDN-cacheable. The auth callback creates its own client.
+  matcher: ["/portal/:path*", "/admin/:path*", "/api/:path*"],
 };

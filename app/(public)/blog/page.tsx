@@ -41,6 +41,7 @@ export default async function BlogPage() {
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-24">
+      <Link href="/" className="mb-8 inline-flex text-sm font-semibold text-accent hover:underline">← Back to home</Link>
       <div className="mx-auto mb-14 max-w-[640px] text-center">
         <p className="mb-3.5 flex items-center justify-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">
           <span className="inline-block h-px w-4 bg-accent" /> Blog

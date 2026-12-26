@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://meridiansolutions.agency";
+// Canonical production hostname. The apex domain 308-redirects to www, so every
+// canonical/OG/sitemap/JSON-LD URL must use www to avoid pointing at a redirect.
+export const SITE_URL = "https://www.meridiansolutions.agency";
 export const SITE_NAME = "Meridian Solutions";
 export const DEFAULT_TITLE = "Custom Software & Digital Solutions";
 export const DEFAULT_DESCRIPTION =
