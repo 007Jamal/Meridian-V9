@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 60 — Prepare an isolated restore drill without claiming recovery evidence
+
+### BUILD-047 — Add a non-executing backup/recovery plan review
+
+- **Before:** the recovery page listed restore readiness and evidence needs but provided no place to prepare a scoped drill plan. Treating the checklist as proof of backups or initiating a restore would exceed the verified evidence and current structure-first boundary.
+- **Plan:** allow a non-sensitive service/scope and planned restore checkpoints, make the isolated non-production target explicit, and keep recording and execution disabled. State that backup coverage and recovery objectives remain unknown. Add a browser regression for planning, validation and absence of writes.
+- **Result:** `VERIFIED`, plan only. The focused browser regression confirms empty checkpoint validation, an isolated non-production plan, explicit unknown backup/no-restore status, disabled recording and no mutation requests. The production build, TypeScript check and all 119 unit tests pass. Schedule/coverage, approved RPO/RTO, restore and audit evidence remain open.
+
+---
+
 ## Phase 59 — Prepare privacy-request intake without identifiers
 
 ### BUILD-046 — Add a no-PII local handling-plan review

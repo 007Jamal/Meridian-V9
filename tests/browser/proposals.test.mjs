@@ -212,6 +212,26 @@ test("privacy request preparation plans data handling without collecting identif
   assert.deepEqual(writes, []);
 });
 
+test("restore drill preparation keeps backups unverified and cannot execute a restore", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/recovery`);
+  await page.getByRole("heading", { name: "Prepare a restore drill", exact: true }).waitFor();
+  await page.getByLabel("Service or system in scope").fill("Client portal");
+  await page.getByLabel("Proposed non-sensitive scope").fill("Isolated restore rehearsal for core portal records.");
+  await page.getByRole("button", { name: "Review restore plan" }).click();
+  await page.getByRole("alert").filter({ hasText: "Select at least one recovery checkpoint" }).waitFor();
+  await page.getByLabel("Restore into an isolated non-production environment").check();
+  await page.getByLabel("Verify authentication, authorization boundaries and data consistency").check();
+  await page.getByRole("button", { name: "Review restore plan" }).click();
+  await page.getByRole("status").filter({ hasText: "backup coverage remains unknown, no restore was run" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Record restore drill unavailable" }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);

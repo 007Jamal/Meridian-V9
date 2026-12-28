@@ -28,6 +28,8 @@ Admin incident response now has a local Minor/Major/Critical draft with detectio
 
 The privacy request workspace now lets an authorized reviewer prepare request type, provisional data area, non-identifying next steps and planned checkpoints. It never collects requester identifiers and explicitly labels identity, authority, deadline, ownership and retention as unverified or unrecorded. Review and submission stay disconnected; lifecycle, approved procedure and retention acceptance remain open.
 
+The backup/recovery workspace now supports local planning for an isolated restore drill, including backup-source, encryption, access-boundary, data-consistency, recovery-measurement and cleanup checks. It does not infer a configured backup, set RPO/RTO, or run a restore; the record action remains unavailable until an approved runbook and evidence source are integrated.
+
 The Admin notification review now uses a deterministic 25-row page and an explicit safe projection for recipient, body, priority and stored read/dismissal state. It does not send notifications or mutate their state. **This increment has not yet been tested or built.** Delivery workers, read/dismissal authorization, preferences, audit/outbox and provider acceptance remain open.
 
 The Admin audit log now has deterministic 25-row paging, explicit query failure states and a projection that omits before/after state, IP addresses and session identifiers. It remains read only. **This increment has not yet been tested or built.** Append-only enforcement, deployed RLS, event completeness and governance workflow acceptance remain open.
