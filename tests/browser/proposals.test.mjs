@@ -87,6 +87,31 @@ test("permission decisions require the assigned non-requester and stay local unt
   assert.deepEqual(writes, []);
 });
 
+test("project task preparation requires a client title for shared work and never saves or assigns", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950?tab=delivery`);
+  await page.getByRole("heading", { name: "Prepare a delivery task", exact: true }).waitFor();
+  await page.getByLabel("Milestone").selectOption({ label: "Design review" });
+  await page.getByLabel("Visibility").selectOption("client");
+  await page.getByLabel("Internal task title").fill("Review booking flow");
+  const clientTitle = page.getByLabel("Client-facing title");
+  await clientTitle.fill("Confirm the booking experience");
+  await page.getByLabel("Description").fill("Review the booking flow with the project team.");
+  await page.getByLabel("Due date").fill("2026-03-20");
+  await page.getByRole("button", { name: "Review task preparation" }).click();
+  await page.getByRole("status").filter({ hasText: "no task was saved, assigned or shared" }).waitFor();
+  assert.equal(await page.getByText("Review booking flow", { exact: true }).count(), 1);
+  assert.equal(await page.getByText("Confirm the booking experience", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Save task unavailable" }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit task preparation" }).click();
+  assert.equal(await clientTitle.inputValue(), "Confirm the booking experience");
+  assert.deepEqual(writes, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);

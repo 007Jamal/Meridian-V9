@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 55 — Prepare project tasks with explicit client visibility
+
+### BUILD-042 — Add a milestone-linked task review that cannot save
+
+- **Before:** the project delivery tab listed existing milestones and tasks but had no task preparation surface. Reusing an unverified generic mutation could omit the project/milestone contract, confuse internal and client-facing titles, or accidentally publish a client-visible task.
+- **Plan:** permit local preparation only for project managers; require a loaded project milestone, separate internal and client-facing titles, require the client title for client visibility, and keep task creation, assignment, scheduling and sharing disabled. Add an offline browser check for that boundary.
+- **Result:** `VERIFIED`, structural review only. The task form appears only with `projects.manage`, requires a milestone read for the current project, and requires a distinct client-facing title before client visibility can be reviewed. Offline browser coverage confirms the internal/client title separation, local review, disabled save and no mutation request. The production build, TypeScript check and 119 unit tests pass. No task was assigned, persisted or shared; database/RLS, assignee scope and availability checks remain open.
+
+---
+
 ## Phase 54 — Prepare permission decisions with no self-approval
 
 ### BUILD-041 — Add an assigned-approver decision review state
