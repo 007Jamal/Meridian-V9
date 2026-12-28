@@ -4,7 +4,7 @@ import { services } from "@/lib/services-data";
 import { absoluteUrl } from "@/lib/seo";
 import { publishedSitemapItems } from "@/lib/public-sitemap-policy";
 
-const publicPages = ["/", "/services", "/portfolio", "/about", "/blog", "/contact", "/privacy", "/terms"];
+const publicPages = ["/", "/services", "/portfolio", "/about", "/blog", "/faq", "/contact", "/privacy", "/terms"];
 
 async function getPublishedContent() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

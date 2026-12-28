@@ -33,6 +33,10 @@ const publicRoutes: Record<string, { title: string; description: string }> = {
     description:
       "Insights on software development, SaaS, ecommerce, websites, technology and building digital products.",
   },
+  "/faq": {
+    title: "Frequently Asked Questions",
+    description: "Answers about Meridian Solutions services, project delivery, pricing, support and client security.",
+  },
   "/contact": {
     title: "Start a Project",
     description:

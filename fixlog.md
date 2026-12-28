@@ -45,6 +45,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a permission-gated local portfolio review for the fields present in public rendering, require a distinct concept/client-work classification, reject client attribution on concepts, label evidence unverified, and keep persistence/publication disabled.
 - **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 133 unit tests pass; focused offline browser coverage confirms concept/client classification, unverified evidence, disabled publication and no mutation requests. No portfolio item or public route changed. Client approval, source evidence, uniqueness, media, versioning, cache and live RLS acceptance remain open.
 
+## Phase 72 — Public FAQ route and internal links
+
+### BUILD-059 — Share the existing FAQ source across homepage and dedicated route
+
+- **Before:** the homepage had nine static questions but no dedicated FAQ route. Footer links went to the home anchor; the route was absent from sitemap/robots metadata.
+- **Plan:** extract the existing FAQ copy once, reuse its accessible accordion on `/faq`, add canonical page metadata and navigation links, include the route in sitemap and robots, and verify route/crawl discoverability without SQL.
+- **Result:** `VERIFIED`. Production build and TypeScript pass; all 133 unit tests pass; focused browser coverage confirms `/faq` renders the shared questions, has canonical metadata, and appears in the sitemap. The mobile and desktop header/footer use the route. No database or CMS write was added; public FAQ content remains the existing static source.
+
 ## Phase 66 — Bound and validate public sitemap content
 
 ### BUILD-053 — Keep published sitemap entries deterministic and URL safe

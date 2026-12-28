@@ -53,6 +53,19 @@ test("public sitemap keeps canonical static routes when content reads fail", asy
   assert.equal(xml.includes("/admin"), false);
 });
 
+test("public FAQ page is discoverable and uses the shared home questions", async t => {
+  const page = await authenticatedPage(t);
+  const response = await page.request.get(`${origin}/faq`);
+  assert.equal(response.status(), 200);
+  const html = await response.text();
+  assert.match(html, /Frequently asked questions/);
+  assert.match(html, /How is pricing determined\?/);
+  assert.match(html, /Start a project|Contact Meridian/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.meridiansolutions\.agency\/faq"/);
+  const sitemap = await (await page.request.get(`${origin}/sitemap.xml`)).text();
+  assert.match(sitemap, /https:\/\/www\.meridiansolutions\.agency\/faq/);
+});
+
 test("Admin service draft is validated locally and cannot change public content", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];
