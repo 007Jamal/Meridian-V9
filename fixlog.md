@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 148 — Preserve project context in support preparation
+
+### FIXLOG-004 — Keep the originating project visible on draft review
+
+- **Before:** `/portal/support/new?project=…` verified and displayed a project name while drafting, but the review step dropped that context.
+- **Plan:** preserve the verified project title on the unsent support review, label it as draft context rather than a saved link, and add browser coverage. Do not create a support case or send data.
+- **Result:** `VERIFIED`. The production build and TypeScript check passed. The focused browser test confirmed the verified project title remains visible on the unsent review and no support case write occurs. The field is informational draft context; no durable association or submission is implied.
+
 ## Phase 147 — Gate support reply preparation by case status
 
 ### BUILD-131 — Add internal next action and close preparation on terminal cases

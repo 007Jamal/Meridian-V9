@@ -1055,6 +1055,8 @@ test("enquiry and support preparations retain edits but never submit, notify or 
   await page.getByLabel("Describe your request",{exact:true}).fill("Please clarify the proposed kickoff schedule.");
   await page.getByRole("button",{name:"Review request",exact:true}).click();
   await page.getByRole("heading",{name:"Review your support request",exact:true}).waitFor();
+  await page.getByText("Project context for this draft",{exact:true}).waitFor();
+  await page.getByText("Website delivery",{exact:true}).waitFor();
   assert.equal(await page.getByRole("button",{name:"Send support request",exact:true}).isDisabled(),true);
   assert.deepEqual(writes,[]);
 });
