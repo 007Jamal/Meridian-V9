@@ -1035,6 +1035,27 @@ test("Admin record details show only safe notification, audit, catalog and grant
   assert.deepEqual(writes, []);
 });
 
+test("Admin governance lists use bounded pages and safe record projections", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  const cases = [
+    ["/admin/notifications", "Project update", "notifications", "NOTIFICATION-ENTITY-SECRET"],
+    ["/admin/audit-log", "project.updated", "audit_log", "AUDIT-BEFORE-SECRET"],
+    ["/admin/permissions", "projects.edit", "permission_requests", "PERMISSION-REQUEST-PRIVATE-SECRET"],
+    ["/admin/permissions/catalog", "Edit projects", "permissions", "PERMISSION-PRIVATE-SECRET"],
+    ["/admin/permissions/grants", "projects.edit", "permission_grants", "GRANT-PRIVATE-SECRET"],
+  ];
+  for (const [path, title, table, forbidden] of cases) {
+    await page.goto(`${origin}${path}`);
+    await page.getByRole("heading", { name: title, exact: true }).waitFor();
+    assert.equal(await page.getByRole("region", { name: `${table === "audit_log" ? "Audit log" : table === "permissions" ? "Permission catalog" : table === "permission_requests" ? "Permission requests" : table === "permission_grants" ? "Permission grant records" : "Notifications"} records` }).count(), 1);
+    assert.equal((await page.content()).includes(forbidden), false, `${table} should omit private fields`);
+  }
+  assert.deepEqual(writes, []);
+});
+
 test("employee and contractor lifecycle reviews stay local and preserve their distinct checkpoints", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

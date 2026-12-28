@@ -197,14 +197,14 @@ globalThis.fetch = async (input, init) => {
   if(url.pathname==="/rest/v1/permission_requests"){
     const id=url.searchParams.get("id")?.slice(3);
     const records=[
-      {id:ref(4200),requester_id:clientId,permission_key:"projects.edit",request_type:"temporary",scope_type:"project",scope_id:ref(950),reason:"Need to update project delivery dates for this assignment.",status:"pending",requested_starts_at:timestamp,requested_expires_at:null,current_approver_id:founderId,resolved_at:null,resolution_note:null},
+      {id:ref(4200),requester_id:clientId,permission_key:"projects.edit",request_type:"temporary",scope_type:"project",scope_id:ref(950),reason:"Need to update project delivery dates for this assignment.",status:"pending",requested_starts_at:timestamp,requested_expires_at:null,current_approver_id:founderId,resolved_at:null,resolution_note:null,private:"PERMISSION-REQUEST-PRIVATE-SECRET"},
       {id:ref(4201),requester_id:founderId,permission_key:"finance.manage",request_type:"temporary",scope_type:"global",scope_id:null,reason:"Need temporary finance access to review a task.",status:"pending",requested_starts_at:timestamp,requested_expires_at:null,current_approver_id:founderId,resolved_at:null,resolution_note:null},
     ];
     return response(communicationPage(records.filter(record=>!id||record.id===id),url.searchParams));
   }
-  if(url.pathname==="/rest/v1/permission_grants")return response(url.searchParams.get("id")==="eq."+adminGrant.id?[adminGrant]:[]);
-  if(url.pathname==="/rest/v1/permissions")return response(url.searchParams.get("key")==="eq."+adminPermission.key?[adminPermission]:[]);
-  if(url.pathname==="/rest/v1/audit_log")return response(url.searchParams.get("id")==="eq."+adminAuditEvent.id?[adminAuditEvent]:[]);
+  if(url.pathname==="/rest/v1/permission_grants")return response(communicationPage(url.searchParams.has("id")?(url.searchParams.get("id")==="eq."+adminGrant.id?[adminGrant]:[]):[adminGrant],url.searchParams));
+  if(url.pathname==="/rest/v1/permissions")return response(communicationPage(url.searchParams.has("key")?(url.searchParams.get("key")==="eq."+adminPermission.key?[adminPermission]:[]):[adminPermission],url.searchParams));
+  if(url.pathname==="/rest/v1/audit_log")return response(communicationPage(url.searchParams.has("id")?(url.searchParams.get("id")==="eq."+adminAuditEvent.id?[adminAuditEvent]:[]):[adminAuditEvent],url.searchParams));
   if(url.pathname==="/rest/v1/employee_records"||url.pathname==="/rest/v1/contractor_engagements"){
     if(url.searchParams.get("offset")==="50")return response({message:"Offline HR unavailable"},503);
     return response(communicationPage(url.pathname.endsWith("employee_records")?employees:engagements,url.searchParams));

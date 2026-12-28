@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 75 — Verify Admin governance list projections
+
+### BUILD-062 — Cover bounded notification, audit and permission registers
+
+- **Before:** the bounded Admin notification, audit, permission request, catalog and grant lists had no single browser regression proving that their registered records rendered while fixture-only private fields stayed omitted and the pages remained read only.
+- **Plan:** extend the offline provider fixtures for list routes and cover all five authenticated Admin pages. Verify the expected safe record appears, private fixture-only sentinels do not render, and the browser sends no mutations. Keep live database and RLS claims separate.
+- **Result:** `VERIFIED`, offline coverage only. Production build and TypeScript pass; all 135 unit tests pass; the complete browser suite ran 80 cases with one failure caused by a temporary shared Portal notification fixture addition. After removing that addition, the affected Portal notification regression and new five-page governance-list regression both pass. No live database, grant effectiveness, delivery, audit completeness or RLS behavior is claimed.
+
 ## Phase 67 — Service content preparation
 
 ### BUILD-054 — Add local service copy and enquiry mapping review
