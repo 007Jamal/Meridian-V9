@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 46 — Restore application foundation CI
+
+### BUILD-033 — Preserve support-case title narrowing in its DTO
+
+- **Before:** GitHub Actions failed the foundation job's TypeScript step in both support list and detail routes because `supportCaseRecord` returned a nullable title even after validating it as a string. The database job passed. Every push to the open pull request triggered another workflow email.
+- **Plan:** preserve the existing runtime validation and express the narrowed title/status/priority types in the safe support-case projection. Keep nullability for optional description/client update fields.
+- **Result:** `APPLIED`, type-contract correction only. The validated required values now remain typed as non-null. `npm test` passes (102 tests), `next typegen` passes, `npm run typecheck -- --incremental false` passes, and `git diff --check` passes. No database or provider operation ran; browser tests/build were not run for this correction. GitHub Actions still needs to confirm the pushed revision.
+
 ## Phase 45 — AI provider response bounds
 
 ### BUILD-032 — Cap provider response bytes before parsing
