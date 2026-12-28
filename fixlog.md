@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 115 — Validate permission request review records
+
+### BUILD-102 — Reject malformed governance references and requested dates
+
+- **Before:** permission request records validate the request and requester IDs but pass through current approver and scope IDs as arbitrary strings. Keys, scope type, reason, status, resolution note and requested/resolved dates are also not bounded or validated before the governance detail uses them.
+- **Plan:** enforce the permission-key format and known scope types shown by the request UI, validate optional UUID and timestamp fields against the recovered schema, enforce form-consistent text bounds and ensure an optional requested expiry follows its start. Add policy tests while leaving submission, approval, grants and SQL disconnected.
+- **Result:** `VERIFIED` locally. Permission request records now validate requester/approver/scope UUIDs, key syntax, supported scope, bounded request/reason/status/resolution text, parseable optional timestamps and chronological requested windows. Malformed records fail closed. All 183 unit tests, the production build, and focused browser coverage for assigned-approver, self-review and no-write behavior pass; `git diff --check` passes. No request, approval, grant, database row or SQL changed; deployed RLS and governance transactions remain open.
+
 ## Phase 114 — Suggest the client time zone during call preparation
 
 ### BUILD-101 — Pre-fill an editable browser-detected time zone

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {personRecord,employmentRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord} from "../lib/admin-operations-policy.ts";
+import {personRecord,employmentRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord} from "../lib/admin-operations-policy.ts";
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 const employee={id:id(3),departmentId:id(3100),relationship:"employee",superAdmin:false,manage:false,engagementCurrent:false};
 const resource={id:id(3500),title:"Guide",audience:"staff",department_id:null,status:"published",created_by:id(1),version_number:2,requires_acknowledgement:true,content:"Approved content"};
@@ -10,6 +10,13 @@ test("support case projection bounds text and validates nullable relationship id
   assert.equal(JSON.stringify(record).includes("PRIVATE"),false);
   for(const fields of [{title:"x".repeat(161)},{status:"x".repeat(81)},{priority:"x".repeat(41)},{description:"x".repeat(5001)},{client_facing_message:"x".repeat(2001)},{client_id:"not-a-uuid"},{project_id:"not-a-uuid"}])assert.throws(()=>supportCaseRecord({id:id(1300),title:"Support",status:"open",priority:"normal",...fields}));
   assert.throws(()=>supportCaseRecord({id:id(1300),title:"   ",status:"open",priority:"normal"}));
+});
+test("permission request projection validates scoped IDs, approver and requested review dates",()=>{
+  const base={id:id(4200),requester_id:id(3),permission_key:"projects.edit",request_type:"request",scope_type:"project",scope_id:id(950),reason:"Edit project milestones for the assigned delivery team.",status:"pending",requested_starts_at:"2026-03-10T10:00:00Z",requested_expires_at:"2026-03-20T10:00:00Z",current_approver_id:id(1),resolved_at:null,resolution_note:null};
+  const record=permissionRequestRecord(base);
+  assert.equal(record.scopeId,id(950));assert.equal(record.currentApproverId,id(1));assert.equal(record.status,"pending");
+  for(const fields of [{requester_id:"bad"},{scope_id:"bad"},{current_approver_id:"bad"},{permission_key:"Finance.manage"},{permission_key:"x".repeat(101)},{scope_type:"all"},{reason:" "},{reason:"x".repeat(1001)},{requested_starts_at:"not-a-date"},{requested_expires_at:"2026-03-01T00:00:00Z"},{resolved_at:"not-a-date"},{resolution_note:"x".repeat(2001)}])assert.throws(()=>permissionRequestRecord({...base,...fields}));
+  assert.equal(permissionRequestRecord({...base,scope_type:"global",scope_id:null,requested_starts_at:null,requested_expires_at:null}).scopeId,null);
 });
 test("directory and HR projections preserve distinct role/relationship data without compensation or private fields",()=>{
   const person=personRecord({id:id(5),role:"staff",relationship_type:"contractor",employment_status:"active",private:"SECRET"});
