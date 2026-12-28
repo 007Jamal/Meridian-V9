@@ -5,6 +5,16 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 66 — Bound and validate public sitemap content
+
+### BUILD-053 — Keep published sitemap entries deterministic and URL safe
+
+- **Before:** the sitemap read all published blog/portfolio rows without a result limit, accepted arbitrary slug values and passed malformed timestamps into sitemap output. Static pages also received a fresh build-time `lastModified` without evidence.
+- **Plan:** bound published reads, validate/deduplicate slug paths and dates, omit unsupported timestamps, keep static routes available when a content query fails, and add focused policy tests.
+- **Result:** `VERIFIED`. Production build and TypeScript pass; all 123 unit tests pass; focused route-level browser coverage confirms canonical static sitemap entries remain available when both published-content reads fail. Pure-policy tests verify a 5,000-row bound, lowercase URL-safe slugs, stable deduplication, newest valid content dates and omission of invalid dates. Static pages and service routes no longer receive a fabricated current `lastModified`. Live published-content behavior and database policy are not asserted.
+
+---
+
 ## Phase 65 — Preserve exact values and read states in Admin invoices
 
 ### BUILD-052 — Eliminate float conversion and empty-on-error invoice reads

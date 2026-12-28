@@ -192,6 +192,8 @@ globalThis.fetch = async (input, init) => {
     ...["staff.view","communication.view","resources.view"].map(permission_key=>({role_key:"staff",permission_key})),
     {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
   ],url.searchParams));
+  if(url.pathname==="/rest/v1/blog_posts")return response({message:"Offline blog sitemap unavailable"},503);
+  if(url.pathname==="/rest/v1/portfolio_projects")return response({message:"Offline portfolio sitemap unavailable"},503);
   if(url.pathname==="/rest/v1/permission_requests"){
     const id=url.searchParams.get("id")?.slice(3);
     const records=[

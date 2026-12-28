@@ -39,6 +39,20 @@ async function authenticatedPage(t, id = "00000000-0000-4000-8000-000000000001")
   return page;
 }
 
+test("public sitemap keeps canonical static routes when content reads fail", async t => {
+  const page = await authenticatedPage(t);
+  const response = await page.request.get(`${origin}/sitemap.xml`);
+  assert.equal(response.status(), 200);
+  const xml = await response.text();
+  assert.match(xml, /https:\/\/www\.meridiansolutions\.agency\//);
+  assert.match(xml, /https:\/\/www\.meridiansolutions\.agency\/about/);
+  assert.match(xml, /https:\/\/www\.meridiansolutions\.agency\/blog<\/loc>/);
+  assert.match(xml, /https:\/\/www\.meridiansolutions\.agency\/portfolio<\/loc>/);
+  assert.equal(xml.includes("/blog/offline-blog-post"), false);
+  assert.equal(xml.includes("/portfolio/offline-project"), false);
+  assert.equal(xml.includes("/admin"), false);
+});
+
 test("AI usage policy preparation validates and reviews locally without sending a mutation", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];
