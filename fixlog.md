@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 25 — Permission catalog structure
+
+### BUILD-012 — Add bounded catalog review
+
+- **Before:** permission requests had list/detail views but no bounded catalog browse for the registered keys and sensitivity labels.
+- **Plan:** retain governance access, read recovered catalog columns only, page 25 deterministically, and make clear that metadata grants no access.
+- **Result:** `APPLIED`, structure only. Added a paged catalog review with key/name/domain/description/sensitivity fields. No request or grant writes. Tests/build not run; catalog visibility policy, approval, grant lifecycle and live RLS remain open.
+
+---
+
 ## Phase 24 — Permission request details
 
 ### BUILD-011 — Add scoped request detail review
