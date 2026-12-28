@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
     const { data: profile } = await service.from("profiles").select("email,full_name").eq("id", notification.recipient_id).maybeSingle();
     const apiKey = process.env.RESEND_API_KEY;
-    const from = process.env.RESEND_FROM_EMAIL;
+    const from = process.env.RESEND_FROM_EMAIL?.trim() || process.env.CONTACT_FROM_EMAIL?.trim();
     if (!profile?.email || !apiKey || !from) {
       await service.from("notification_deliveries").update({ status: "failed", error_message: "Email delivery configuration is unavailable." }).eq("id", delivery.id);
       results.push({ id: delivery.id, status: "failed" });
