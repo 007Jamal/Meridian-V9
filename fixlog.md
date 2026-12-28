@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 157 — Centralize permission decision preparation rules
+
+### BUILD-139 — Unit-test assigned, pending and non-self decision eligibility
+
+- **Before:** the permission detail component checked pending status, current approver assignment and self-review inline. Browser coverage exercised the main path, but those governance rules had no reusable pure policy tests for unassigned/mismatched approvers or terminal statuses.
+- **Plan:** extract eligibility and bounded recommendation-reason validation into a pure preparation policy, keep the server permission gate and local-only UI, and cover self-review, assignment, pending status, decision values and reason bounds. Do not record a decision, issue a grant, or claim database governance enforcement.
+- **Result:** `VERIFIED` locally. `permissionDecisionEligibility` centralizes non-self requester, pending-state, current-approver and assigned-reviewer requirements; `preparePermissionDecision` validates approve/decline and trims a 10–1,000-character reason. The existing Admin detail uses this policy while retaining its server permission gate and disabled record action. All 219 unit tests, TypeScript, the production build and the focused permission decision browser case pass; the browser case confirms self-review is blocked and no writes occur. This is local preparation only, not a durable approval chain or database enforcement.
+
 ## Phase 156 — Validate permission grant timestamps
 
 ### BUILD-138 — Fail closed on malformed grant dates

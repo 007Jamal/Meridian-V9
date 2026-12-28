@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-
-type Decision = "approve" | "decline";
+import { permissionDecisionEligibility, preparePermissionDecision, type PermissionDecision } from "@/lib/permission-decision-preparation-policy";
 
 export default function PermissionDecisionPreparation({
   requesterId,
@@ -15,44 +14,30 @@ export default function PermissionDecisionPreparation({
   reviewerId: string;
   status: string;
 }) {
-  const [decision, setDecision] = useState<Decision | null>(null);
+  const [decision, setDecision] = useState<PermissionDecision | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
-  const normalizedStatus = status.trim().toLowerCase();
-  const selfApproval = requesterId === reviewerId;
-  const assignedReviewer = Boolean(approverId && approverId === reviewerId);
-  const pending = normalizedStatus === "pending";
-  const canPrepare = pending && assignedReviewer && !selfApproval;
+  const eligibility = permissionDecisionEligibility({ requesterId, approverId, reviewerId, status });
 
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canPrepare) return;
-    if (!decision) {
-      setError("Choose whether to recommend approval or decline before reviewing this preparation.");
-      setReviewing(false);
-      return;
-    }
-    if (reason.trim().length < 10) {
-      setError("Enter at least 10 characters explaining this proposed decision.");
+    const result = preparePermissionDecision({ eligible: eligibility.eligible, decision, reason });
+    if (!result.ok) {
+      setError(result.error);
       setReviewing(false);
       return;
     }
     setError("");
+    setDecision(result.draft.decision);
+    setReason(result.draft.reason);
     setReviewing(true);
   }
 
-  if (!canPrepare) {
-    const explanation = selfApproval
-      ? "You cannot review your own permission request. A different approver must handle it."
-      : !pending
-        ? `This request is ${status}; decision preparation is available only while its status is pending.`
-        : !approverId
-          ? "No current approver is assigned. Route this request through its approval chain before preparing a decision."
-          : "You are not the current assigned approver for this request.";
+  if (!eligibility.eligible) {
     return <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 sm:p-7" aria-labelledby="permission-decision-heading">
       <h2 id="permission-decision-heading" className="font-serif text-2xl text-navy">Decision preparation unavailable</h2>
-      <p className="mt-3 text-sm leading-7 text-gray">{explanation}</p>
+      <p className="mt-3 text-sm leading-7 text-gray">{eligibility.reason}</p>
       <p className="mt-3 text-sm leading-7 text-gray">A request or proposed decision does not grant access. The approved review chain, grant issuance and audit transaction are not connected here.</p>
     </section>;
   }

@@ -16,6 +16,8 @@ Client referral status labels trim surrounding whitespace before applying the sa
 
 The exact Admin grant detail now provides a permission-gated, local revocation review with a required reason for records not already revoked or expired. Recording stays disabled; grant effectiveness, atomic revocation, audit and deployed RLS remain unverified.
 
+Permission decision preparation now uses a pure policy for pending status, exact current-approver assignment, no self-review, and bounded approve/decline recommendation reasons. The Admin screen remains local-only with recording disabled; this unit-tested policy does not implement the approval chain, durable decision, grant issuance or database governance rules.
+
 The Admin payment register now links each bounded payment record to `/admin/payments/[id]`, which reads only the fields already used by the register and makes the linked invoice/milestone and recorded amount/status/date easy to review. The page omits provider metadata and has no mutation controls; a recorded status/date still does not prove settlement or receipt issuance.
 
 The Admin reconciliation register now lets `finance.manage` users prepare an in-browser investigation plan tied to one of the current bounded records, choosing an evidence area and writing an internal rationale/next step. It deliberately omits event details and exact amount comparisons until their transport is verified; it cannot resolve or settle anything. This preparation is not an investigation record or audit evidence.
