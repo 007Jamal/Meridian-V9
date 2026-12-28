@@ -31,6 +31,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add an authorized read-only FAQ list, distinguish query failure from no records across public CMS lists, order bounded results by known display/update fields, and alias the verified team title column.
 - **Result:** `APPLIED`, read-only review. Added `/admin/faqs`, added query failure messaging and accessible table headers to shared Admin content lists, and corrected the team title selection. No content writes or publication behavior changed. Tests/build not run; pagination beyond the bounded 100-row lists, editing, consent and public rendering acceptance remain open.
 
+## Phase 35 — Support response preparation
+
+### BUILD-022 — Separate client replies from internal follow-up
+
+- **Before:** Admin support detail showed the case and disabled its update action, but offered no structured way to prepare a response while preserving the client/internal boundary.
+- **Plan:** add an in-memory response preparation with independent client-facing and internal fields, validation, a review step and clear disabled persistence/sending state.
+- **Result:** `APPLIED`, preparation only. The detail route now supports review of both distinct fields and states that nothing is stored, sent or transitioned. Tests/build not run. Assignment/scope, workflow transactions, audit, notification delivery and live acceptance remain open.
+
 ## Phase 31 — Safe settings review
 
 ### BUILD-018 — Stop rendering raw setting values

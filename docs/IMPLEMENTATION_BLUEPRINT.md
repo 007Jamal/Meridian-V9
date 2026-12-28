@@ -46,6 +46,8 @@ Admin now has a permission-gated, read-only SEO review screen for bounded `seo_m
 
 The public CMS review now includes FAQs, query failures appear separately from empty lists, and the team query uses the verified `professional_title` column. FAQ, blog, service, portfolio, team and testimonial reads remain bounded and read-only; the edit/publish workflows are not complete. **This increment has not yet been tested or built.** Pagination beyond 100 records, testimonial consent, edits and publication acceptance remain open.
 
+Admin support case detail now has an unsaved response preparation with separate client-facing and internal fields, character limits and an explicit review step. Its disabled save/send action cannot change case status or dispatch a message. **This increment has not yet been tested or built.** Assignment, status transitions, audit, notification delivery and client-side acceptance remain open.
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.
