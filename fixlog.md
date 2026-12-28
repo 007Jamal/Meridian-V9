@@ -21,6 +21,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a bounded local preparation/review panel for those four fields, keep the recorded status visible and unchanged, make saving disabled, and test that browser review produces no mutation request. Add field validation tests and update the enquiry backlog evidence.
 - **Result:** `VERIFIED` locally. Admins with CRM manage access can validate and preview bounded client wording, internal explanation, reason and a required next action. The recorded status stays unchanged and the save control is disabled. All 141 unit tests and 88 browser tests pass, as do the production build, TypeScript and `git diff --check`. Browser coverage confirms no mutation request. No enquiry data, audit event or notification was changed; the status transition map and durable write remain open.
 
+## Phase 90 — Reconcile workflow write evidence
+
+### BUILD-077 — Replace stale B03 status-write claims
+
+- **Before:** blueprint B03 said transition extras could override the approved state and that project/commercial/generic resource editors directly set project status. Current source instead validates transition fields, writes the validated state after permitted extras, uses shared record-write policy in those editors, and has existing policy tests for status/actor protection.
+- **Plan:** verify current transition/write policy, affected Admin routes and regression tests; mark application-layer controls as addressed while keeping database enforcement and unruled-table/specialized endpoint review open. Correct B03 without asserting live RLS or full workflow completion.
+- **Result:** `VERIFIED` against current source and regression coverage. The transition payload puts the validated state after allowlisted context; project, commercial and generic resource edit routes call `parseRecordWrite`; the focused workflow policy suite passes all 15 tests, including state/actor overwrite attempts. `git diff --check` passes. No database policy or live workflow was changed or verified. Direct database writes, tables without workflow rules and specialized endpoint coverage remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap
