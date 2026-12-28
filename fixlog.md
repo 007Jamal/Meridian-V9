@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 103 — Specify payment and referral acceptance contracts
+
+### BUILD-090 — Define Paystack, idempotency and referral gates
+
+- **Before:** the blueprint listed Paystack initialization, webhook settlement, refunds and referral attribution as open items, but did not collect the end-to-end acceptance contract in one place. This risked treating the existing payment/referral screens or recorded statuses as proof of provider processing.
+- **Plan:** document server-authoritative checkout, raw-body signature validation, durable duplicate handling, exact settlement, atomic receipt creation, separate refund/reconciliation evidence, approved referral terms and attribution, and sandbox/staging acceptance cases. Keep current checkout disabled and referral programme inactive; do not add speculative SQL, credentials or provider mutations.
+- **Result:** `VERIFIED` as a documentation contract in `docs/IMPLEMENTATION_BLUEPRINT.md`. Reviewed the route/schema mapping and existing disabled/inactive UI; `git diff --check` passes. The focused offline payment register, referral terms and invoice history browser cases pass (3/3). This does not connect Paystack, create referral codes, alter SQL, verify live RLS, settle/refund a payment or prove provider acceptance.
+
 ## Phase 102 — Verify scoped project change request preparation
 
 ### BUILD-089 — Give impact controls explicit accessible names
