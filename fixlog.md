@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 42 — AI operations preparation
+
+### BUILD-029 — Add provider, context, usage and escalation workspace
+
+- **Before:** the architecture requires provider-agnostic AI with DeepSeek first, strict context boundaries, balance/usage controls and human escalation; Admin had no AI operations destination.
+- **Plan:** add a permission-gated preparation route that defines those dependencies and acceptance evidence without claiming live configuration or connecting mutations/provider calls.
+- **Result:** `APPLIED`, preparation only. Added `/admin/ai` under Work navigation with provider/model, audience/context, usage/balance and human-escalation contracts. It reads no settings and performs no provider request or write. `git diff --check` passes; tests/build not run. Operational API authorization, provider integration, ledger, alerts, escalation and staging acceptance remain open.
+
 ## Phase 32 — Public legal page readiness
 
 ### BUILD-019 — Replace internal legal paste-in placeholders

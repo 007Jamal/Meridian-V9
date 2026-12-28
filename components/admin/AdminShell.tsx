@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const groups = [
-  { label: "Work", links: [["Dashboard", "/admin"], ["Projects", "/admin/projects"], ["Meetings", "/admin/meetings"], ["Communication", "/admin/communications"], ["Support", "/admin/support"]] },
+  { label: "Work", links: [["Dashboard", "/admin"], ["Projects", "/admin/projects"], ["Meetings", "/admin/meetings"], ["Communication", "/admin/communications"], ["Support", "/admin/support"], ["AI operations", "/admin/ai"]] },
   { label: "Commercial", links: [["Lifecycle", "/admin/commercial"], ["Enquiries", "/admin/inquiries"], ["Proposals", "/admin/proposals"], ["Agreements", "/admin/agreements"], ["Invoices", "/admin/invoices"], ["Activation", "/admin/activations"], ["Finance", "/admin/finance"]] },
   { label: "People", links: [["People", "/admin/people"], ["HR", "/admin/hr"], ["Permission requests", "/admin/permissions"], ["Permission catalog", "/admin/permissions/catalog"], ["Grant records", "/admin/permissions/grants"]] },
   { label: "Content", links: [["Services", "/admin/services"], ["Portfolio", "/admin/portfolio"], ["Blog", "/admin/blog"], ["FAQs", "/admin/faqs"], ["Team", "/admin/team"], ["Testimonials", "/admin/testimonials"], ["SEO review", "/admin/seo"]] },
