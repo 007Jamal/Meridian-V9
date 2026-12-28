@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AiProviderError, evaluateAiUsage, providerCredentialReady, readBoundedJson, tokenCount, validMessages } from "../lib/ai/provider-core.ts";
+import { AiProviderError, aiContextAllowed, evaluateAiUsage, providerCredentialReady, readBoundedJson, tokenCount, validMessages } from "../lib/ai/provider-core.ts";
 
 test("AI input validation enforces role, message count, per-message and total bounds", () => {
   assert.equal(validMessages([{ role: "user", content: " hello " }]), true);
@@ -74,4 +74,31 @@ test("AI usage gate reserves the full request budget and honors critical/warning
   assert.equal(evaluateAiUsage(critical).reason, "critical_balance");
   const warning = usageInput(); warning.balance.amountMinor = 50_000;
   assert.deepEqual(evaluateAiUsage(warning), { allowed: true, status: "warning" });
+});
+
+const contextActor = (overrides = {}) => ({ profileId: "profile-a", role: "client", permissions: [], organizationIds: ["org-a"], projectIds: ["project-a"], departmentId: null, ...overrides });
+const contextRecord = (overrides = {}) => ({ visibility: "client", published: false, clientVisible: true, internalVisible: false, ownerProfileId: "profile-a", organizationId: null, projectId: null, departmentId: null, ...overrides });
+
+test("public AI may use published public context but no private or unpublished record", () => {
+  assert.equal(aiContextAllowed("public", contextActor({ profileId: null, role: null }), contextRecord({ visibility: "public", published: true })), true);
+  assert.equal(aiContextAllowed("public", contextActor({ profileId: null, role: null }), contextRecord({ visibility: "client", published: true })), false);
+  assert.equal(aiContextAllowed("public", contextActor({ profileId: null, role: null }), contextRecord({ visibility: "public", published: false })), false);
+});
+
+test("client AI context requires client role, client visibility and every recorded owner scope", () => {
+  assert.equal(aiContextAllowed("client", contextActor(), contextRecord()), true);
+  assert.equal(aiContextAllowed("client", contextActor({ role: "staff" }), contextRecord()), false);
+  assert.equal(aiContextAllowed("client", contextActor(), contextRecord({ clientVisible: false })), false);
+  assert.equal(aiContextAllowed("client", contextActor(), contextRecord({ ownerProfileId: "profile-b" })), false);
+  assert.equal(aiContextAllowed("client", contextActor(), contextRecord({ organizationId: "org-b" })), false);
+  assert.equal(aiContextAllowed("client", contextActor(), contextRecord({ projectId: "project-b" })), false);
+});
+
+test("internal AI context requires an internal role, explicit permission and matching assignment", () => {
+  const staff = contextActor({ role: "staff", permissions: ["ai.internal_context"], departmentId: "dept-a" });
+  assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "internal", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), true);
+  assert.equal(aiContextAllowed("internal", contextActor({ role: "admin", permissions: [] }), contextRecord({ visibility: "internal", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), false);
+  assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "internal", internalVisible: true, ownerProfileId: null, departmentId: "dept-b" })), false);
+  assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "hr", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), false);
+  assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "finance", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), false);
 });

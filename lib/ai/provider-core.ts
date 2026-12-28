@@ -115,3 +115,41 @@ export function evaluateAiUsage(input: AiUsageGateInput): AiUsageGateDecision {
   if (usage.conversationTokens + reservation > policy.conversationTokenLimit) return { allowed: false, reason: "conversation_limit" };
   return { allowed: true, status: balance.amountMinor <= policy.warningBalanceMinor ? "warning" : "normal" };
 }
+
+export type AiContextAudience = "public" | "client" | "internal";
+export type AiContextActor = {
+  profileId: string | null;
+  role: "super_admin" | "admin" | "staff" | "client" | null;
+  permissions: readonly string[];
+  organizationIds: readonly string[];
+  projectIds: readonly string[];
+  departmentId: string | null;
+};
+export type AiContextRecord = {
+  visibility: "public" | "client" | "internal" | "hr" | "finance" | "restricted";
+  published: boolean;
+  clientVisible: boolean;
+  internalVisible: boolean;
+  ownerProfileId: string | null;
+  organizationId: string | null;
+  projectId: string | null;
+  departmentId: string | null;
+};
+
+export function aiContextAllowed(audience: AiContextAudience, actor: AiContextActor, record: AiContextRecord) {
+  if (record.visibility === "public") return record.published;
+  if (audience === "public" || !actor.profileId) return false;
+  if (audience === "client") {
+    if (actor.role !== "client" || record.visibility !== "client" || !record.clientVisible) return false;
+    const scoped = record.ownerProfileId !== null || record.organizationId !== null || record.projectId !== null;
+    return scoped
+      && (record.ownerProfileId === null || record.ownerProfileId === actor.profileId)
+      && (record.organizationId === null || actor.organizationIds.includes(record.organizationId))
+      && (record.projectId === null || actor.projectIds.includes(record.projectId));
+  }
+  if (!["super_admin", "admin", "staff"].includes(actor.role ?? "") || !actor.permissions.includes("ai.internal_context") || record.visibility !== "internal" || !record.internalVisible) return false;
+  const hasScope = record.projectId !== null || record.departmentId !== null;
+  return hasScope
+    && (record.projectId === null || actor.projectIds.includes(record.projectId))
+    && (record.departmentId === null || actor.departmentId === record.departmentId);
+}
