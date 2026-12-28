@@ -37,6 +37,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a permission-gated local preview for public attribution, relationship context and quote; reject contact details; display consent as unverified; keep saving and publication disabled; verify no writes.
 - **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 131 unit tests pass; focused offline browser coverage confirms consent remains unverified, save/publication are disabled and no mutation requests occur. No testimonial record or public change was made. Durable consent versioning and authorized publication remain open.
 
+## Phase 71 — Portfolio evidence and classification
+
+### BUILD-058 — Review concept and delivered work separately
+
+- **Before:** Admin Portfolio exposed only a list. The public reader distinguishes concepts from client work, but there was no preparation path to preview that classification, public client attribution or SEO metadata. Client consent and source evidence were not established.
+- **Plan:** add a permission-gated local portfolio review for the fields present in public rendering, require a distinct concept/client-work classification, reject client attribution on concepts, label evidence unverified, and keep persistence/publication disabled.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 133 unit tests pass; focused offline browser coverage confirms concept/client classification, unverified evidence, disabled publication and no mutation requests. No portfolio item or public route changed. Client approval, source evidence, uniqueness, media, versioning, cache and live RLS acceptance remain open.
+
 ## Phase 66 — Bound and validate public sitemap content
 
 ### BUILD-053 — Keep published sitemap entries deterministic and URL safe

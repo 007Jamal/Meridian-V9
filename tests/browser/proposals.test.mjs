@@ -134,6 +134,28 @@ test("Admin testimonial preparation keeps consent unverified and prevents public
   assert.deepEqual(mutations, []);
 });
 
+test("Admin portfolio draft distinguishes concept work and keeps publication unavailable", async t => {
+  const page = await authenticatedPage(t);
+  const mutations = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) mutations.push(request.url());
+  });
+  await page.goto(`${origin}/admin/portfolio/new`);
+  await page.getByRole("heading", { name: "Prepare portfolio entry", exact: true }).waitFor();
+  await page.getByLabel("Project title").fill("Clinic Booking Experience");
+  await page.getByLabel("URL slug").fill("clinic-booking-experience");
+  await page.getByLabel("Project classification").selectOption("concept");
+  await page.getByLabel("Industry").fill("Healthcare");
+  await page.getByLabel("Portfolio summary").fill("A concept exploration of clinic scheduling and patient booking workflows.");
+  await page.getByLabel("Case study description").fill("This concept explores how a clinic could make appointment scheduling clearer for staff and patients. It is design exploration only and does not represent delivered client work or measured outcomes.");
+  await page.getByRole("button", { name: "Review portfolio draft" }).click();
+  await page.getByRole("status").filter({ hasText: "Consent and source verification are unverified" }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Clinic Booking Experience", exact: true }).count(), 1);
+  assert.equal(await page.getByText("Concept project", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Publish unavailable" }).isDisabled(), true);
+  assert.deepEqual(mutations, []);
+});
+
 test("AI usage policy preparation validates and reviews locally without sending a mutation", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];
