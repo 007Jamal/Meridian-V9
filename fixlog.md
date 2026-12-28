@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 98 — Add a read-only payment reconciliation register
+
+### BUILD-085 — Review recorded reconciliation events without implying settlement
+
+- **Before:** the recovered schema includes `payment_reconciliation_events`, but Admin had no dedicated register. Provider event IDs, notes, amount-comparison precision, RLS and resolution semantics are not verified; Paystack settlement and idempotent webhook behavior remain open.
+- **Plan:** add a `finance.view`-gated, bounded read-only register using only event ID, optional payment ID, recorded status and dates. Omit provider-event IDs, notes, actors and amount comparisons; show errors distinctly from empty; add projection tests and Finance navigation. Keep resolution and settlement disconnected.
+- **Result:** `VERIFIED` locally. `/admin/reconciliation` reads at most 25 records plus a lookahead from the recovered table and validates IDs/dates before display. The projection omits notes, actor/provider-event identities and both amounts; the page provides no mutation controls and says recorded status is not proof of webhook or settlement verification. The complete 156-unit-test suite and production build pass; a standalone TypeScript check passes after the build. No browser-specific route test, SQL change, live database verification or provider operation was performed. Deployed RLS, exact amount transport, signed Paystack verification, duplicate-event protection, atomic resolution/settlement and staging acceptance remain open.
+
 ## Phase 88 — Require recorded client review before project completion
 
 ### BUILD-075 — Block generic completion transitions
