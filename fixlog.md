@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 101 — Show scoped PM leave evidence
+
+### BUILD-088 — Gate and bound project PM leave checks
+
+- **Before:** project team detail showed primary/backup PM names but no coverage evidence. The `leave_records` schema has profile/date/status fields; absence of leave is not a complete availability signal and leave reasons are HR-private.
+- **Plan:** in the project Team tab, check only approved leave overlapping the current UTC date for the assigned primary/backup PMs, and only after `hr.view` authorization. Omit leave reason/type/approver, cap query rows, distinguish unavailable from no matching record, and explicitly state that no leave does not confirm availability. Add fail-closed policy tests.
+- **Result:** `VERIFIED` locally. The Team tab checks only assigned primary/backup PMs, requires `hr.view`, reads a bounded projection without leave reason/type/approver, rejects foreign or malformed leave rows, and distinguishes unknown, unassigned, approved leave and no matching leave. It explicitly says no matching leave does not confirm availability. All 162 unit tests and the production build (including Next's TypeScript stage) pass. No browser-specific project fixture, live HR/project RLS or availability-calendar check was run. Workload, future coverage and live access evidence remain open.
+
 ## Phase 100 — Review project change requests safely
 
 ### BUILD-087 — Add a bounded Admin change request register
