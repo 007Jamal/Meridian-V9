@@ -70,6 +70,7 @@ const adminNotification={...notification,id:ref(4100),recipient_id:clientId,titl
 const adminAuditEvent={id:ref(4101),action:"project.updated",target_table:"projects",target_id:ref(950),summary:"A project delivery field was updated.",created_at:timestamp,before_state:{secret:"AUDIT-BEFORE-SECRET"},after_state:{secret:"AUDIT-AFTER-SECRET"},ip_address:"AUDIT-IP-SECRET",session_id:"AUDIT-SESSION-SECRET"};
 const adminPermission={key:"projects.edit",name:"Edit projects",domain:"projects",description:"Update project delivery details.",is_sensitive:false,internal:"PERMISSION-PRIVATE-SECRET"};
 const adminGrant={id:ref(4102),user_id:clientId,permission_key:"projects.edit",grant_type:"temporary",scope_type:"project",scope_id:ref(950),starts_at:timestamp,expires_at:null,revoked_at:null,reason:"Assigned delivery support.",created_at:timestamp,internal:"GRANT-PRIVATE-SECRET"};
+const financePayment={id:ref(880),amount:"9007199254740993.01",currency:"NGN",status:"success",provider:"paystack",provider_reference:"FINANCE-REFERENCE-SECRET",paid_at:timestamp,created_at:timestamp};
 const clientNotifications = [notification,
  {...notification,id:ref(1801),title:"Action needed",priority:"urgent",body:"Review your account update.",action_url:"javascript:alert(1)",read_at:null},
  {...notification,id:ref(1802),recipient_id:ref(4),title:"FOREIGN-NOTIFICATION-SECRET",read_at:null},
@@ -347,8 +348,12 @@ globalThis.fetch = async (input, init) => {
       const rows=reference==="offline-foreign"?[{...payment,client_id:ref(4)}]:reference==="offline-no-invoice"?[{...payment,invoice_id:ref(999)}]:reference==="offline-unmatched"?[{...payment,id:ref(871)}]:reference==="offline-ok"?[payment]:[];
       return response(request.headers.get("accept")?.includes("object+json")?rows[0]??null:rows);
     }
+    if(!url.searchParams.has("invoice_id"))return response([financePayment]);
     return response({code:"42501",message:"permission denied for table payments"},403);
   }
+  if(url.pathname==="/rest/v1/refunds")return response({message:"Offline refund queue unavailable"},503);
+  if(url.pathname==="/rest/v1/expenses")return response([{id:ref(881),amount:0.1,currency:"NGN",status:"pending",category:"hosting",created_at:timestamp}]);
+  if(url.pathname==="/rest/v1/financial_adjustments")return response([{id:ref(882),amount:"12.50",currency:"USD",status:"recorded",adjustment_type:"credit",created_at:timestamp}]);
   if (url.pathname === "/rest/v1/inquiries") {
     if ([...url.searchParams.values()].some(value => value.includes("provider-unavailable"))) return response({ message: "Offline enquiry error" }, 503);
     const offset = Number(url.searchParams.get("offset") ?? 0);

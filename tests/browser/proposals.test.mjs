@@ -904,6 +904,20 @@ test("employee and contractor lifecycle reviews stay local and preserve their di
   assert.deepEqual(writes, []);
 });
 
+test("Admin finance keeps decimal values exact and separates query failures from empty sections", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/finance`);
+  await page.getByRole("heading", { name: "Financial operations", exact: true }).waitFor();
+  await page.getByText("NGN 9,007,199,254,740,993.01", { exact: false }).waitFor();
+  assert.equal((await page.content()).includes("FINANCE-REFERENCE-SECRET"), false);
+  await page.getByRole("alert").filter({ hasText: "Refund queue unavailable" }).waitFor();
+  await page.getByText("Exact amount unavailable", { exact: false }).waitFor();
+  await page.getByText("USD 12.50", { exact: false }).waitFor();
+  assert.equal(await page.getByText("No records were returned for this section.", { exact: true }).count(), 0);
+  assert.deepEqual(writes, []);
+});
+
 test("failed or foreign notification reads do not masquerade as a caught-up inbox", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/notifications?page=3`);

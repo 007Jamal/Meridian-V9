@@ -5,6 +5,16 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 64 — Make Admin finance reads fail visibly and preserve exact decimals
+
+### BUILD-051 — Replace empty-on-error and floating-point financial display
+
+- **Before:** Admin Finance interpreted failed payment/refund/expense/adjustment reads as empty lists and formatted monetary values via `Number`, which could hide access failures or alter decimal amounts.
+- **Plan:** show query failure per section, distinguish unavailable from genuinely empty, preserve valid decimal strings without float conversion, reject fractional numeric payloads as insufficient for exact rendering, and verify the page remains read only.
+- **Result:** `VERIFIED`. Production build, TypeScript, 121 unit tests and the complete 59-case offline browser file pass. Browser evidence confirms the Admin Finance page preserves an exact decimal string above JavaScript's safe integer range, rejects a fractional numeric payload as imprecise, shows the failed refund read as unavailable, keeps other sections visible, omits provider references, and sends no writes. No settlement, refund, expense, adjustment or reconciliation was performed. Exact-value transport for numeric JSON, live RLS and finance provider acceptance remain open.
+
+---
+
 ## Phase 63 — Verify employee and contractor lifecycle preparation
 
 ### BUILD-050 — Cover stage-specific HR review boundaries
