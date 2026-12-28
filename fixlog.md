@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 80 — Make deployment smoke checks assert route behavior
+
+### BUILD-067 — Fail smoke checks on redirects and incorrect public metadata
+
+- **Before:** `scripts/verify-deployment.mjs` treated every 2xx/3xx response as passing and only printed headers; it did not verify route content, content type, canonical paths or indexability.
+- **Plan:** require exact HTTP 200 for each public route, expected content type and marker, canonical host/path and indexable robots metadata for HTML, robots/sitemap content, and a present cache-control header. Keep redirect mode manual so a redirect cannot pass unnoticed. Add mocked failure coverage and run the script on the local production server.
+- **Result:** `VERIFIED` for the local smoke contract. All 138 unit tests and three focused smoke-check tests pass; typecheck passes. The local production server passed all 11 public routes. The local response still reports `private, no-cache, no-store` for Blog and Portfolio; this remains a route-caching/performance follow-up, and the script currently checks cache-header presence rather than a policy value. No external deployment was contacted.
+
 ## Phase 79 — Verify Admin CMS register boundaries
 
 ### BUILD-066 — Cover bounded content lists and private-field omission
