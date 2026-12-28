@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 86 — Match HR review context to recorded status
+
+### BUILD-073 — Avoid onboarding review for active records
+
+- **Before:** employee and contractor lifecycle checklists always opened at onboarding/engagement preparation, even when the underlying record status was `active`; unrecognized non-active states also looked like onboarding.
+- **Plan:** default only the verified `active` value to active review; leave other states without a chosen stage and require an explicit selection before any checklist can be reviewed. Cover both active and unknown-state behavior offline without writing lifecycle evidence.
+- **Result:** `VERIFIED` locally. Production build and TypeScript pass; browser coverage confirms active employees open active review, a pending fixture requires explicit stage selection, and contractors can still prepare closeout checkpoints. The complete unit suite passes all 139 tests. No employment state, access, assignment or HR evidence changed; deployed status semantics and lifecycle transactions remain open.
+
 ## Phase 85 — Confirm enquiry receipt accurately
 
 ### BUILD-072 — Show the saved enquiry reference without claiming email delivery

@@ -1217,7 +1217,7 @@ test("employee and contractor lifecycle reviews stay local and preserve their di
   await page.goto(`${origin}/admin/hr/employees/00000000-0000-4000-8000-000000003300`);
   await page.getByRole("heading", { name: "EMP-001", exact: true }).waitFor();
   assert.equal((await page.content()).includes("HR-PAYROLL-SECRET"), false);
-  await page.getByLabel("Review stage").selectOption("active");
+  assert.equal(await page.getByLabel("Review stage").inputValue(), "active");
   await page.getByLabel("Current role and department reviewed").check();
   await page.getByRole("button", { name: "Review checklist", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "no checklist evidence was saved, and no employment status or access changed" }).waitFor();
@@ -1226,6 +1226,17 @@ test("employee and contractor lifecycle reviews stay local and preserve their di
   await page.getByRole("button", { name: "Edit preparation", exact: true }).click();
   assert.equal(await page.getByLabel("Review stage").inputValue(), "active");
   assert.equal(await page.getByLabel("Current role and department reviewed").isChecked(), true);
+
+  await page.goto(`${origin}/admin/hr/employees/00000000-0000-4000-8000-000000003327`);
+  await page.getByRole("heading", { name: "EMP-028", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Review stage").inputValue(), "");
+  await page.getByRole("button", { name: "Review checklist", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "Choose the lifecycle stage you want to prepare" }).waitFor();
+  assert.equal(await page.getByRole("checkbox").count(), 0);
+  await page.getByLabel("Review stage").selectOption("start");
+  await page.getByLabel("Employment terms and start date reviewed").check();
+  await page.getByRole("button", { name: "Review checklist", exact: true }).click();
+  await page.getByText("Onboarding preparation", { exact: true }).waitFor();
 
   await page.goto(`${origin}/admin/hr/contractors/00000000-0000-4000-8000-000000003400`);
   await page.getByRole("heading", { name: "Contractor engagement", exact: true }).waitFor();
