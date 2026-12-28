@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 99 — Prepare scoped client change requests
+
+### BUILD-086 — Review change impacts without implying approval
+
+- **Before:** the Portal project detail had delivery review and support links but no project change-request route. The existing API insert accepts only title, description and reason even though the recovered model also contains scope, cost and timeline impacts; transactional approval, idempotency and live RLS are unverified.
+- **Plan:** add a project-scoped Portal preparation route using the existing ownership-checked project reader. Collect the requested change, reason and client-reported scope/cost/timing assessment; validate and review the draft in memory. Keep submission disabled, preserve the current API behavior, and add policy tests plus architecture/backlog documentation.
+- **Result:** `VERIFIED` locally. The new route validates the project through `getPortalProject`; the local form reviews bounded text and explicit impact responses but sends no request. The Admin or Client record is not created or approved. All 158 unit tests, the production build (including Next's TypeScript stage), a standalone TypeScript check and `git diff --check` pass. No browser-specific route test, SQL change, live database check or external operation was performed. Database/RLS, transaction/idempotency, impact semantics and durable client-visible workflow remain open.
+
 ## Phase 98 — Add a read-only payment reconciliation register
 
 ### BUILD-085 — Review recorded reconciliation events without implying settlement
