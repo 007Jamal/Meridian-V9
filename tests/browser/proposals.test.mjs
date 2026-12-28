@@ -442,6 +442,33 @@ test("project task preparation requires a client title for shared work and never
   assert.deepEqual(writes, []);
 });
 
+test("project template outline stays in preparation until template storage and copy rules are verified", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/projects/templates`);
+  await page.getByRole("heading", { name: "Project delivery templates", exact: true }).waitFor();
+  await page.getByLabel("Template name").fill("Client portal launch");
+  await page.getByLabel("Service or delivery type").fill("Web platform delivery");
+  await page.getByLabel("Client outcome").fill("Deliver an accessible portal with scoped project updates and billing records.");
+  await page.getByLabel(/Milestone sequence/).fill("Discovery and scope\nDesign review\nBuild and acceptance");
+  await page.getByLabel(/Starter tasks/).fill("Confirm access boundaries\nReview responsive screens\nPrepare handover notes");
+  await page.getByLabel(/Team-role coverage/).fill("Primary project manager\nBackup project manager\nProduct designer\nDelivery engineer");
+  await page.getByLabel("Client visibility guidance").fill("Share approved milestone names, dates and client-ready updates only.");
+  await page.getByLabel("Version rationale").fill("Initial outline for structured delivery planning.");
+  await page.getByRole("button", { name: "Review template outline", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "no template was saved, approved or copied into a project" }).waitFor();
+  await page.getByText("Discovery and scope", { exact: true }).waitFor();
+  await page.getByText("Backup project manager", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save template unavailable", exact: true }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit template outline", exact: true }).click();
+  assert.equal(await page.getByLabel("Template name").inputValue(), "Client portal launch");
+  assert.deepEqual(writes, []);
+
+  const client = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await client.goto(`${origin}/admin/projects/templates`);
+  await client.getByRole("heading", { name: "Permission required", exact: true }).waitFor();
+});
+
 test("project updates keep private context separate from the client message and never send it", async t => {
   const page = await authenticatedPage(t);
   const writes = [];

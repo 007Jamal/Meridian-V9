@@ -37,6 +37,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** inspect the referenced routes, auth actions, package scripts, CI workflow and migration inventory; rewrite only claims contradicted by current source and distinguish local/offline coverage from end-to-end or staging acceptance. No application or database changes.
 - **Result:** `VERIFIED` by source inspection. The coverage matrix and route plan now acknowledge existing lifecycle review screens, password/email-link/configured Google sign-in, recovery/invite routes, the project detail workspace, tests and GitHub Actions. They distinguish that source from complete transactional lifecycle, provider configuration acceptance, durable writes, production migration release and staging proof. `git diff --check` passes; no application or database behavior changed.
 
+## Phase 128 — Prepare reusable project delivery templates
+
+### BUILD-115 — Structure milestone, task and team outlines before persistence
+
+- **Before:** project workspaces display existing milestones and tasks and can prepare a single task locally, but no project delivery template preparation route was present. Template versioning/copy semantics and persistence schema are not reconciled.
+- **Plan:** add a `projects.manage`-gated local template outline for service/outcome, milestone sequence, starter tasks, team-role coverage, client visibility and version rationale. Validate line counts, lengths and duplicates; leave save/copy unavailable. Add focused policy and browser coverage; do not modify SQL or active projects.
+- **Result:** `VERIFIED` locally. `/admin/projects/templates` is gated by `projects.manage`, links from Admin Projects/navigation, and validates template name/service/outcome, bounded unique milestone/task/role lists, client visibility guidance and version rationale. The browser review confirms the draft stays local, save remains disabled and client access is denied. All 195 unit tests, typecheck, production build and the focused browser flow pass. Blueprint and structure-first docs record persistence/versioning/copy rules as open; no active project or database state changed.
+
 ## Phase 123 — Stop persisting raw contact IP addresses
 
 ### BUILD-110 — Retain transient anti-abuse use without raw inquiry storage
