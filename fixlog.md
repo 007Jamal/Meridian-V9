@@ -5,13 +5,21 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 81 — Cache public Blog and Portfolio first pages
+
+### BUILD-068 — Set and enforce shared cache for public listing roots
+
+- **Before:** the page data reads had a 300-second Next cache, but production-server HTML for `/blog` and `/portfolio` still returned `private, no-cache, no-store` because pagination query handling made each route dynamic. The deployment smoke checker only required a cache header to exist.
+- **Plan:** apply a shared 300-second response policy only to the exact first-page public listing routes, leave query-string variants and detail/private routes uncached, and make the deployment smoke check assert `s-maxage=300`.
+- **Result:** `VERIFIED` locally. The production build passed and the local production server passed all 11 smoke routes. Bare Blog/Portfolio returned `public, s-maxage=300, stale-while-revalidate=60`; `?page=2` remained `private, no-cache, no-store`. The full unit suite passed (139 tests), and focused browser coverage confirms public read-error states remain visible. No staging/CDN, live database, or deployment was tested; cache invalidation and measured Core Web Vitals remain open.
+
 ## Phase 80 — Make deployment smoke checks assert route behavior
 
 ### BUILD-067 — Fail smoke checks on redirects and incorrect public metadata
 
 - **Before:** `scripts/verify-deployment.mjs` treated every 2xx/3xx response as passing and only printed headers; it did not verify route content, content type, canonical paths or indexability.
 - **Plan:** require exact HTTP 200 for each public route, expected content type and marker, canonical host/path and indexable robots metadata for HTML, robots/sitemap content, and a present cache-control header. Keep redirect mode manual so a redirect cannot pass unnoticed. Add mocked failure coverage and run the script on the local production server.
-- **Result:** `VERIFIED` for the local smoke contract. All 138 unit tests and three focused smoke-check tests pass; typecheck passes. The local production server passed all 11 public routes. The local response still reports `private, no-cache, no-store` for Blog and Portfolio; this remains a route-caching/performance follow-up, and the script currently checks cache-header presence rather than a policy value. No external deployment was contacted.
+- **Result:** `VERIFIED` for the local smoke contract. All 138 unit tests and three focused smoke-check tests pass; typecheck passes. The local production server passed all 11 public routes. At that phase the local response still reported `private, no-cache, no-store` for Blog and Portfolio and the checker only required header presence; Phase 81 records the verified follow-up. No external deployment was contacted.
 
 ## Phase 79 — Verify Admin CMS register boundaries
 

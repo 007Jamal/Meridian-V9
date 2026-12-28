@@ -41,17 +41,19 @@ test("deployment verification fails on redirects and invalid public metadata or 
     const route = deploymentRoutes.find(item => url.endsWith(item.path));
     assert.ok(route);
     if (route.path === "/blog") return responseFor(route, { status: 308 });
+    if (route.path === "/portfolio") return responseFor(route, { cache: "private, no-cache, no-store, max-age=0" });
     if (route.path === "/faq") return responseFor(route, { canonicalPath: "/about", robots: "noindex, nofollow" });
     if (route.path === "/contact") return responseFor(route, { cache: "" });
     return responseFor(route);
   }, line => output.push(line));
 
   assert.equal(result.ok, false);
-  assert.equal(result.failures, 3);
+  assert.equal(result.failures, 4);
   assert.ok(output.some(line => line.includes("expected 200, received 308")));
   assert.ok(output.some(line => line.includes("canonical path/origin mismatch")));
   assert.ok(output.some(line => line.includes("blocks indexing")));
   assert.ok(output.some(line => line.includes("cache-control header missing")));
+  assert.ok(output.some(line => line.includes("expected shared cache s-maxage=300")));
 });
 
 test("deployment verification rejects non-origin input without making requests", async () => {
