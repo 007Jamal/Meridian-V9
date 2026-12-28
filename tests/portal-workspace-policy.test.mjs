@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {portalOwnerFilter,portalOwnsRecord,projectEnquiry,projectSupportCase,projectReviewContext,publicOrganization,prepareClientRequest,prepareDeliveryResponse,portalPage} from "../lib/portal-workspace-policy.ts";
+import {portalOwnerFilter,portalOwnsRecord,projectEnquiry,projectSupportCase,supportFollowUpAllowed,prepareSupportFollowUp,projectReviewContext,publicOrganization,prepareClientRequest,prepareDeliveryResponse,portalPage} from "../lib/portal-workspace-policy.ts";
 const user="00000000-0000-4000-8000-000000000002",org="00000000-0000-4000-8000-000000001100";
 const scope={userId:user,organizations:[org]};
 test("client ownership requires the authenticated subject or current organization membership, never an email match",()=>{
@@ -17,6 +17,15 @@ test("client projections remove internal workflow, routing, actor and triage fie
   const support=projectSupportCase({id:user,title:"Support",status:"open",...privateFields});
   assert.equal(enquiry.status,"Update pending");assert.equal(JSON.stringify({enquiry,support}).includes("SECRET"),false);
   assert.equal(projectEnquiry({id:user,status:"new"}).status,"Received");
+  assert.equal(support.followUpAllowed,true);
+  assert.equal(projectSupportCase({id:user,title:"Support",status:"closed"}).followUpAllowed,false);
+});
+test("support follow-up preparation is bounded and only open states allow a reply draft",()=>{
+  for(const status of ["open","in progress","waiting_for_client","waiting on client","escalated"])assert.equal(supportFollowUpAllowed(status),true);
+  for(const status of ["resolved","closed","cancelled","unknown",null])assert.equal(supportFollowUpAllowed(status),false);
+  assert.equal(prepareSupportFollowUp({message:" short "}).ok,false);
+  assert.deepEqual(prepareSupportFollowUp({message:"  Please share another update.  "}),{ok:true,draft:{message:"Please share another update."}});
+  assert.equal(prepareSupportFollowUp({message:"x".repeat(2001)}).ok,false);
 });
 test("organization links exclude executable schemes and credential-bearing URLs",()=>{
   for(const website_url of ["javascript:alert(1)","data:text/html,hi","https://user:password@example.invalid"]){assert.equal(publicOrganization({id:org,name:"Company",website_url}).website,null);}

@@ -1077,10 +1077,19 @@ test("organizations and support expose shared client context without internal ro
   await page.getByText("new.member@example.invalid",{exact:true}).waitFor();
   assert.equal(await page.getByRole("button",{name:"Send request unavailable",exact:true}).isDisabled(),true);
   await page.goto(`${origin}/portal/support`);
-  assert.equal(await page.getByRole("region",{name:"Support results"}).getByRole("link").count(),2);
+  assert.equal(await page.getByRole("region",{name:"Support results"}).getByRole("link").count(),3);
   await page.getByRole("heading",{name:"Delivery question",exact:true}).click();
   await page.getByRole("heading",{name:"Your support request",exact:true}).waitFor();
   const html=await page.content();for(const secret of ["SUPPORT-PRIVATE-SECRET","INTERNAL-TRIAGE","00000000001399","FOREIGN-SUPPORT-SECRET"])assert.equal(html.includes(secret),false);
+  await page.getByLabel("Your follow-up",{exact:true}).fill("Could you confirm whether the project lead has reviewed the delivery question?");
+  await page.getByRole("button",{name:"Review follow-up",exact:true}).click();
+  await page.getByRole("heading",{name:"Review your follow-up",exact:true}).waitFor();
+  await page.getByRole("status").filter({hasText:"not sent or saved"}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Send follow-up unavailable",exact:true}).isDisabled(),true);
+  await page.goto(`${origin}/portal/support/00000000-0000-4000-8000-000000001304`);
+  await page.getByRole("heading",{name:"Closed support case",exact:true}).waitFor();
+  await page.getByText("This case is not open for a follow-up",{exact:false}).waitFor();
+  assert.equal(await page.getByLabel("Your follow-up",{exact:true}).count(),0);
   assert.deepEqual(writes,[]);
 });
 

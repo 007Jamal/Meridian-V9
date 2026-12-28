@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 149 — Prepare client follow-ups on open support cases
+
+### BUILD-132 — Add status-gated client follow-up review
+
+- **Before:** clients could read a case and Meridian's update, but had no case-scoped place to prepare a follow-up; terminal cases also needed a clear closed state.
+- **Plan:** allow local follow-up preparation only for recognized active statuses, bound and review the message, keep sending disabled and verify open/closed behavior plus no writes in offline browser coverage. Do not create a conversation row, change case status, notify staff or alter SQL.
+- **Result:** `VERIFIED` locally. Open cases have a bounded local review; resolved, closed, cancelled and unknown states show the closed-form message. Unit tests cover state normalization and length bounds; the focused browser regression confirms the open review, terminal-case gate and no write requests. TypeScript and the production build pass. Sending, conversation history, routing and notification delivery remain unavailable.
+
 ## Phase 148 — Preserve project context in support preparation
 
 ### FIXLOG-004 — Keep the originating project visible on draft review
