@@ -21,6 +21,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** display only secret-binding presence plus explicit implementation/acceptance states in the finance-gated page. Add a pure presence test and offline browser assertions; never render the credential, call Paystack, enable checkout or write payment records.
 - **Result:** `VERIFIED` locally. `/admin/payments` shows only whether `PAYSTACK_SECRET_KEY` is present (the value stays hidden) and separately labels checkout, signed webhook, atomic settlement/receipt and sandbox acceptance as unavailable or unverified. All 193 unit tests, typecheck, `npm run check:env`, production build and the focused Admin payment browser flow pass. Browser coverage confirms the readiness content, private-field omission, client denial and zero writes. No provider call, payment write or SQL change occurred.
 
+## Phase 126 — Reconcile incident and recovery coverage
+
+### BUILD-113 — Distinguish local response preparation from operational evidence
+
+- **Before:** the architecture coverage row claimed no incident or backup/recovery implementation was present, but V9 contains `/admin/incidents` and `/admin/recovery` local preparation flows with focused policy and browser coverage.
+- **Plan:** update the coverage matrix to record the implemented preparation screens and state the remaining gaps precisely: no durable incident register, responder notification, backup inventory, restore execution or measured recovery evidence. Keep all preparation local-only and make no database changes.
+- **Result:** `VERIFIED` by source inspection and focused tests. The coverage row now links the existing screens and accurately records their local-only behavior. Both incident/recovery browser cases and all three recovery policy tests pass. No application behavior or database state changed; durable incident, backup and recovery evidence remains open.
+
 ## Phase 123 — Stop persisting raw contact IP addresses
 
 ### BUILD-110 — Retain transient anti-abuse use without raw inquiry storage
