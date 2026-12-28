@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 154 — Prepare permission grant revocation review
+
+### BUILD-136 — Add reasoned local revocation review
+
+- **Before:** the exact grant detail was read-only and simply stated revocation was unavailable. Authorized Admins had no structured, reasoned review step for an eligible recorded grant.
+- **Plan:** add a permission-gated local revocation review for grants not recorded as revoked/expired, require a bounded reason, show the permission/user/scope being reviewed, and keep recording disabled. Cover invalid/ineligible policy input, exact detail behavior and absence of writes. Do not mutate grants, call generic workflow updates, assert current effective access or alter SQL.
+- **Result:** `VERIFIED` locally. The detail screen prepares a reasoned review in component memory for eligible records and explicitly confirms that no permission, grant or audit state changed. Revoked/expired grants do not show the form. All 216 unit tests, the production build/TypeScript and the focused Admin detail browser test pass; the browser case verifies the review state and no mutation requests. No live grant effectiveness, atomic revocation, audit or deployed RLS was verified.
+
 ## Phase 153 — Normalize client referral status labels
 
 ### BUILD-135 — Match the Admin and Portal status projection

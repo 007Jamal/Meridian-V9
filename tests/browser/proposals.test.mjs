@@ -1440,7 +1440,10 @@ test("Admin record details show only safe notification, audit, catalog and grant
   await page.goto(`${origin}/admin/permissions/grants/00000000-0000-4000-8000-000000004102`);
   await page.getByRole("heading", { name: "projects.edit", exact: true }).waitFor();
   await page.getByText("Recorded; effectiveness unverified", { exact: true }).waitFor();
-  await page.getByText(/Revocation is not available from this review/).waitFor();
+  await page.getByLabel("Reason for proposed revocation", { exact: true }).fill("The temporary project assignment ended and access should be reviewed.");
+  await page.getByRole("button", { name: "Review revocation", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "grant was not revoked, access did not change" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Record revocation unavailable", exact: true }).isDisabled(), true);
   assert.equal((await page.content()).includes("GRANT-PRIVATE-SECRET"), false);
   assert.deepEqual(writes, []);
 });
