@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 156 — Validate permission grant timestamps
+
+### BUILD-138 — Fail closed on malformed grant dates
+
+- **Before:** `permissionGrantRecord` accepted arbitrary date strings for grant start/expiry/revocation. On the detail page, `Date.parse` of a malformed expiry yields `NaN`, so it could be treated as not expired and enter local revocation preparation.
+- **Plan:** validate optional grant timestamps with the existing strict operations timestamp parser, reject malformed values at projection time, and add policy tests for valid nullable and malformed date fields. Do not reinterpret grant effectiveness or write access changes.
+- **Result:** `VERIFIED` locally. `permissionGrantRecord` now applies the existing optional operations timestamp validation to start, expiry and revocation dates, so malformed values fail the exact detail load before they can be considered for local revocation preparation. The new policy case covers valid values, nulls and malformed timestamps. All 217 unit tests, TypeScript, the production build and the focused Admin detail browser test pass. No grant, effective access or database state changed.
+
 ## Phase 155 — Add safe Admin payment detail review
 
 ### BUILD-137 — Link recorded payments to a bounded detail view
