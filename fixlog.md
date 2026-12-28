@@ -15,6 +15,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** show a clear publication-pending notice, summarize draft topics and identify unresolved fields without presenting unfinished text as approved policy or contract terms.
 - **Result:** `APPLIED`, public notices only. Privacy date/payment-provider/contact and applicable-law review gaps are stated; terms date/jurisdiction/contact and qualified legal review gaps are stated. No final legal obligation is represented. Tests/build not run; legal review and approved publication content remain open.
 
+## Phase 33 — SEO content review
+
+### BUILD-020 — Add bounded SEO metadata and redirect review
+
+- **Before:** the recovered baseline includes `seo_metadata` and `seo_redirects`, but Admin has no review surface. A stored rule does not establish that public routes consume it.
+- **Plan:** add permission-gated, read-only review for known metadata/redirect columns with bounded pages, explicit query failures and navigation from Content. Do not expose schema JSON or enable edits.
+- **Result:** `APPLIED`, review structure only. Added `/admin/seo` with metadata and redirect summaries and status/robots fields, plus the Content navigation link. No writes or public routing behavior changed. Tests/build not run; dynamic metadata, redirect execution, live RLS and page output remain unverified.
+
 ## Phase 31 — Safe settings review
 
 ### BUILD-018 — Stop rendering raw setting values

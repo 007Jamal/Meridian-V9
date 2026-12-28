@@ -42,6 +42,8 @@ The Admin settings screen now lists only setting keys and update times, never ra
 
 Public Privacy and Terms pages now replace internal “paste in” placeholders with publication-pending notices, draft topic summaries and the unresolved fields from the supplied templates. They do not present unfinished legal language as final policy or contract terms. **This increment has not yet been tested or built.** Qualified legal review and approved publication content remain open.
 
+Admin now has a permission-gated, read-only SEO review screen for bounded `seo_metadata` and `seo_redirects` records, with explicit query failure states and a Content navigation link. This exposes stored SEO configuration without enabling edits or claiming public routes consume it. **This increment has not yet been tested or built.** Dynamic metadata and redirect execution, live RLS and route-level acceptance remain open.
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.
