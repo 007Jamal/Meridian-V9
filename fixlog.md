@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 57 — Prepare Minor/Major/Critical incident response
+
+### BUILD-044 — Add a structured local incident response review
+
+- **Before:** the incident page showed severity definitions and a generic checklist but no structured response preparation. It could not distinguish an assigned incident lead from a communications owner or capture a recovery check.
+- **Plan:** add a local draft with service, summary, detection, impact, containment, separate proposed owners, next update and recovery criteria. Warn against entering personal data or credentials, enforce distinct response owners and keep incident persistence/notification unavailable. Add an offline browser regression.
+- **Result:** `VERIFIED`, local preparation only. The focused browser test confirms separate proposed owners, validation of identical owners, visible no-record/no-notification status and a disabled recording action with no mutation request. The production build, TypeScript check and 119 unit tests pass. No incident or responder notification is created; schema, on-call, retention, audit and delivery integration remain open.
+
+---
+
 ## Phase 56 — Prepare project updates with private context boundaries
 
 ### BUILD-043 — Add separated client and internal update review

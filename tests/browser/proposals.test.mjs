@@ -135,6 +135,34 @@ test("project updates keep private context separate from the client message and 
   assert.deepEqual(writes, []);
 });
 
+test("incident preparation requires separate response owners and cannot record or notify", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/incidents`);
+  await page.getByRole("heading", { name: "Prepare an incident response", exact: true }).waitFor();
+  await page.getByLabel("Severity").selectOption("Critical");
+  await page.getByLabel("Affected service or system").fill("Client portal availability");
+  await page.getByLabel("Short summary").fill("Portal requests are timing out");
+  await page.getByLabel("Detection time").fill("2026-03-20T10:00");
+  await page.getByLabel("Known impact").fill("Some users cannot load the client project workspace.");
+  await page.getByLabel("Containment or immediate action").fill("The on-call engineer is checking the failing service boundary.");
+  await page.getByLabel("Proposed incident lead").fill("Ops Lead A");
+  await page.getByLabel("Proposed communications owner").fill("Ops Lead A");
+  await page.getByLabel("Next update time").fill("2026-03-20T10:30");
+  await page.getByLabel("Recovery verification criteria").fill("Confirm portal reads succeed and permission checks still reject foreign accounts.");
+  await page.getByRole("button", { name: "Review response preparation" }).click();
+  await page.getByRole("alert").filter({ hasText: "separate incident lead and communications owner" }).waitFor();
+  await page.getByLabel("Proposed communications owner").fill("Ops Lead B");
+  await page.getByRole("button", { name: "Review response preparation" }).click();
+  await page.getByRole("status").filter({ hasText: "no incident was recorded and no responder was notified" }).waitFor();
+  assert.equal(await page.getByText("Critical", { exact: true }).count(), 2);
+  assert.equal(await page.getByRole("button", { name: "Record incident unavailable" }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);

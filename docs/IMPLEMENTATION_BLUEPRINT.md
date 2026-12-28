@@ -24,6 +24,8 @@ The [internal operations structure](INTERNAL_STRUCTURE.md) adds bounded director
 
 The next support structure increment adds deterministic, bounded Admin support list/detail pages with a safe case projection, explicit query failure/not-found states and visible deferred update controls. It does not expose internal notes or add case mutations. **This increment has not yet been tested or built.** Workflow transactions, assignments, audit/outbox, deployed RLS and real client delivery remain open.
 
+Admin incident response now has a local Minor/Major/Critical draft with detection, impact, containment, separate proposed owners, next update and recovery checks. It warns not to include personal data, credentials or raw evidence, and clearly says the draft cannot record the incident or notify responders. The service-register, privacy and recovery transaction/evidence requirements remain open; this increment is awaiting verification.
+
 The Admin notification review now uses a deterministic 25-row page and an explicit safe projection for recipient, body, priority and stored read/dismissal state. It does not send notifications or mutate their state. **This increment has not yet been tested or built.** Delivery workers, read/dismissal authorization, preferences, audit/outbox and provider acceptance remain open.
 
 The Admin audit log now has deterministic 25-row paging, explicit query failure states and a projection that omits before/after state, IP addresses and session identifiers. It remains read only. **This increment has not yet been tested or built.** Append-only enforcement, deployed RLS, event completeness and governance workflow acceptance remain open.
