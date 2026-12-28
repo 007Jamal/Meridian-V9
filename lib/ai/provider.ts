@@ -1,5 +1,5 @@
 import "server-only";
-import { AiProviderError, readBoundedJson, tokenCount, validMessages, type AiCompletion, type AiMessage, type AiProvider } from "./provider-core";
+import { AiProviderError, providerCredentialReady, readBoundedJson, tokenCount, validMessages, type AiCompletion, type AiMessage, type AiProvider } from "./provider-core";
 export { AiProviderError } from "./provider-core";
 export type { AiCompletion, AiMessage, AiProvider, AiProviderFailureCode, AiRole } from "./provider-core";
 
@@ -16,8 +16,8 @@ export class DeepSeekProvider implements AiProvider {
     const timeoutMs = options.timeoutMs ?? 15_000;
     if (!Number.isInteger(maxOutputTokens) || maxOutputTokens < 1 || maxOutputTokens > 4096 || !Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30_000) throw new AiProviderError("invalid_request");
 
-    const apiKey = process.env.DEEPSEEK_API_KEY;
-    if (!apiKey) throw new AiProviderError("unavailable");
+    const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
+    if (!providerCredentialReady(apiKey)) throw new AiProviderError("unavailable");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {

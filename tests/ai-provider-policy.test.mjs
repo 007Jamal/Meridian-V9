@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AiProviderError, readBoundedJson, tokenCount, validMessages } from "../lib/ai/provider-core.ts";
+import { AiProviderError, providerCredentialReady, readBoundedJson, tokenCount, validMessages } from "../lib/ai/provider-core.ts";
 
 test("AI input validation enforces role, message count, per-message and total bounds", () => {
   assert.equal(validMessages([{ role: "user", content: " hello " }]), true);
@@ -33,4 +33,10 @@ test("provider token counts accept only safe non-negative integers", () => {
   assert.equal(tokenCount(-1), null);
   assert.equal(tokenCount(Number.MAX_SAFE_INTEGER + 1), null);
   assert.equal(tokenCount("12"), null);
+});
+
+test("provider readiness checks presence without exposing or validating the secret", () => {
+  assert.equal(providerCredentialReady(undefined), false);
+  assert.equal(providerCredentialReady("  \n "), false);
+  assert.equal(providerCredentialReady("configured-secret"), true);
 });

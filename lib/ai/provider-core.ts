@@ -66,3 +66,7 @@ export function validMessages(messages: unknown): messages is AiMessage[] {
 export function tokenCount(value: unknown) {
   return Number.isSafeInteger(value) && Number(value) >= 0 ? Number(value) : null;
 }
+
+export function providerCredentialReady(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}

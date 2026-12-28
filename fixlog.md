@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 49 — Show AI server credential readiness
+
+### BUILD-036 — Report secret presence without disclosing it
+
+- **Before:** the Admin AI preparation page clearly said no provider health was available, but did not tell an authorized operator whether the server had the DeepSeek credential needed by the adapter.
+- **Plan:** show only non-empty credential presence to `ai.view` users, label it as configuration evidence rather than connection health, and retain the no-call state until usage/context safeguards exist.
+- **Result:** `APPLIED`, configuration indicator only. The page now distinguishes configured versus missing without rendering the secret or calling the provider; adapter validation trims whitespace. Three focused cases cover missing/blank/non-empty credential values. `npm test` passes (111 tests), TypeScript passes, and `git diff --check` passes. No database/provider request ran; usage, balance, rate limits, manual disable and staging acceptance remain open.
+
 ## Phase 48 — Keep SEO URLs on the canonical host
 
 ### BUILD-035 — Reject cross-origin canonical and structured-data URLs
