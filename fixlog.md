@@ -39,6 +39,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add an in-memory response preparation with independent client-facing and internal fields, validation, a review step and clear disabled persistence/sending state.
 - **Result:** `APPLIED`, preparation only. The detail route now supports review of both distinct fields and states that nothing is stored, sent or transitioned. Tests/build not run. Assignment/scope, workflow transactions, audit, notification delivery and live acceptance remain open.
 
+## Phase 36 — HR lifecycle preparation
+
+### BUILD-023 — Add employee and contractor lifecycle checklist
+
+- **Before:** HR record detail showed dates and engagement scope but had no structured preparation view for start, active review or exit checkpoints.
+- **Plan:** add distinct employee/contractor checklists, keep access, project assignment, training and finance steps separate, and make selected checkpoints explicitly unsaved.
+- **Result:** `APPLIED`, local preparation only. Employee and contractor records now present stage-specific checkpoints and a review step that cannot persist evidence or mutate status/access/assignment. Tests/build not run. HR workflows, due dates, evidence, approvals and enforcement remain open.
+
 ## Phase 31 — Safe settings review
 
 ### BUILD-018 — Stop rendering raw setting values

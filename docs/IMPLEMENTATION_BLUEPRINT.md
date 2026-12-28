@@ -48,6 +48,8 @@ The public CMS review now includes FAQs, query failures appear separately from e
 
 Admin support case detail now has an unsaved response preparation with separate client-facing and internal fields, character limits and an explicit review step. Its disabled save/send action cannot change case status or dispatch a message. **This increment has not yet been tested or built.** Assignment, status transitions, audit, notification delivery and client-side acceptance remain open.
 
+Employee and contractor record detail now has separate start, active-review and exit checklist preparation. Checkpoints explicitly route account access, project assignment, resources, client handoff and finance work through their own authorized workflows. Selections remain local and cannot record completion or change access, assignments or employment status. **This increment has not yet been tested or built.** HR evidence, approvals, lifecycle writes, expiry enforcement and acceptance remain open.
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.
