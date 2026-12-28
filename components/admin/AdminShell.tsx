@@ -6,7 +6,7 @@ const groups = [
   { label: "People", links: [["People", "/admin/people"], ["HR", "/admin/hr"], ["Permission requests", "/admin/permissions"], ["Permission catalog", "/admin/permissions/catalog"], ["Grant records", "/admin/permissions/grants"]] },
   { label: "Content", links: [["Services", "/admin/services"], ["Portfolio", "/admin/portfolio"], ["Blog", "/admin/blog"], ["Team", "/admin/team"], ["Testimonials", "/admin/testimonials"]] },
   { label: "Knowledge", links: [["Resource Center", "/admin/resources"]] },
-  { label: "Governance", links: [["Notifications", "/admin/notifications"], ["Audit log", "/admin/audit-log"], ["Settings", "/admin/settings"]] },
+  { label: "Governance", links: [["Notifications", "/admin/notifications"], ["Audit log", "/admin/audit-log"], ["Incident response", "/admin/incidents"], ["Settings", "/admin/settings"]] },
 ];
 
 export default function AdminShell({ children, title = "Administration" }: { children: React.ReactNode; title?: string }) {

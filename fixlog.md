@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 28 — Incident response preparation
+
+### BUILD-015 — Add unsaved incident readiness workspace
+
+- **Before:** architecture sections 48–49 require Minor/Major/Critical incident response and recovery; recovered PostgREST schema contains no confirmed incident table.
+- **Plan:** add a permission-gated preparation page with those severities and response checkpoints, clearly identify it as unsaved, and leave persistence disabled.
+- **Result:** `APPLIED`, preparation only. Added severity guidance, response checklist, visible schema limitation and disabled record action. Nothing is persisted or dispatched. Tests/build not run. Incident schema, roles, transitions, audit, notification, retention and restore acceptance remain open.
+
+---
+
 ## Phase 27 — Governance navigation
 
 ### BUILD-014 — Link permission governance workspaces
