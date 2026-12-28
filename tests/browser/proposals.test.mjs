@@ -917,6 +917,24 @@ test("issued agreement revisions preserve the current version and remain local u
   assert.deepEqual(writes,[]);
 });
 
+test("proposal change response plan separates client and internal text without saving or reissuing",async t=>{
+  const page=await authenticatedPage(t),writes=[];
+  page.on("request",request=>{if(["POST","PUT","PATCH","DELETE"].includes(request.method()))writes.push(request.url());});
+  await page.goto(`${origin}/admin/proposals/00000000-0000-4000-8000-000000000202`);
+  await page.getByRole("heading",{name:"Prepare a response to requested changes",exact:true}).waitFor();
+  await page.getByLabel("Verified client request summary",{exact:true}).fill("Client asked to move the launch milestone by two weeks.");
+  await page.getByLabel("Proposed scope response",{exact:true}).fill("The schedule moves by two weeks and keeps the existing deliverables.");
+  await page.getByLabel("Client-facing response",{exact:true}).fill("We will confirm whether the revised dates are available.");
+  await page.getByLabel("Internal rationale",{exact:true}).fill("Check the delivery lead's capacity before changing dates.");
+  await page.getByLabel("Next action",{exact:true}).fill("Confirm schedule with the project lead.");
+  await page.getByRole("button",{name:"Review response plan",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"Nothing was saved, sent, approved or reissued"}).waitFor();
+  await page.getByText("Client-facing response",{exact:true}).waitFor();
+  await page.getByText("Client asked to move the launch milestone by two weeks.",{exact:true}).waitFor();
+  await page.getByText("Check the delivery lead's capacity before changing dates.",{exact:true}).waitFor();
+  assert.deepEqual(writes,[]);
+});
+
 test("project workspace sections show separate delivery, team, update and document contexts",async t=>{
   const page=await authenticatedPage(t);
   await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950`);

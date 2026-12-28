@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
 import ProposalDraftEditor, { type ProposalDraft } from "@/components/admin/ProposalDraftEditor";
+import ProposalChangePreparation from "@/components/admin/ProposalChangePreparation";
 import { getProposalAccess } from "@/lib/admin-proposals";
 import { isUuid } from "@/lib/client-commercial-policy";
 
@@ -18,5 +19,5 @@ export default async function ProposalPage({ params }: { params: Promise<{ id: s
     ? await access.supabase.from("client_organizations").select("name").eq("id", row.organization_id).maybeSingle()
     : await access.supabase.from("profiles").select("full_name").eq("id", row.client_id).maybeSingle();
   const ownerLabel = owner.data && ("name" in owner.data ? owner.data.name : "full_name" in owner.data ? owner.data.full_name : null);
-  return <AdminShell title="Proposal"><p className="break-all text-xs font-semibold uppercase tracking-[0.12em] text-accent">{row.proposal_number}</p><h1 className="mt-2 font-serif text-4xl">{row.title}</h1><p className="mb-4 mt-2 text-sm capitalize text-gray">{row.status.replaceAll("_", " ")}</p><div className="mb-5 flex flex-wrap gap-5 text-sm font-semibold text-accent">{isUuid(row.inquiry_id) && <Link href={`/admin/inquiries/${row.inquiry_id}`}>View source enquiry</Link>}{access.canManage&&<Link href={`/admin/agreements/new?proposal=${row.id}`}>Prepare agreement setup</Link>}</div><ProposalDraftEditor initial={row} ownerLabel={typeof ownerLabel === "string" ? ownerLabel : "Recipient unavailable"} editable={access.canManage && row.status === "draft" && !row.issued_at} /></AdminShell>;
+  return <AdminShell title="Proposal"><p className="break-all text-xs font-semibold uppercase tracking-[0.12em] text-accent">{row.proposal_number}</p><h1 className="mt-2 font-serif text-4xl">{row.title}</h1><p className="mb-4 mt-2 text-sm capitalize text-gray">{row.status.replaceAll("_", " ")}</p><div className="mb-5 flex flex-wrap gap-5 text-sm font-semibold text-accent">{isUuid(row.inquiry_id) && <Link href={`/admin/inquiries/${row.inquiry_id}`}>View source enquiry</Link>}{access.canManage&&<Link href={`/admin/agreements/new?proposal=${row.id}`}>Prepare agreement setup</Link>}</div><div className="space-y-6"><ProposalDraftEditor initial={row} ownerLabel={typeof ownerLabel === "string" ? ownerLabel : "Recipient unavailable"} editable={access.canManage && row.status === "draft" && !row.issued_at} />{access.canManage && row.status === "changes_requested" && row.issued_at && <ProposalChangePreparation proposalNumber={row.proposal_number}/>}</div></AdminShell>;
 }

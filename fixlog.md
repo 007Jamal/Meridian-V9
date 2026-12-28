@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 137 — Prepare proposal change responses without reissuing terms
+
+### BUILD-124 — Separate verified client request, response and next action
+
+- **Before:** an issued proposal in `changes_requested` status remained read-only, but Admin had no structured response preparation. The Admin route does not load the client response note, so silently inventing or reusing it would risk preparing against missing facts.
+- **Plan:** add a `crm.manage`-gated local response plan only for issued proposals marked `changes_requested`. Require a verified request summary and keep proposed scope, client-facing response, internal rationale and next action separate. State that client response history is not loaded; do not change/reissue the proposal or send notifications. Add policy and offline browser coverage, without SQL changes.
+- **Result:** `VERIFIED` locally. The Admin detail exposes response preparation only for a managed issued proposal with a recorded requested-changes status and explicitly calls out the missing client note. Input bounds and local review are tested; no write request is sent. Unit/type/build and focused browser checks pass. No SQL or client response record changed. Durable response history, immutable proposal revision, pricing/schedule approval, client notification and reissue remain open.
+
 ## Phase 136 — Prepare agreement revisions without replacing issued terms
 
 ### BUILD-123 — Keep revision intent separate from the current version
