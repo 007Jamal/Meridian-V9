@@ -15,7 +15,7 @@ Structure-first work is active. SQL changes and live database checks are deferre
 
 - **Before:** clients could read a case and Meridian's update, but had no case-scoped place to prepare a follow-up; terminal cases also needed a clear closed state.
 - **Plan:** allow local follow-up preparation only for recognized active statuses, bound and review the message, keep sending disabled and verify open/closed behavior plus no writes in offline browser coverage. Do not create a conversation row, change case status, notify staff or alter SQL.
-- **Result:** `VERIFIED` locally. Open cases have a bounded local review; resolved, closed, cancelled and unknown states show the closed-form message. Unit tests cover state normalization and length bounds; the focused browser regression confirms the open review, terminal-case gate and no write requests. TypeScript and the production build pass. Sending, conversation history, routing and notification delivery remain unavailable.
+- **Result:** `VERIFIED` locally. Open cases have a bounded local review; resolved, closed, cancelled and unknown states show the closed-form message. All 215 unit tests, TypeScript, the production build and the focused browser regression pass. Browser coverage confirms the open review, terminal-case gate and no write requests. Sending, conversation history, routing and notification delivery remain unavailable.
 
 ## Phase 148 — Preserve project context in support preparation
 
