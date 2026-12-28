@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 112 — Validate public-content register projections
+
+### BUILD-099 — Bound team and testimonial review rows
+
+- **Before:** Team and testimonial Admin registers select a small set of fields and bound each page, but pass raw database rows directly to a generic table. IDs, text sizes, publication booleans and timestamps are not validated before rendering.
+- **Plan:** add narrow read projections with valid UUIDs, existing authoring length limits, booleans and valid nullable timestamps. Map records before rendering and fail the whole page closed on malformed rows. Add unit tests while preserving no consent, HR, internal notes or writes.
+- **Result:** `VERIFIED` locally. Both Admin registers now map only their selected columns through strict DTOs before rendering. Team requires a valid UUID, trimmed 2–100 name, trimmed 2–120 title and boolean publication state. Testimonials require a valid UUID, optional trimmed attribution up to 100 characters, nonblank status up to 80 characters and valid nullable timestamp; consent/internal fields are never projected. Malformed data makes that register unavailable rather than rendering partial unsafe rows. All 179 unit tests, TypeScript, production build, the focused two-register Admin CMS browser case and `git diff --check` pass. No consent, publication, HR data or records were changed.
+
 ## Phase 111 — Bound support case projections
 
 ### BUILD-098 — Reject malformed links and oversized support text
