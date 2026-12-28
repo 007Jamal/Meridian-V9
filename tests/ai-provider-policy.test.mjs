@@ -121,4 +121,6 @@ test("AI usage policy preparation rejects invalid currency, fractional limits an
   assert.equal(prepareAiUsagePolicy({ ...valid, warningBalanceMinor: "" }).ok, false);
   assert.equal(prepareAiUsagePolicy({ ...valid, warningBalanceMinor: "500", criticalBalanceMinor: "1000" }).ok, false);
   assert.equal(prepareAiUsagePolicy({ ...valid, balanceMaxAgeMinutes: "999999999999999999" }).ok, false);
+  assert.equal(prepareAiUsagePolicy(null).ok, false);
+  assert.equal(prepareAiUsagePolicy({ ...valid, currency: 123 }).ok, false);
 });

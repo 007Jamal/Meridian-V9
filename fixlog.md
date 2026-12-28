@@ -13,7 +13,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** the usage gate had a typed contract, but Admin had no form for preparing explicit provider currency, user/conversation token limits, balance thresholds or maximum evidence age.
 - **Plan:** add accessible bounded inputs and a review state; do not choose numeric defaults or persist settings, balance evidence, or enable AI.
-- **Result:** `APPLIED`, local preparation only. Admin can validate/canonicalize a three-letter provider currency, whole-number token/threshold values, warning ≥ critical and positive evidence age, then review the exact proposed limits. The form keeps values in component memory and has a disabled save action. Fourteen AI policy cases pass within `npm test` (119 total), TypeScript passes, and `git diff --check` passes. No database or provider request ran; policy persistence, audit, usage reads, owner approval, and actual request gating remain open.
+- **Result:** `APPLIED`, local preparation only. Admin can validate/canonicalize a three-letter provider currency, whole-number token/threshold values, warning ≥ critical and positive evidence age, then review the exact proposed limits. The form keeps values in component memory and has a disabled save action; the validator rejects malformed runtime payload shapes as well. Fourteen AI policy cases pass within `npm test` (119 total), TypeScript passes, and `git diff --check` passes. No database or provider request ran; policy persistence, audit, usage reads, owner approval, and actual request gating remain open.
 
 ## Phase 51 — Define AI context authorization boundaries
 

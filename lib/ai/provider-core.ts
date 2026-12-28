@@ -125,18 +125,27 @@ export type AiUsagePolicyDraft = {
   balanceMaxAgeMs: number;
 };
 
-export function prepareAiUsagePolicy(input: { currency: string; userDailyTokenLimit: string; conversationTokenLimit: string; warningBalanceMinor: string; criticalBalanceMinor: string; balanceMaxAgeMinutes: string }): { ok: true; policy: AiUsagePolicyDraft } | { ok: false; error: string } {
-  const currency = input.currency.trim().toUpperCase();
+export function prepareAiUsagePolicy(inputValue: unknown): { ok: true; policy: AiUsagePolicyDraft } | { ok: false; error: string } {
+  if (!inputValue || typeof inputValue !== "object" || Array.isArray(inputValue)) return { ok: false, error: "Enter a complete usage policy draft." };
+  const input = inputValue as Record<string, unknown>;
+  if ([input.currency, input.userDailyTokenLimit, input.conversationTokenLimit, input.warningBalanceMinor, input.criticalBalanceMinor, input.balanceMaxAgeMinutes].some((value) => typeof value !== "string")) return { ok: false, error: "Usage policy fields must be entered as text values." };
+  const currencyValue = input.currency as string;
+  const userDailyTokenLimit = input.userDailyTokenLimit as string;
+  const conversationTokenLimit = input.conversationTokenLimit as string;
+  const warningBalanceMinor = input.warningBalanceMinor as string;
+  const criticalBalanceMinor = input.criticalBalanceMinor as string;
+  const balanceMaxAgeMinutes = input.balanceMaxAgeMinutes as string;
+  const currency = currencyValue.trim().toUpperCase();
   const values = {
-    userDailyTokenLimit: Number(input.userDailyTokenLimit),
-    conversationTokenLimit: Number(input.conversationTokenLimit),
-    warningBalanceMinor: Number(input.warningBalanceMinor),
-    criticalBalanceMinor: Number(input.criticalBalanceMinor),
-    balanceMaxAgeMinutes: Number(input.balanceMaxAgeMinutes),
+    userDailyTokenLimit: Number(userDailyTokenLimit),
+    conversationTokenLimit: Number(conversationTokenLimit),
+    warningBalanceMinor: Number(warningBalanceMinor),
+    criticalBalanceMinor: Number(criticalBalanceMinor),
+    balanceMaxAgeMinutes: Number(balanceMaxAgeMinutes),
   };
   if (!/^[A-Z]{3}$/.test(currency)) return { ok: false, error: "Enter a three-letter currency code from the provider configuration." };
   if (!positiveSafeInteger(values.userDailyTokenLimit) || !positiveSafeInteger(values.conversationTokenLimit)) return { ok: false, error: "Daily and conversation token limits must be positive whole numbers." };
-  if (!input.warningBalanceMinor.trim() || !input.criticalBalanceMinor.trim()) return { ok: false, error: "Enter both balance thresholds in provider minor units." };
+  if (!warningBalanceMinor.trim() || !criticalBalanceMinor.trim()) return { ok: false, error: "Enter both balance thresholds in provider minor units." };
   if (!nonnegativeSafeInteger(values.warningBalanceMinor) || !nonnegativeSafeInteger(values.criticalBalanceMinor) || values.warningBalanceMinor < values.criticalBalanceMinor) return { ok: false, error: "Balance thresholds must be non-negative whole minor units, with warning at or above critical." };
   if (!positiveSafeInteger(values.balanceMaxAgeMinutes) || !Number.isSafeInteger(values.balanceMaxAgeMinutes * 60_000)) return { ok: false, error: "Balance evidence age must be a positive whole number of minutes." };
   return { ok: true, policy: { currency, userDailyTokenLimit: values.userDailyTokenLimit, conversationTokenLimit: values.conversationTokenLimit, warningBalanceMinor: values.warningBalanceMinor, criticalBalanceMinor: values.criticalBalanceMinor, balanceMaxAgeMs: values.balanceMaxAgeMinutes * 60_000 } };
