@@ -4,7 +4,7 @@ const groups = [
   { label: "Work", links: [["Dashboard", "/admin"], ["Projects", "/admin/projects"], ["Meetings", "/admin/meetings"], ["Communication", "/admin/communications"], ["Support", "/admin/support"]] },
   { label: "Commercial", links: [["Lifecycle", "/admin/commercial"], ["Enquiries", "/admin/inquiries"], ["Proposals", "/admin/proposals"], ["Agreements", "/admin/agreements"], ["Invoices", "/admin/invoices"], ["Activation", "/admin/activations"], ["Finance", "/admin/finance"]] },
   { label: "People", links: [["People", "/admin/people"], ["HR", "/admin/hr"], ["Permission requests", "/admin/permissions"], ["Permission catalog", "/admin/permissions/catalog"], ["Grant records", "/admin/permissions/grants"]] },
-  { label: "Content", links: [["Services", "/admin/services"], ["Portfolio", "/admin/portfolio"], ["Blog", "/admin/blog"], ["Team", "/admin/team"], ["Testimonials", "/admin/testimonials"], ["SEO review", "/admin/seo"]] },
+  { label: "Content", links: [["Services", "/admin/services"], ["Portfolio", "/admin/portfolio"], ["Blog", "/admin/blog"], ["FAQs", "/admin/faqs"], ["Team", "/admin/team"], ["Testimonials", "/admin/testimonials"], ["SEO review", "/admin/seo"]] },
   { label: "Knowledge", links: [["Resource Center", "/admin/resources"]] },
   { label: "Governance", links: [["Notifications", "/admin/notifications"], ["Audit log", "/admin/audit-log"], ["Incident response", "/admin/incidents"], ["Privacy requests", "/admin/privacy-requests"], ["Backup and recovery", "/admin/recovery"], ["Settings", "/admin/settings"]] },
 ];

@@ -23,6 +23,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add permission-gated, read-only review for known metadata/redirect columns with bounded pages, explicit query failures and navigation from Content. Do not expose schema JSON or enable edits.
 - **Result:** `APPLIED`, review structure only. Added `/admin/seo` with metadata and redirect summaries and status/robots fields, plus the Content navigation link. No writes or public routing behavior changed. Tests/build not run; dynamic metadata, redirect execution, live RLS and page output remain unverified.
 
+## Phase 34 — Public CMS review states
+
+### BUILD-021 — Add FAQ review and fix content list failure states
+
+- **Before:** the public FAQ table had no Admin route; CMS list queries hid database errors as empty lists, and the team screen selected a column absent from the recovered baseline (`title` instead of `professional_title`).
+- **Plan:** add an authorized read-only FAQ list, distinguish query failure from no records across public CMS lists, order bounded results by known display/update fields, and alias the verified team title column.
+- **Result:** `APPLIED`, read-only review. Added `/admin/faqs`, added query failure messaging and accessible table headers to shared Admin content lists, and corrected the team title selection. No content writes or publication behavior changed. Tests/build not run; pagination beyond the bounded 100-row lists, editing, consent and public rendering acceptance remain open.
+
 ## Phase 31 — Safe settings review
 
 ### BUILD-018 — Stop rendering raw setting values
