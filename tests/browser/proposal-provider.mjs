@@ -335,11 +335,15 @@ globalThis.fetch = async (input, init) => {
   }
   if (url.pathname === "/rest/v1/invoices") {
     if (url.searchParams.get("id") === "eq.00000000-0000-4000-8000-000000000800") {
-      return response({ id: "00000000-0000-4000-8000-000000000800", invoice_number: "OFFLINE-DEPENDENCY", status: "issued", amount: 500, total_amount: 500, currency: "NGN", project_id: null, payment_mode: "full" });
+      return response({ id: "00000000-0000-4000-8000-000000000800", invoice_number: "OFFLINE-DEPENDENCY", billing_name: "Offline client", billing_email: null, description: "Offline invoice", status: "issued", amount: "9007199254740993.01", total_amount: "9007199254740993.01", currency: "NGN", project_id: null, payment_mode: "full", document_id: null });
+    }
+    if (url.searchParams.get("id") === "eq.00000000-0000-4000-8000-000000000801") {
+      return response({ id: "00000000-0000-4000-8000-000000000801", invoice_number: "OFFLINE-CHILD-ERROR", billing_name: "Offline client", billing_email: null, description: "Invoice with unavailable child reads", status: "issued", amount: "15.00", total_amount: "15.00", currency: "NGN", project_id: null, payment_mode: "full", document_id: null });
     }
     return response({ code: "42501", message: "permission denied for table invoices" }, 403);
   }
-  if (["/rest/v1/invoice_items", "/rest/v1/payment_receipts"].includes(url.pathname)) return response([]);
+  if (url.pathname === "/rest/v1/invoice_items") return response([]);
+  if (url.pathname === "/rest/v1/payment_receipts") return url.searchParams.get("invoice_id") === "eq.00000000-0000-4000-8000-000000000801" ? response({ message: "Offline receipts unavailable" }, 503) : response([]);
   if (url.pathname === "/rest/v1/payments") {
     const reference=url.searchParams.get("provider_reference")?.slice(3);
     if (reference && url.searchParams.has("client_id")) {
@@ -349,6 +353,8 @@ globalThis.fetch = async (input, init) => {
       return response(request.headers.get("accept")?.includes("object+json")?rows[0]??null:rows);
     }
     if(!url.searchParams.has("invoice_id"))return response([financePayment]);
+    if(url.searchParams.get("invoice_id")==="eq.00000000-0000-4000-8000-000000000801")return response({message:"Offline invoice payments unavailable"},503);
+    if(url.searchParams.get("invoice_id")==="eq.00000000-0000-4000-8000-000000000800")return response([]);
     return response({code:"42501",message:"permission denied for table payments"},403);
   }
   if(url.pathname==="/rest/v1/refunds")return response({message:"Offline refund queue unavailable"},503);

@@ -918,6 +918,28 @@ test("Admin finance keeps decimal values exact and separates query failures from
   assert.deepEqual(writes, []);
 });
 
+test("Admin invoice views preserve decimal strings and distinguish query errors from empty histories", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/invoices`);
+  await page.getByRole("heading", { name: "Invoices", exact: true }).waitFor();
+  await page.getByRole("alert").filter({ hasText: "this is not an empty list" }).waitFor();
+  assert.equal(await page.getByText("No invoices were returned for this view.", { exact: true }).count(), 0);
+  await page.goto(`${origin}/admin/invoices/00000000-0000-4000-8000-000000000800`);
+  await page.getByRole("heading", { name: "OFFLINE-DEPENDENCY", exact: true }).waitFor();
+  await page.getByText("NGN 9,007,199,254,740,993.01", { exact: false }).waitFor();
+  await page.getByText("No payment records were returned for this invoice.", { exact: true }).waitFor();
+  await page.getByText("No issued receipt was returned for this invoice.", { exact: true }).waitFor();
+  assert.equal((await page.content()).includes("PAYMENT-METADATA-SECRET"), false);
+  await page.goto(`${origin}/admin/invoices/00000000-0000-4000-8000-000000000801`);
+  await page.getByRole("heading", { name: "OFFLINE-CHILD-ERROR", exact: true }).waitFor();
+  await page.getByRole("alert").filter({ hasText: "Payment records unavailable" }).waitFor();
+  await page.getByRole("alert").filter({ hasText: "Receipt records unavailable" }).waitFor();
+  assert.equal(await page.getByText("No payment records were returned for this invoice.", { exact: true }).count(), 0);
+  assert.equal(await page.getByText("No issued receipt was returned for this invoice.", { exact: true }).count(), 0);
+  assert.deepEqual(writes, []);
+});
+
 test("failed or foreign notification reads do not masquerade as a caught-up inbox", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/notifications?page=3`);

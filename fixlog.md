@@ -5,6 +5,16 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 65 — Preserve exact values and read states in Admin invoices
+
+### BUILD-052 — Eliminate float conversion and empty-on-error invoice reads
+
+- **Before:** Admin invoice list/detail pages converted amount fields through `Number`; invoice list errors became an empty list, invoice detail errors became 404, and payment/receipt failures became false empty histories.
+- **Plan:** return explicit bounded invoice read outcomes, preserve exact decimal strings with the Finance formatter, and display child payment/receipt query errors independently from genuine empty histories. Add browser coverage for exact values and failed reads.
+- **Result:** `VERIFIED`. Production build and TypeScript pass, all 121 unit tests pass, and the focused Admin invoice browser regression passes. The invoice list now shows a read failure instead of an empty list; detail preserves a decimal string above JavaScript's safe integer range; successful empty payment/receipt reads remain distinct from failed child reads; provider metadata stays omitted; and the page sends no writes. Provider settlement, official issuance, live invoice permissions/RLS, exact-value transport for numeric JSON and finance acceptance remain open.
+
+---
+
 ## Phase 64 — Make Admin finance reads fail visibly and preserve exact decimals
 
 ### BUILD-051 — Replace empty-on-error and floating-point financial display
