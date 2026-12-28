@@ -55,6 +55,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add exact permission-key and UUID grant views behind `permissions.manage`, and state that catalog/grant records do not independently confer effective access.
 - **Result:** `APPLIED`, read only. Added catalog definition and grant scope/date detail routes with separate empty/error/not-found behavior. No approvals or revocations were added. Tests/build not run; live RLS, grant transactions and effective permission calculations remain open.
 
+## Phase 40 — Paginated CMS and settings lists
+
+### BUILD-027 — Replace first-100 list caps with stable pages
+
+- **Before:** FAQ, blog, service, portfolio, team, testimonial and setting review queried a fixed first 100 rows and offered no path to older records.
+- **Plan:** use deterministic primary/display ordering, stable ID tie-breakers, 50-row ranges and accessible previous/next links while preserving query failure states.
+- **Result:** `APPLIED`, bounded list reads. CMS and settings pages now expose stable 50-row navigation and detect another page with a 51-row read. No edit or publication behavior changed. `git diff --check` passes; tests/build not run. Large-table query-plan/index review and record detail/edit workflows remain open.
+
 ## Phase 38 — Audit event detail
 
 ### BUILD-025 — Add exact audit event review
