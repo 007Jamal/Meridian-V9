@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { classifyPaystackDelivery, verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
+import { classifyPaystackDelivery, matchPaystackChargeToExpectedPayment, verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
 
 const secret = "test-only-webhook-secret";
 const event = {
@@ -55,4 +55,14 @@ test("repeated delivery classification requires an exact transaction fact match"
   assert.equal(classifyPaystackDelivery([charge], { ...charge, amountMinor: charge.amountMinor + 1 }), "conflict");
   assert.equal(classifyPaystackDelivery([charge], { ...charge, providerTransactionId: charge.providerTransactionId + 1 }), "conflict");
   assert.equal(classifyPaystackDelivery([charge], { ...charge, currency: "USD" }), "conflict");
+});
+
+test("signed charge must exactly match server-prepared reference, minor units and currency", () => {
+  const charge = { event: "charge.success", providerTransactionId: 419283, reference: "meridian_invoice_123", amountMinor: 9007199254740, currency: "NGN" };
+  const expected = { reference: charge.reference, amountMinor: charge.amountMinor, currency: charge.currency };
+  assert.deepEqual(matchPaystackChargeToExpectedPayment(charge, expected), { ok: true });
+  assert.deepEqual(matchPaystackChargeToExpectedPayment(charge, { ...expected, reference: "another_payment" }), { ok: false, reason: "reference-mismatch" });
+  assert.deepEqual(matchPaystackChargeToExpectedPayment(charge, { ...expected, currency: "USD" }), { ok: false, reason: "currency-mismatch" });
+  assert.deepEqual(matchPaystackChargeToExpectedPayment(charge, { ...expected, amountMinor: charge.amountMinor - 1 }), { ok: false, reason: "amount-mismatch" });
+  assert.deepEqual(matchPaystackChargeToExpectedPayment(charge, { ...expected, amountMinor: Number.MAX_SAFE_INTEGER + 1 }), { ok: false, reason: "expected-payment-invalid" });
 });

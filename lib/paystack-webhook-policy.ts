@@ -10,6 +10,16 @@ export type VerifiedPaystackCharge = {
 
 export type PaystackDeliveryClassification = "new" | "duplicate" | "conflict";
 
+export type ExpectedPaystackPayment = {
+  reference: string;
+  amountMinor: number;
+  currency: string;
+};
+
+export type PaystackPaymentMatch =
+  | { ok: true }
+  | { ok: false; reason: "expected-payment-invalid" | "reference-mismatch" | "currency-mismatch" | "amount-mismatch" };
+
 type VerificationResult =
   | { ok: true; charge: VerifiedPaystackCharge }
   | { ok: false; reason: "configuration" | "signature" | "payload" };
@@ -66,4 +76,21 @@ export function classifyPaystackDelivery(
   }
   if (prior.some((charge) => charge.reference === incoming.reference)) return "conflict";
   return "new";
+}
+
+/** Compare signed provider facts with a server-prepared payment attempt, without settling it. */
+export function matchPaystackChargeToExpectedPayment(
+  charge: VerifiedPaystackCharge,
+  expected: ExpectedPaystackPayment,
+): PaystackPaymentMatch {
+  if (!referencePattern.test(expected.reference)
+    || !Number.isSafeInteger(expected.amountMinor)
+    || expected.amountMinor <= 0
+    || !/^[A-Z]{3}$/.test(expected.currency)) {
+    return { ok: false, reason: "expected-payment-invalid" };
+  }
+  if (charge.reference !== expected.reference) return { ok: false, reason: "reference-mismatch" };
+  if (charge.currency !== expected.currency) return { ok: false, reason: "currency-mismatch" };
+  if (charge.amountMinor !== expected.amountMinor) return { ok: false, reason: "amount-mismatch" };
+  return { ok: true };
 }

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 109 — Match a signed charge to prepared payment facts
+
+### BUILD-096 — Require exact payment reference, minor-unit amount and currency
+
+- **Before:** the Paystack verifier returns signed provider facts and the delivery classifier covers duplicate identities, but no reusable pure policy compares a signed charge with server-prepared payment-attempt facts. Checkout and the trusted expected-payment source remain disconnected.
+- **Plan:** validate a server-prepared reference, positive safe integer minor-unit amount and uppercase currency, then compare all three exactly against an already signature-verified charge. Fail closed with an explicit reason, and test each mismatch plus large exact integer values. Keep it as a policy only: no checkout, invoice query, settlement, SQL or provider integration.
+- **Result:** `VERIFIED` locally. `matchPaystackChargeToExpectedPayment` fails closed on invalid prepared facts and requires exact reference, uppercase currency and safe integer minor-unit amount equality with a signature-verified charge. Focused tests cover each mismatch and a value above JavaScript's safe integer limit boundary. All 173 unit tests, TypeScript, the production build and `git diff --check` pass. The expected payment attempt is not connected to a trusted database/checkout source, and the policy does not settle or mutate financial records. No SQL or provider call occurred.
+
 ## Phase 108 — Classify repeated signed payment deliveries
 
 ### BUILD-095 — Separate exact duplicates from identity conflicts
