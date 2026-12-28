@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 151 — Reconcile communication performance notes
+
+### FIXLOG-005 — Replace the stale conversation-loader claim
+
+- **Before:** the blueprint said `getPortalConversations` loaded history across every conversation and claimed many Portal lists lacked pagination. That helper is absent from this checkout; current Portal communication loaders page lists and selected-thread history.
+- **Plan:** inspect current message/conversation reads and callers, replace the stale statement with the actual bounded query behavior, and retain the separate generic API projection/security review as open. Do not alter schema, RLS or an API whose external callers are unknown.
+- **Result:** `VERIFIED` by source search. Portal conversation records are paged by 25 and one selected thread returns at most 50 messages. The separate generic `/api/communications` route caps reads at 100, uses broad `select("*")`, and has no in-repository caller; direct-access/RLS and retirement remain open. No code or database behavior changed.
+
 ## Phase 150 — Normalize client conversation reply status
 
 ### BUILD-133 — Align status labels and reply gating
