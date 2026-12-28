@@ -47,6 +47,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add distinct employee/contractor checklists, keep access, project assignment, training and finance steps separate, and make selected checkpoints explicitly unsaved.
 - **Result:** `APPLIED`, local preparation only. Employee and contractor records now present stage-specific checkpoints and a review step that cannot persist evidence or mutate status/access/assignment. Tests/build not run. HR workflows, due dates, evidence, approvals and enforcement remain open.
 
+## Phase 39 — Permission detail links
+
+### BUILD-026 — Add catalog entry and grant detail pages
+
+- **Before:** permission catalog and grant lists linked to per-record routes that did not exist.
+- **Plan:** add exact permission-key and UUID grant views behind `permissions.manage`, and state that catalog/grant records do not independently confer effective access.
+- **Result:** `APPLIED`, read only. Added catalog definition and grant scope/date detail routes with separate empty/error/not-found behavior. No approvals or revocations were added. Tests/build not run; live RLS, grant transactions and effective permission calculations remain open.
+
 ## Phase 38 — Audit event detail
 
 ### BUILD-025 — Add exact audit event review
