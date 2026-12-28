@@ -45,6 +45,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a finance-view-gated, bounded read-only Admin register using only referral ID, referrer ID, status and recorded dates; omit amount and referred-project identity; show unavailable/error distinctly from empty; add a Finance navigation link and offline coverage for paging, privacy and no writes.
 - **Result:** `VERIFIED` locally. `/admin/referrals` requires `finance.view`, reads a bounded projection of referral IDs/referrer IDs/status/dates, and renders a distinct unavailable state on read/shape failures. The Finance navigation links to the register; offline checks cover page bounds, omission of unverified amount/project fields, pagination, failure state and zero writes. Unit tests and the final production build pass. No SQL, live database, referral policy, payout, or Paystack integration changed; currency, eligibility, attribution, idempotency, signed webhooks, refunds, reconciliation and provider acceptance remain open.
 
+## Phase 93 — Add the Admin payment register structure
+
+### BUILD-080 — Show payment records without implying settlement
+
+- **Before:** the architecture specifies `/admin/payments`; V9 had a mixed Finance overview but no dedicated payment register. Paystack initialization and settlement behavior are not verified.
+- **Plan:** add a finance-view-gated, bounded payment register using recovered columns only; preserve exact amount handling, omit provider references/metadata/failure text, show payment-processing gaps, and test denied access, query failures and zero writes offline.
+- **Result:** `VERIFIED` locally. `/admin/payments` requires `finance.view`, bounds reads to 25 rows plus a sentinel, preserves only recovered payment fields, displays exact decimal strings, and omits provider references, metadata and failure text. The page distinguishes unavailable from empty, labels processing and settlement as unverified, and sends no writes. The 145-unit-test suite, production build and focused offline browser regression pass; the browser check covers client denial, privacy projection and query failure. No SQL, provider or payment records changed. Signed webhooks, idempotency, actual settlement, receipts, refunds and reconciliation remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap

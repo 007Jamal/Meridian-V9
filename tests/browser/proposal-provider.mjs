@@ -387,6 +387,7 @@ globalThis.fetch = async (input, init) => {
       const rows=reference==="offline-foreign"?[{...payment,client_id:ref(4)}]:reference==="offline-no-invoice"?[{...payment,invoice_id:ref(999)}]:reference==="offline-unmatched"?[{...payment,id:ref(871)}]:reference==="offline-ok"?[payment]:[];
       return response(request.headers.get("accept")?.includes("object+json")?rows[0]??null:rows);
     }
+    if(!url.searchParams.has("invoice_id")&&url.searchParams.get("offset")==="25")return response({message:"Offline Admin payments unavailable"},503);
     if(!url.searchParams.has("invoice_id"))return response([financePayment]);
     if(url.searchParams.get("invoice_id")==="eq.00000000-0000-4000-8000-000000000801")return response({message:"Offline invoice payments unavailable"},503);
     if(url.searchParams.get("invoice_id")==="eq.00000000-0000-4000-8000-000000000800")return response([]);

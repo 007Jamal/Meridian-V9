@@ -1286,6 +1286,24 @@ test("Admin finance keeps decimal values exact and separates query failures from
   assert.deepEqual(writes, []);
 });
 
+test("Admin payment register shows recorded data and processing gaps without settlement or writes", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/payments`);
+  await page.getByRole("heading", { name: "Payment records", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Payment processing is not connected", exact: true }).waitFor();
+  await page.getByText("NGN 9,007,199,254,740,993.01", { exact: true }).waitFor();
+  await page.getByText("Provider: paystack", { exact: true }).waitFor();
+  const html = await page.content();
+  for (const secret of ["FINANCE-REFERENCE-SECRET", "PAYMENT-METADATA-SECRET", "PRIVATE-FAILURE"]) assert.equal(html.includes(secret), false);
+  await page.goto(`${origin}/admin/payments?page=2`);
+  await page.getByRole("alert").filter({ hasText: "this is not an empty register" }).waitFor();
+  assert.deepEqual(writes, []);
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await clientPage.goto(`${origin}/admin/payments`);
+  assert.equal(await clientPage.getByRole("region", { name: "Payment records" }).count(), 0);
+});
+
 test("Admin invoice views preserve decimal strings and distinguish query errors from empty histories", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
