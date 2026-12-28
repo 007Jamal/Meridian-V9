@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 83 — Add internal permission request preparation
+
+### BUILD-070 — Give active internal accounts a safe request path
+
+- **Before:** Admin exposed permission request review and grant records, but an active staff account without `permissions.manage` had no application path to prepare its own request. No transition or approver-routing contract had been verified.
+- **Plan:** allow a signed-in active non-client identity to prepare a permission key, proposed scope and reference, optional dates and a reason; validate locally, show a review summary, keep submission disabled, and verify client denial and no writes in the offline browser suite.
+- **Result:** `VERIFIED` for local structure only. Production build and focused browser coverage pass; the full unit suite passes all 139 tests. Staff request preparation, client denial, expiry ordering, review summary and disabled submission are covered. No permission request was inserted or routed; catalog lookup, durable request persistence, approver selection, audit, effective access and live RLS remain unverified.
+
 ## Phase 82 — Require an explicit permission recommendation
 
 ### BUILD-069 — Remove the implicit approval choice

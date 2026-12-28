@@ -269,6 +269,35 @@ test("permission decisions require the assigned non-requester and stay local unt
   assert.deepEqual(writes, []);
 });
 
+test("internal users can prepare permission request context without submitting or granting access", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000003");
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/permissions/request`);
+  await page.getByRole("heading", { name: "Request a permission", exact: true }).waitFor();
+  await page.getByLabel("Permission key").fill("projects.edit");
+  await page.getByLabel("Requested scope").selectOption("project");
+  await page.getByLabel("Scope record ID").fill("00000000-0000-4000-8000-000000000950");
+  await page.getByLabel("Requested start (optional)").fill("2026-03-10T10:00");
+  await page.getByLabel("Requested expiry (optional)").fill("2026-03-09T10:00");
+  await page.getByLabel("Work need").fill("Update assigned project delivery dates for the active client review.");
+  await page.getByRole("button", { name: "Review request" }).click();
+  await page.getByRole("alert").filter({ hasText: "Expiry must be later than the requested start time" }).waitFor();
+  await page.getByLabel("Requested expiry (optional)").fill("2026-03-20T10:00");
+  await page.getByRole("button", { name: "Review request" }).click();
+  await page.getByRole("status").filter({ hasText: "request was not saved or routed" }).waitFor();
+  assert.equal(await page.getByText("projects.edit", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Submit unavailable" }).isDisabled(), true);
+
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await clientPage.goto(`${origin}/admin/permissions/request`);
+  await clientPage.getByRole("heading", { name: "Internal account required", exact: true }).waitFor();
+  assert.equal(await clientPage.getByLabel("Permission key").count(), 0);
+  assert.deepEqual(writes, []);
+});
+
 test("project task preparation requires a client title for shared work and never saves or assigns", async t => {
   const page = await authenticatedPage(t);
   const writes = [];
