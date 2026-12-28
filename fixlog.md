@@ -45,6 +45,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a `projects.manage`-gated local template outline for service/outcome, milestone sequence, starter tasks, team-role coverage, client visibility and version rationale. Validate line counts, lengths and duplicates; leave save/copy unavailable. Add focused policy and browser coverage; do not modify SQL or active projects.
 - **Result:** `VERIFIED` locally. `/admin/projects/templates` is gated by `projects.manage`, links from Admin Projects/navigation, and validates template name/service/outcome, bounded unique milestone/task/role lists, client visibility guidance and version rationale. The browser review confirms the draft stays local, save remains disabled and client access is denied. All 195 unit tests, typecheck, production build and the focused browser flow pass. Blueprint and structure-first docs record persistence/versioning/copy rules as open; no active project or database state changed.
 
+## Phase 129 — Prepare a PM cover decision safely
+
+### BUILD-116 — Review only the project's recorded PM references
+
+- **Before:** the project Team tab shows current PM references and a limited approved-leave check, but has no local review step for primary/backup cover. Adding arbitrary profiles would risk implying assignment eligibility from a name alone.
+- **Plan:** add `projects.manage`-gated preparation using only the existing primary/backup PM references, require a distinct primary and backup when both are selected plus a coverage rationale, and label employment/engagement/scope/availability checks as outstanding. No profile search, assignment, SQL or project write.
+- **Result:** `VERIFIED` locally. The Team tab offers `projects.manage` users a review limited to the current PM references; policy rejects unknown, duplicate and same-person primary/backup selections and requires a rationale. The focused browser test confirms the review stays local, save is disabled and no write request occurs. All 198 unit tests, typecheck and production build pass. No profile search, assignment, HR detail or database state was added or changed; new assignments and authoritative availability remain unverified.
+
 ## Phase 123 — Stop persisting raw contact IP addresses
 
 ### BUILD-110 — Retain transient anti-abuse use without raw inquiry storage

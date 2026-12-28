@@ -887,6 +887,20 @@ test("project workspace sections show separate delivery, team, update and docume
   await page.getByRole("alert").filter({hasText:"Delivery plan unavailable"}).waitFor();
 });
 
+test("PM cover plan is limited to current references and cannot change project assignments", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950?tab=team`);
+  await page.getByRole("heading", { name: "Prepare a PM cover plan", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Proposed primary PM").locator("option").count(), 2);
+  await page.getByLabel("Coverage rationale").fill("Keep the recorded PM as primary while confirming future backup separately.");
+  await page.getByRole("button", { name: "Review PM cover plan", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "no PM assignment changed" }).waitFor();
+  await page.getByText(/employment or contractor engagement, department, project scope and current\/future availability still require verification/i).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save PM assignments unavailable", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("new Admin structure does not expose client-accessible records or hide provider failures",async t=>{
   const clientPage=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
   for(const path of ["/admin/commercial","/admin/agreements","/admin/agreements/new","/admin/activations/review?agreement=00000000-0000-4000-8000-000000000900","/admin/projects/00000000-0000-4000-8000-000000000950"]){
