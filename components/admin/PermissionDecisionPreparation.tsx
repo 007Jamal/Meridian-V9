@@ -15,7 +15,7 @@ export default function PermissionDecisionPreparation({
   reviewerId: string;
   status: string;
 }) {
-  const [decision, setDecision] = useState<Decision>("approve");
+  const [decision, setDecision] = useState<Decision | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
@@ -28,6 +28,11 @@ export default function PermissionDecisionPreparation({
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canPrepare) return;
+    if (!decision) {
+      setError("Choose whether to recommend approval or decline before reviewing this preparation.");
+      setReviewing(false);
+      return;
+    }
     if (reason.trim().length < 10) {
       setError("Enter at least 10 characters explaining this proposed decision.");
       setReviewing(false);

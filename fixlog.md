@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 82 — Require an explicit permission recommendation
+
+### BUILD-069 — Remove the implicit approval choice
+
+- **Before:** the local permission decision preparation preselected “Approve request”; opening the panel could frame an unreviewed request toward approval. The button still did not save a decision or change access.
+- **Plan:** leave both recommendations unselected, require an explicit choice before showing review, and extend the offline browser regression for no default choice, validation, self-approval denial and absence of writes.
+- **Result:** `VERIFIED` in the offline browser suite. Approval and decline begin unselected; the review attempt reports the missing choice and remains local. The selected decline can still be reviewed, while the record action remains disabled; no request is sent. This does not implement the protected approval chain, grant issuance or audit transaction.
+
 ## Phase 81 — Cache public Blog and Portfolio first pages
 
 ### BUILD-068 — Set and enforce shared cache for public listing roots

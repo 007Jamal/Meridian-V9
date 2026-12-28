@@ -248,11 +248,16 @@ test("permission decisions require the assigned non-requester and stay local unt
   });
   await page.goto(`${origin}/admin/permissions/00000000-0000-4000-8000-000000004200`);
   await page.getByRole("heading", { name: "Prepare an access decision", exact: true }).waitFor();
+  assert.equal(await page.getByRole("radio", { name: /Approve request/ }).isChecked(), false);
+  assert.equal(await page.getByRole("radio", { name: /Decline request/ }).isChecked(), false);
   const reason = page.getByLabel("Decision reason");
+  await reason.fill("The requested project edit scope is required for the current assignment.");
+  await page.getByRole("button", { name: "Review proposed decision" }).click();
+  await page.getByRole("alert").filter({ hasText: "Choose whether to recommend approval or decline" }).waitFor();
+  await page.getByRole("radio", { name: /Decline request/ }).check();
   await reason.fill("Too short");
   assert.equal(await reason.evaluate(element => element.validity.tooShort), true);
   await reason.fill("The requested project edit scope is required for the current assignment.");
-  await page.getByRole("radio", { name: /Decline request/ }).check();
   await page.getByRole("button", { name: "Review proposed decision" }).click();
   await page.getByRole("status").filter({ hasText: "no decision was recorded and access did not change" }).waitFor();
   assert.equal(await page.getByText("Decline request", { exact: true }).count(), 1);
