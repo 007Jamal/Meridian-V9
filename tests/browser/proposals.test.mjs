@@ -77,6 +77,25 @@ test("Admin service draft is validated locally and cannot change public content"
   assert.deepEqual(mutations, []);
 });
 
+test("Admin public team profile preparation excludes HR context and never publishes", async t => {
+  const page = await authenticatedPage(t);
+  const mutations = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) mutations.push(request.url());
+  });
+  await page.goto(`${origin}/admin/team/new`);
+  await page.getByRole("heading", { name: "Prepare public team profile", exact: true }).waitFor();
+  await page.getByLabel("Public display name").fill("Ada Example");
+  await page.getByLabel("Professional title").fill("Product Designer");
+  await page.getByLabel("Display order").fill("12");
+  await page.getByRole("button", { name: "Review profile draft" }).click();
+  await page.getByRole("status").filter({ hasText: "does not verify a person's consent" }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Ada Example", exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Save profile unavailable" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Publish unavailable" }).isDisabled(), true);
+  assert.deepEqual(mutations, []);
+});
+
 test("AI usage policy preparation validates and reviews locally without sending a mutation", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];

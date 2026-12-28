@@ -13,6 +13,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a `content.manage`-gated local draft/review for public service name, safe slug, enquiry label, summary, description and placement state. Keep save and publish unavailable, make the split between the table and public content source explicit, and cover validation plus no-write behavior.
 - **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 125 unit tests pass; focused offline browser coverage confirms field validation, review/edit retention, disabled save/publication and zero mutation requests. No service record or public content changed. Service-table mapping, public renderer, enquiry labels, versioned approvals, cache invalidation and live access remain unverified.
 
+## Phase 68 — Public team profile preparation
+
+### BUILD-055 — Keep public profile preparation separate from HR
+
+- **Before:** Admin Team exposed only a list. There was no safe profile preparation path, and the application had no established public-consent evidence that could justify enabling publication.
+- **Plan:** add an access-controlled local review limited to display name, professional title and order; explicitly exclude HR context and avoid treating the review as consent; verify save/publication remain disabled and no mutation is sent.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 127 unit tests pass; focused offline browser coverage confirms public-only fields, explicit non-consent wording, disabled save/publication, and no mutation requests. No public or HR record changed. Consent evidence, team-source reconciliation and live access remain open.
+
 ## Phase 66 — Bound and validate public sitemap content
 
 ### BUILD-053 — Keep published sitemap entries deterministic and URL safe
