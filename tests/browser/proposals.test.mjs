@@ -1909,6 +1909,7 @@ test("meeting details expose only scoped records, safe joins and approved client
   await page.waitForURL(/page=2/);
   assert.equal(await page.getByRole("region", { name: "Your meetings" }).getByRole("link").count(), 3);
   await page.goto(`${origin}/portal/meetings/00000000-0000-4000-8000-000000002700`);
+  await page.getByText("Confirmed", { exact: true }).waitFor();
   await page.getByText("Approved client summary", { exact: true }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Join meeting", exact: true }).getAttribute("href"), "https://meet.example.invalid/client-review");
   for (const secret of ["MEETING-INTERNAL-SECRET","MEETING-ACTOR-SECRET","MINUTES-DISCUSSION-SECRET","MINUTES-ACTOR-SECRET","DRAFT-MINUTES-SECRET"]) assert.equal((await page.content()).includes(secret), false);

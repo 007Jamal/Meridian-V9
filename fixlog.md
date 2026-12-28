@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 152 — Normalize client meeting status handling
+
+### BUILD-134 — Keep meeting labels and join gates aligned
+
+- **Before:** meeting status labels used normalized text, but the join gate used an exact raw string. A known status with case, whitespace or separator variation could display as a known meeting state but withhold its valid join action.
+- **Plan:** normalize the recorded meeting status once and use it for both known labels and the existing joinable states. Unknown and terminal statuses remain non-joinable. Preserve time, URL, project and organization checks; do not create or change a booking.
+- **Result:** `VERIFIED` locally. The meeting projection uses one trimmed, lowercase, separator-normalized status for its label and scheduled/confirmed/in-progress join gate. All 215 unit tests, TypeScript and the production build pass. The focused browser regression uses a whitespace-padded uppercase `CONFIRMED` fixture and confirms the known label, valid HTTPS join link, safe minutes and existing scope guards. No booking or meeting data changed; live meeting/RLS evidence remains separate.
+
 ## Phase 151 — Reconcile communication performance notes
 
 ### FIXLOG-005 — Replace the stale conversation-loader claim

@@ -29,6 +29,8 @@ test("referral projections omit unsupported currency amounts and another client'
 test("meeting scope requires current organization and project authority even for a direct billing contact", () => {
   const meeting = { id: id(2700), client_id: id(2), organization_id: null, project_id: id(950), title: "Review", status: "scheduled", starts_at: "2030-06-14T10:00:00Z", ends_at: "2030-06-14T11:00:00Z", timezone: "Africa/Lagos", meeting_url: "https://meet.example.invalid/call", internal_notes: "SECRET" };
   const result = clientMeeting(meeting, scope); assert.equal(result.join, "https://meet.example.invalid/call");
+  const normalized = clientMeeting({ ...meeting, status: " In Progress " }, scope);
+  assert.equal(normalized.status, "In progress"); assert.equal(normalized.join, "https://meet.example.invalid/call");
   assert.equal(JSON.stringify(result).includes("SECRET"), false);
   for (const fields of [{ organization_id: id(1101) }, { project_id: id(965) }, { timezone: "Not/AZone" }, { ends_at: "bad" }]) assert.throws(() => clientMeeting({ ...meeting, ...fields }, scope));
   assert.equal(clientMeeting({ ...meeting, status: "cancelled" }, scope).join, null);

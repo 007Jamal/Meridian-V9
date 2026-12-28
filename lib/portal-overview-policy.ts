@@ -38,10 +38,11 @@ export function clientMeeting(value: unknown, scope: MeetingScope) {
   const startsAt = text(record.starts_at), endsAt = text(record.ends_at), timezone = text(record.timezone);
   if (!startsAt || !Number.isFinite(Date.parse(startsAt)) || (endsAt !== null && (!Number.isFinite(Date.parse(endsAt)) || Date.parse(endsAt) <= Date.parse(startsAt))) || !timezone) throw new Error("Invalid meeting time");
   new Intl.DateTimeFormat("en", { timeZone: timezone }).format(new Date(startsAt));
-  const canJoin = ["scheduled", "confirmed", "in_progress"].includes(String(record.status));
+  const normalizedStatus = typeof record.status === "string" ? record.status.trim().toLowerCase().replace(/[\s-]+/g, "_") : "";
+  const canJoin = ["scheduled", "confirmed", "in_progress"].includes(normalizedStatus);
   let join: string | null = null;
   try { const url = new URL(String(record.meeting_url)); if (canJoin && url.protocol === "https:" && !url.username && !url.password) join = url.href; } catch {}
-  return { id: id(record.id), title: text(record.title) || "Meridian meeting", status: label({ scheduled: "Scheduled", confirmed: "Confirmed", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled", no_show: "Not attended" }, record.status, "Update pending"), startsAt, endsAt, timezone, join, projectId: record.project_id as string | null, agenda: text(record.agenda), clientNotes: text(record.client_notes) };
+  return { id: id(record.id), title: text(record.title) || "Meridian meeting", status: label({ scheduled: "Scheduled", confirmed: "Confirmed", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled", no_show: "Not attended" }, normalizedStatus, "Update pending"), startsAt, endsAt, timezone, join, projectId: record.project_id as string | null, agenda: text(record.agenda), clientNotes: text(record.client_notes) };
 }
 export function clientMinutes(value: unknown, meetingId: string) {
   const record = row(value);
