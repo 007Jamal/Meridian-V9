@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 122 — Prevent sends after losing a notification claim
+
+### BUILD-109 — Require returned ownership from the conditional queue update
+
+- **Before:** the dispatch worker changed a delivery from `pending` to `processing` with a conditional update but did not request or inspect the updated row. A competing worker that lost the condition could continue to send the same email.
+- **Plan:** request the claimed row ID from the conditional update and send only when it matches the delivery being processed. Add pure tests for successful, missing, mismatched and failed claim results. Do not call Resend or change queue data in tests.
+- **Result:** `VERIFIED` locally. The route now selects the updated delivery ID and skips provider work when no matching claim is returned. Unit tests cover exact-ID success, no-row loss, mismatched ID, error and invalid array responses; all 188 unit tests, TypeScript and production build pass. No live queue row or Resend request was used. The blueprint records the remaining stale-processing, provider-idempotency, durable-retry, sender-binding and scheduler gaps; concurrent staging acceptance remains open.
+
 ## Phase 121 — Reconcile the AI architecture status with existing code
 
 ### BUILD-108 — Record DeepSeek and escalation boundaries accurately

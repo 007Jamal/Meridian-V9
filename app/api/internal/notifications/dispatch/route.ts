@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
+import { notificationClaimed } from "@/lib/notification-dispatch-policy";
 
 export const runtime = "nodejs";
 
@@ -30,10 +31,10 @@ export async function POST(request: Request) {
   const results = [];
   for (const delivery of deliveries ?? []) {
     const now = new Date().toISOString();
-    const { error: claimError } = await service.from("notification_deliveries").update({
+    const { data: claim, error: claimError } = await service.from("notification_deliveries").update({
       status: "processing", last_attempt_at: now, attempt_count: Number(delivery.attempt_count || 0) + 1
-    }).eq("id", delivery.id).eq("status", "pending");
-    if (claimError) { results.push({ id: delivery.id, status: "claim_failed" }); continue; }
+    }).eq("id", delivery.id).eq("status", "pending").select("id").maybeSingle();
+    if (!notificationClaimed(claim, claimError, delivery.id)) { results.push({ id: delivery.id, status: claimError ? "claim_failed" : "claim_lost" }); continue; }
 
     const { data: notification } = await service.from("notifications").select("recipient_id,title,body,priority,action_url").eq("id", delivery.notification_id).maybeSingle();
     if (!notification) {
