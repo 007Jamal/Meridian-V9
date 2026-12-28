@@ -10,7 +10,7 @@ const impactOptions: Array<{ value: ChangeImpact; label: string }> = [
 ];
 
 function ImpactField({ label, value, onChange }: { label: string; value: ChangeImpact; onChange: (value: ChangeImpact) => void }) {
-  return <label className="block text-sm font-medium text-navy">{label}<select value={value} onChange={event => onChange(event.target.value as ChangeImpact)} className="mt-2 min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm"><option value="unknown">Not sure — please assess</option><option value="no_expected_change">No change expected</option><option value="may_change">May change</option></select></label>;
+  return <label className="block text-sm font-medium text-navy">{label}<select aria-label={label} value={value} onChange={event => onChange(event.target.value as ChangeImpact)} className="mt-2 min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm"><option value="unknown">Not sure — please assess</option><option value="no_expected_change">No change expected</option><option value="may_change">May change</option></select></label>;
 }
 
 export default function ChangeRequestPreparation({ projectTitle }: { projectTitle: string }) {

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 102 — Verify scoped project change request preparation
+
+### BUILD-089 — Give impact controls explicit accessible names
+
+- **Before:** the new project change request preparation flow had only unit/build coverage. Its three impact selects were nested in visible labels, but the browser test could not reliably locate the Scope control by its accessible name. The first full browser run passed 94 of 95 tests and exposed this issue.
+- **Plan:** give each impact select an explicit accessible name and add a browser regression for drafting, reviewing and editing a scoped request while ensuring submit remains disabled and no write request is sent.
+- **Result:** `VERIFIED` locally. `npm run build` and the focused Playwright browser test pass; the test confirms Scope, Cost and Timing can be set and reviewed, edit returns to the draft, submission remains disabled, and no POST/PUT/PATCH/DELETE request occurs. The first full browser run had one failure before the accessibility fix; the other 94 cases passed. `git diff --check` passed. TypeScript is being rechecked after the change. No SQL, live RLS, durable submission or provider operation was performed.
+
 ## Phase 101 — Show scoped PM leave evidence
 
 ### BUILD-088 — Gate and bound project PM leave checks
@@ -27,7 +35,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** the Portal project detail had delivery review and support links but no project change-request route. The existing API insert accepts only title, description and reason even though the recovered model also contains scope, cost and timeline impacts; transactional approval, idempotency and live RLS are unverified.
 - **Plan:** add a project-scoped Portal preparation route using the existing ownership-checked project reader. Collect the requested change, reason and client-reported scope/cost/timing assessment; validate and review the draft in memory. Keep submission disabled, preserve the current API behavior, and add policy tests plus architecture/backlog documentation.
-- **Result:** `VERIFIED` locally. The new route validates the project through `getPortalProject`; the local form reviews bounded text and explicit impact responses but sends no request. The Admin or Client record is not created or approved. All 158 unit tests, the production build (including Next's TypeScript stage), a standalone TypeScript check and `git diff --check` pass. No browser-specific route test, SQL change, live database check or external operation was performed. Database/RLS, transaction/idempotency, impact semantics and durable client-visible workflow remain open.
+- **Result:** `VERIFIED` locally. The new route validates the project through `getPortalProject`; the local form reviews bounded text and explicit impact responses but sends no request. The Admin or Client record is not created or approved. All 158 unit tests, the production build (including Next's TypeScript stage), a standalone TypeScript check and `git diff --check` pass. Phase 102 adds a focused offline browser regression; no SQL change, live database check or external operation was performed. Database/RLS, transaction/idempotency, impact semantics and durable client-visible workflow remain open.
 
 ## Phase 98 — Add a read-only payment reconciliation register
 

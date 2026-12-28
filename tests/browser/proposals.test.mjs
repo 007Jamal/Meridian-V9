@@ -849,6 +849,29 @@ test("delivery response preparation requires review and confirmation without cha
   const html=await page.content();assert.equal(html.includes("UNCLASSIFIED-TASK-SECRET"),false);assert.equal(await page.getByText("Prepare wireframes",{exact:true}).count(),0);
 });
 
+test("project change request preparation reviews scope, cost and timing without submitting",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");const writes=[];
+  page.on("request",request=>{if(["POST","PUT","PATCH","DELETE"].includes(request.method()))writes.push(request.url());});
+  await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000960/change-request`);
+  await page.getByRole("heading",{name:"Request a change",exact:true}).waitFor();
+  await page.getByRole("heading",{name:"Prepare a change request",exact:true}).waitFor();
+  await page.getByLabel("Request title",{exact:true}).fill("Add reporting screen");
+  await page.getByLabel("What would you like changed?",{exact:true}).fill("Please add a reporting screen with a downloadable summary.");
+  await page.getByLabel("Why is this change needed?",{exact:true}).fill("Our operations team needs the extra report.");
+  await page.getByLabel("Scope",{exact:true}).selectOption("may_change");
+  await page.getByLabel("Cost",{exact:true}).selectOption("unknown");
+  await page.getByLabel("Timing",{exact:true}).selectOption("may_change");
+  await page.getByRole("button",{name:"Review request",exact:true}).click();
+  await page.getByRole("heading",{name:"Review your request",exact:true}).waitFor();
+  await page.getByText("May change",{exact:true}).first().waitFor();
+  await page.getByRole("status").filter({hasText:"has not been submitted or saved"}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Submit change request unavailable",exact:true}).isDisabled(),true);
+  await page.getByRole("button",{name:"Edit request",exact:true}).click();
+  assert.equal(await page.getByLabel("Request title",{exact:true}).inputValue(),"Add reporting screen");
+  assert.equal(await page.getByLabel("Cost",{exact:true}).inputValue(),"unknown");
+  assert.deepEqual(writes,[]);
+});
+
 test("closed review stages and unexpected foreign provider rows fail safely",async t=>{
   const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000950/review`);
