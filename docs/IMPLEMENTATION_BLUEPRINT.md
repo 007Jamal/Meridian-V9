@@ -26,6 +26,8 @@ The next support structure increment adds deterministic, bounded Admin support l
 
 Admin incident response now has a local Minor/Major/Critical draft with detection, impact, containment, separate proposed owners, next update and recovery checks. It warns not to include personal data, credentials or raw evidence, and clearly says the draft cannot record the incident or notify responders. The service-register, privacy and recovery transaction/evidence requirements remain open; this increment is awaiting verification.
 
+The privacy request workspace now lets an authorized reviewer prepare request type, provisional data area, non-identifying next steps and planned checkpoints. It never collects requester identifiers and explicitly labels identity, authority, deadline, ownership and retention as unverified or unrecorded. Review and submission stay disconnected; lifecycle, approved procedure and retention acceptance remain open.
+
 The Admin notification review now uses a deterministic 25-row page and an explicit safe projection for recipient, body, priority and stored read/dismissal state. It does not send notifications or mutate their state. **This increment has not yet been tested or built.** Delivery workers, read/dismissal authorization, preferences, audit/outbox and provider acceptance remain open.
 
 The Admin audit log now has deterministic 25-row paging, explicit query failure states and a projection that omits before/after state, IP addresses and session identifiers. It remains read only. **This increment has not yet been tested or built.** Append-only enforcement, deployed RLS, event completeness and governance workflow acceptance remain open.

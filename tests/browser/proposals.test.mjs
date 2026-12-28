@@ -187,6 +187,31 @@ test("FAQ draft review validates content and never saves or publishes", async t 
   assert.deepEqual(writes, []);
 });
 
+test("privacy request preparation plans data handling without collecting identifiers or claiming verification", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/privacy-requests`);
+  await page.getByRole("heading", { name: "Prepare intake and handling", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Review handling plan" }).click();
+  await page.getByRole("alert").filter({ hasText: "select at least one checkpoint to plan" }).waitFor();
+  await page.getByLabel("Request type").selectOption("Deletion request");
+  await page.getByLabel("Provisional data area").selectOption("Account and profile data");
+  await page.getByLabel("Next handling step (no identifying details)").fill("Confirm the relevant data sources through the approved private workflow.");
+  await page.getByLabel("Plan identity and authority verification").check();
+  await page.getByLabel("Plan completion evidence and retention outcome").check();
+  await page.getByRole("button", { name: "Review handling plan" }).click();
+  await page.getByRole("status").filter({ hasText: "no request was accepted, no identity or authority was verified" }).waitFor();
+  assert.equal(await page.getByText("Deletion request", { exact: true }).count(), 1);
+  assert.equal(await page.getByText("Account and profile data", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Submit request unavailable" }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit handling plan" }).click();
+  assert.equal(await page.getByLabel("Next handling step (no identifying details)").inputValue(), "Confirm the relevant data sources through the approved private workflow.");
+  assert.deepEqual(writes, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);

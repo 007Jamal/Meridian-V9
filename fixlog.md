@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 59 — Prepare privacy-request intake without identifiers
+
+### BUILD-046 — Add a no-PII local handling-plan review
+
+- **Before:** the privacy request page listed request types and handling checkpoints but had no interaction for preparing which procedure to follow. Collecting names, account identifiers or request documents before the privacy case schema and retention procedure are verified would be unsafe.
+- **Plan:** let the authorized reviewer choose a request type and provisional data area, add a non-identifying next step and select checkpoints to plan. State that selection is not identity verification, request acceptance, legal-deadline calculation, assignment or completion. Keep submission disabled and verify no writes in the browser.
+- **Result:** `VERIFIED`, no-identifier planning only. The focused browser test covers a request-type/scope plan, planned checkpoints, the empty-plan validation, retained edits, the explicit unverified state, disabled submission and no mutation requests. The production build, TypeScript check and all 119 unit tests pass. Privacy case persistence, lawful deadlines, retention and notifications remain open.
+
+---
+
 ## Phase 58 — Verify FAQ draft preparation in the browser
 
 ### BUILD-045 — Cover local FAQ review and disabled publication
