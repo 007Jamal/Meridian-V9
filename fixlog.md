@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 77 — Verify publication-pending legal routes
+
+### BUILD-064 — Check Privacy and Terms status copy and canonicals
+
+- **Before:** public Privacy and Terms pages intentionally showed draft topic summaries and publication-pending notices, but no route-level browser check protected against accidentally presenting either template as an approved policy or finalized terms.
+- **Plan:** exercise both public routes and verify their headings, publication status, explicit draft/unapproved wording, limitation notices and canonical URLs. Do not change legal text or claim legal review.
+- **Result:** `VERIFIED`, content-state coverage only. The focused offline browser regression passes for both routes, including canonical URLs and statements that the drafts are not approved/final. Qualified legal review, approved terms/privacy content, versioned consent, retention and legal acceptance remain open.
+
 ## Phase 76 — Verify Admin settings value boundary
 
 ### BUILD-063 — Check settings list secrecy and read failures

@@ -87,6 +87,23 @@ test("public FAQ accordion exposes keyboard-operable expanded state and labelled
   assert.equal(await question.getAttribute("aria-expanded"), "false");
 });
 
+test("public Privacy and Terms pages state review status and do not claim finalized legal terms", async t => {
+  const page = await authenticatedPage(t);
+  for (const [path, title, unapproved, limitation] of [
+    ["/privacy", "Privacy Policy", "not approved as policy", "not a complete privacy policy"],
+    ["/terms", "Terms of Service", "not approved as terms", "does not establish finalized legal terms"],
+  ]) {
+    const response = await page.request.get(`${origin}${path}`);
+    assert.equal(response.status(), 200);
+    const html = await response.text();
+    assert.match(html, new RegExp(`<h1[^>]*>${title}<\\/h1>`));
+    assert.match(html, /Publication pending/);
+    assert.ok(html.includes(unapproved));
+    assert.ok(html.includes(limitation));
+    assert.ok(html.includes(`<link rel="canonical" href="https://www.meridiansolutions.agency${path}"`));
+  }
+});
+
 test("public Blog and Portfolio show unavailable states instead of false empty content", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/blog`);
