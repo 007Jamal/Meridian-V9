@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 140 — Show the Paystack acceptance gates in Admin
+
+### BUILD-126 — Separate secret presence from payment readiness
+
+- **Before:** the Admin payment page listed provider readiness flags, but did not explain the acceptance work needed to safely enable checkout. A configured server key could be mistaken for a working integration.
+- **Plan:** show four ordered gates for server-authorized checkout, signed/idempotent webhook intake, exact atomic settlement with one receipt, and sandbox/staging acceptance. Drive each status from implemented-code/acceptance flags, keep key value hidden, and retain disabled checkout. Add offline browser coverage; do not contact Paystack or alter SQL.
+- **Result:** `VERIFIED` locally. Admin Payments explains the server contract at each gate and shows all four as not verified; credential presence remains separate. The offline browser case covers the gate list, missing credential state, recorded payment view, no exposed provider references, no writes and Client denial. Unit/type/build and focused browser checks pass. No payment or provider call occurred. Webhook route, durable attempt, transaction/idempotency, settlement/receipt/refund behavior and sandbox evidence remain open.
+
 ## Phase 139 — Limit project change responses to open requests
 
 ### BUILD-125 — Keep closed change requests out of response preparation
