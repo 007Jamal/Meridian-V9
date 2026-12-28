@@ -24,6 +24,8 @@ The Admin audit log now has deterministic 25-row paging, explicit query failure 
 
 The permission request workspace now uses recovered requester, approver, scope, requested window and resolution columns in a bounded 25-row review. It does not decide requests or create grants. **This increment has not yet been tested or built.** The approval chain, no-self-elevation rule, atomic grant/revoke/expiry, audit and deployed RLS still need transactional integration and acceptance.
 
+Permission requests now have a UUID-validated exact-record detail route with repeated permission checks and separate request versus recorded-review context. Decision controls remain disabled; approval does not imply effective access. **This increment has not yet been tested or built.**
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.

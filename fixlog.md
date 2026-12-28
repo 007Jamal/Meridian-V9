@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 24 — Permission request details
+
+### BUILD-011 — Add scoped request detail review
+
+- **Before:** the permission request list linked to generic detail paths without a request detail implementation.
+- **Plan:** validate UUID, repeat `permissions.manage`, fetch at most two exact-ID rows through the user-bound client, show the recovered request/scope/review fields, and keep decisions disabled.
+- **Result:** `APPLIED`, structure only. Added an exact-ID detail read, not-found/unavailable handling and a read-only request/review panel. No grant or decision write. Tests/build not run. Authorization beyond the list permission, approved scope semantics, self-approval prevention, transaction/audit/RLS remain open.
+
+---
+
 ## Phase 23 — Permission request structure
 
 ### BUILD-010 — Replace raw permission request table
