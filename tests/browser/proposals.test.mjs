@@ -1316,6 +1316,10 @@ test("Admin governance lists use bounded pages and safe record projections", asy
     assert.equal(await page.getByRole("region", { name: `${table === "audit_log" ? "Audit log" : table === "permissions" ? "Permission catalog" : table === "permission_requests" ? "Permission requests" : table === "permission_grants" ? "Permission grant records" : "Notifications"} records` }).count(), 1);
     assert.equal((await page.content()).includes(forbidden), false, `${table} should omit private fields`);
   }
+  await page.goto(`${origin}/admin/notifications`);
+  const readiness=page.getByRole("region",{name:"Notification delivery readiness"});
+  await readiness.getByRole("heading",{name:"Email delivery readiness",exact:true}).waitFor();
+  await readiness.getByText("Successful delivery, retries and provider idempotency are not proven by these settings.",{exact:true}).waitFor();
   assert.deepEqual(writes, []);
 });
 
