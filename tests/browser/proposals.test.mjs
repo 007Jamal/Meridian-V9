@@ -614,6 +614,27 @@ test("enquiry search, detail and proposal creation preserve guest provenance and
   await page.getByRole("link").filter({ hasText: "Website proposal" }).waitFor();
 });
 
+test("enquiry review updates stay local and keep the recorded status unchanged", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/inquiries/00000000-0000-4000-8000-000000000300`);
+  await page.getByRole("heading", { name: "Prepare a review update", exact: true }).waitFor();
+  await page.getByRole("textbox", { name: /Client update/ }).fill("We are reviewing your requirements.");
+  await page.getByRole("textbox", { name: /Internal explanation/ }).fill("Confirm scope before preparing a quote.");
+  await page.getByRole("textbox", { name: /Reason/ }).fill("scope_review");
+  await page.getByRole("textbox", { name: "Next action" }).fill("Schedule a scope discussion.");
+  await page.getByRole("button", { name: "Review update", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "local preparation only" }).waitFor();
+  assert.equal(await page.getByText("We are reviewing your requirements.", { exact: true }).count(), 1);
+  assert.equal(await page.getByText("Schedule a scope discussion.", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Save review update", exact: true }).isDisabled(), true);
+  assert.equal(await page.getByText("new", { exact: true }).count(), 1);
+  assert.deepEqual(writes, []);
+});
+
 test("enquiry provider failures stay visible and missing source enquiries cannot create drafts", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/inquiries?q=provider-unavailable`);

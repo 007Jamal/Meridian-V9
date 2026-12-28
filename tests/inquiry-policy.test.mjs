@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inquiryListQuery, inquiryProposalSeed } from "../lib/inquiry-policy.ts";
+import { inquiryListQuery, inquiryProposalSeed, prepareInquiryReview } from "../lib/inquiry-policy.ts";
 
 test("enquiry searches bound pagination, search size and selectable columns", () => {
   for (const page of ["0", "-1", "Infinity", "1.5", ["2", "3"]]) assert.equal(inquiryListQuery({ page }).page, 1);
@@ -16,4 +16,14 @@ test("proposal seeds use submitted requirements without inferring recipient iden
   assert.equal(Object.hasOwn(seed, "client_id"), false);
   const bounded = inquiryProposalSeed({ id: "source", name: "Guest", business_name: null, service_interest: "x".repeat(200), message: "x".repeat(31000) });
   assert.equal(bounded.title.length, 180); assert.equal(bounded.scope.length, 30000);
+});
+
+test("enquiry review preparation trims and bounds wording without preparing a status change", () => {
+  const draft = prepareInquiryReview({ clientMessage: "  We are reviewing this.  ", internalExplanation: " Confirm budget. ", reasonCode: "  more_info ", nextAction: "  Schedule scope call  " });
+  assert.deepEqual(draft, { ok: true, draft: { clientMessage: "We are reviewing this.", internalExplanation: "Confirm budget.", reasonCode: "more_info", nextAction: "Schedule scope call" } });
+  assert.equal("status" in draft.draft, false);
+  assert.match(prepareInquiryReview({ clientMessage: "", internalExplanation: "", reasonCode: "", nextAction: "Nope" }).error, /next action/i);
+  assert.match(prepareInquiryReview({ clientMessage: "x".repeat(2001), internalExplanation: "", reasonCode: "", nextAction: "Schedule scope call" }).error, /2,000/);
+  assert.match(prepareInquiryReview({ clientMessage: "", internalExplanation: "x".repeat(4001), reasonCode: "", nextAction: "Schedule scope call" }).error, /4,000/);
+  assert.match(prepareInquiryReview({ clientMessage: "", internalExplanation: "", reasonCode: "x".repeat(121), nextAction: "Schedule scope call" }).error, /120/);
 });

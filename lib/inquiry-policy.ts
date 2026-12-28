@@ -20,3 +20,15 @@ export function inquiryProposalSeed(source: InquiryProposalSource) {
   const customer = source.business_name?.trim() || source.name.trim();
   return { title: `${service} proposal`.slice(0, 180), summary: `Prepared for ${customer}.`.slice(0, 4000), scope: (source.message?.trim() || "").slice(0, 30000) };
 }
+
+export function prepareInquiryReview(input: { clientMessage: string; internalExplanation: string; reasonCode: string; nextAction: string }) {
+  const clientMessage = input.clientMessage.trim();
+  const internalExplanation = input.internalExplanation.trim();
+  const reasonCode = input.reasonCode.trim();
+  const nextAction = input.nextAction.trim();
+  if (clientMessage.length > 2000) return { ok: false as const, error: "Use at most 2,000 characters for the client update." };
+  if (internalExplanation.length > 4000) return { ok: false as const, error: "Use at most 4,000 characters for the internal explanation." };
+  if (reasonCode.length > 120) return { ok: false as const, error: "Use at most 120 characters for the reason." };
+  if (nextAction.length < 5 || nextAction.length > 300) return { ok: false as const, error: "Enter a next action using 5–300 characters." };
+  return { ok: true as const, draft: { clientMessage, internalExplanation, reasonCode, nextAction } };
+}

@@ -13,6 +13,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** remove completion from the generic project transition map and return a clear conflict directing callers to the future dedicated client-review action. Add policy tests for every generic completion path and reconcile blueprint B04. Keep database/RLS and the durable client-review workflow deferred under the approved structure-first sequence.
 - **Result:** `VERIFIED` locally. The generic policy rejects project completion from `in_progress`, `ready_for_client_review` and legacy `launched`, while the transition to `ready_for_client_review` remains valid. The focused regression and all 140 unit tests pass; TypeScript and the production build pass. No database or live project record was changed. A dedicated client approval transaction, durable evidence, and deployed RLS enforcement remain open.
 
+## Phase 89 — Prepare enquiry review updates without mutation
+
+### BUILD-076 — Add a local client-update and next-action review
+
+- **Before:** Admin enquiry detail showed existing client/internal review values and a proposal handoff, but had no way to prepare revised client wording, internal explanation, reason or next action. The inquiry transition map is not established, so a status editor could invent unsupported state behavior.
+- **Plan:** add a bounded local preparation/review panel for those four fields, keep the recorded status visible and unchanged, make saving disabled, and test that browser review produces no mutation request. Add field validation tests and update the enquiry backlog evidence.
+- **Result:** `VERIFIED` locally. Admins with CRM manage access can validate and preview bounded client wording, internal explanation, reason and a required next action. The recorded status stays unchanged and the save control is disabled. All 141 unit tests and 88 browser tests pass, as do the production build, TypeScript and `git diff --check`. Browser coverage confirms no mutation request. No enquiry data, audit event or notification was changed; the status transition map and durable write remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap
