@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 43 — FAQ draft preparation
+
+### BUILD-030 — Add validated FAQ draft review
+
+- **Before:** FAQ records could be reviewed, but `content.manage` readers had no structured way to prepare a question, answer, category, ordering and featured state.
+- **Plan:** add an authorized local draft form and review, validate bounded text/order fields, default to draft intent, and keep save/publication unavailable.
+- **Result:** `APPLIED`, local preparation only. Added the FAQ draft route and list action for `content.manage`, including accessible validation and preview. Nothing is persisted or published. `git diff --check` passes; tests/build not run. Durable edits, consent/publishing rules, audit and public-render acceptance remain open.
+
 ## Phase 42 — AI operations preparation
 
 ### BUILD-029 — Add provider, context, usage and escalation workspace
