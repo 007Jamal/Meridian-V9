@@ -875,6 +875,35 @@ test("Admin record details show only safe notification, audit, catalog and grant
   assert.deepEqual(writes, []);
 });
 
+test("employee and contractor lifecycle reviews stay local and preserve their distinct checkpoints", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/hr/employees/00000000-0000-4000-8000-000000003300`);
+  await page.getByRole("heading", { name: "EMP-001", exact: true }).waitFor();
+  assert.equal((await page.content()).includes("HR-PAYROLL-SECRET"), false);
+  await page.getByLabel("Review stage").selectOption("active");
+  await page.getByLabel("Current role and department reviewed").check();
+  await page.getByRole("button", { name: "Review checklist", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "no checklist evidence was saved, and no employment status or access changed" }).waitFor();
+  await page.getByText("Employment review preparation", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Record review unavailable", exact: true }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit preparation", exact: true }).click();
+  assert.equal(await page.getByLabel("Review stage").inputValue(), "active");
+  assert.equal(await page.getByLabel("Current role and department reviewed").isChecked(), true);
+
+  await page.goto(`${origin}/admin/hr/contractors/00000000-0000-4000-8000-000000003400`);
+  await page.getByRole("heading", { name: "Contractor engagement", exact: true }).waitFor();
+  assert.equal((await page.content()).includes("CONTRACTOR-FINANCE-SECRET"), false);
+  await page.getByLabel("Review stage").selectOption("exit");
+  await page.getByLabel("Access revocation requested through the authorized workflow").check();
+  await page.getByLabel("Final payment and closeout routed to the finance workflow").check();
+  await page.getByRole("button", { name: "Review checklist", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "no checklist evidence was saved" }).waitFor();
+  await page.getByText("Engagement close preparation", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Record review unavailable", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("failed or foreign notification reads do not masquerade as a caught-up inbox", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/notifications?page=3`);

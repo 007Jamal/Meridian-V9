@@ -5,6 +5,16 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 63 — Verify employee and contractor lifecycle preparation
+
+### BUILD-050 — Cover stage-specific HR review boundaries
+
+- **Before:** employee and contractor detail pages had local onboarding, active-review and exit checklists, but no browser regression proved that their independent lifecycle context stayed safe or that checklist review remained non-persistent.
+- **Plan:** prepare an employee active-review checklist and contractor close checklist, verify the distinct checkpoints and retained edits, exclude private payroll/finance fixture fields, and assert no record, access or assignment writes.
+- **Result:** `VERIFIED`, preparation only. The focused browser regression passes for both lifecycle record types. Employee and contractor checkpoints remain distinct; edits remain local; record-review controls stay disabled; seeded payroll and finance fields are absent; no mutation requests occur. HR evidence, approvals, lifecycle writes, expiry enforcement, account access and project assignment acceptance remain open.
+
+---
+
 ## Phase 62 — Verify read-only Admin record detail boundaries
 
 ### BUILD-049 — Cover notification, audit, permission and grant details
