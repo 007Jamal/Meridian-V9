@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 61 — Verify Admin support response preparation
+
+### BUILD-048 — Check client/internal response separation in the browser
+
+- **Before:** support case detail already had a local response review, but there was no browser acceptance proving the client update and internal follow-up remain distinct or that sensitive provider notes are excluded.
+- **Plan:** load a scoped offline case, verify internal provider notes are not rendered, prepare separate response text and assert review cannot send or change the status.
+- **Result:** `VERIFIED`, response preparation remains local. The focused browser check passes: private provider notes are omitted, client/internal text stays separate, the unsaved state is explicit, the action remains disabled, and no mutation request occurs. TypeScript and all 119 unit tests pass; the current support implementation has a successful production build. No support update, assignment or notification operation was performed. Workflow transaction and client delivery acceptance remain open.
+
+---
+
 ## Phase 60 — Prepare an isolated restore drill without claiming recovery evidence
 
 ### BUILD-047 — Add a non-executing backup/recovery plan review

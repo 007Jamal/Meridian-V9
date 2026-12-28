@@ -232,6 +232,25 @@ test("restore drill preparation keeps backups unverified and cannot execute a re
   assert.deepEqual(writes, []);
 });
 
+test("Admin support response review keeps private notes separate and does not update the case", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/support/00000000-0000-4000-8000-000000001300`);
+  await page.getByRole("heading", { name: "Delivery question", exact: true }).waitFor();
+  assert.equal((await page.content()).includes("SUPPORT-PRIVATE-SECRET"), false);
+  await page.getByLabel("Client-facing update").fill("We are checking the delivery timeline and will confirm the next step after the project lead reviews it.");
+  await page.getByLabel("Internal follow-up note").fill("Confirm the owner and handoff internally before sending the client update.");
+  await page.getByRole("button", { name: "Review preparation" }).click();
+  await page.getByRole("status").filter({ hasText: "No reply was sent, no case status changed" }).waitFor();
+  await page.getByText("Current recorded status", { exact: true }).waitFor();
+  await page.getByText("Internal follow-up note", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save and send unavailable" }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);
