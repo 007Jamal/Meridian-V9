@@ -70,3 +70,48 @@ export function tokenCount(value: unknown) {
 export function providerCredentialReady(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
+
+export type AiUsageGateInput = {
+  manualEnabled: boolean;
+  policy: {
+    currency: string;
+    userDailyTokenLimit: number;
+    conversationTokenLimit: number;
+    warningBalanceMinor: number;
+    criticalBalanceMinor: number;
+    balanceMaxAgeMs: number;
+  };
+  usage: { userDailyTokens: number | null; conversationTokens: number | null };
+  balance: { amountMinor: number; currency: string; checkedAt: string } | null;
+  request: { inputTokens: number; maxOutputTokens: number };
+  nowMs: number;
+};
+
+export type AiUsageGateDecision =
+  | { allowed: true; status: "normal" | "warning" }
+  | { allowed: false; reason: "manual_disabled" | "invalid_policy" | "usage_unavailable" | "invalid_request" | "balance_unavailable" | "balance_stale" | "currency_mismatch" | "critical_balance" | "user_daily_limit" | "conversation_limit" };
+
+function nonnegativeSafeInteger(value: unknown): value is number {
+  return Number.isSafeInteger(value) && Number(value) >= 0;
+}
+
+function positiveSafeInteger(value: unknown): value is number {
+  return Number.isSafeInteger(value) && Number(value) > 0;
+}
+
+export function evaluateAiUsage(input: AiUsageGateInput): AiUsageGateDecision {
+  if (input.manualEnabled !== true) return { allowed: false, reason: "manual_disabled" };
+  const { policy, usage, balance, request } = input;
+  if (!policy || !/^[A-Z]{3}$/.test(policy.currency) || !positiveSafeInteger(policy.userDailyTokenLimit) || !positiveSafeInteger(policy.conversationTokenLimit) || !nonnegativeSafeInteger(policy.criticalBalanceMinor) || !nonnegativeSafeInteger(policy.warningBalanceMinor) || policy.warningBalanceMinor < policy.criticalBalanceMinor || !positiveSafeInteger(policy.balanceMaxAgeMs)) return { allowed: false, reason: "invalid_policy" };
+  if (!usage || !nonnegativeSafeInteger(usage.userDailyTokens) || !nonnegativeSafeInteger(usage.conversationTokens)) return { allowed: false, reason: "usage_unavailable" };
+  if (!request || !positiveSafeInteger(request.inputTokens) || !positiveSafeInteger(request.maxOutputTokens) || !Number.isSafeInteger(input.nowMs)) return { allowed: false, reason: "invalid_request" };
+  if (!balance || !nonnegativeSafeInteger(balance.amountMinor) || typeof balance.currency !== "string" || typeof balance.checkedAt !== "string") return { allowed: false, reason: "balance_unavailable" };
+  if (balance.currency !== policy.currency) return { allowed: false, reason: "currency_mismatch" };
+  const checkedAt = Date.parse(balance.checkedAt);
+  if (!Number.isFinite(checkedAt) || checkedAt > input.nowMs || input.nowMs - checkedAt > policy.balanceMaxAgeMs) return { allowed: false, reason: "balance_stale" };
+  if (balance.amountMinor <= policy.criticalBalanceMinor) return { allowed: false, reason: "critical_balance" };
+  const reservation = request.inputTokens + request.maxOutputTokens;
+  if (!Number.isSafeInteger(reservation) || usage.userDailyTokens + reservation > policy.userDailyTokenLimit) return { allowed: false, reason: "user_daily_limit" };
+  if (usage.conversationTokens + reservation > policy.conversationTokenLimit) return { allowed: false, reason: "conversation_limit" };
+  return { allowed: true, status: balance.amountMinor <= policy.warningBalanceMinor ? "warning" : "normal" };
+}

@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 50 — Define a fail-closed AI usage gate
+
+### BUILD-037 — Require valid limits and fresh balance evidence before an AI request
+
+- **Before:** the provider adapter enforced request size and output caps, but there was no policy contract for manual disable, per-user/per-conversation token limits, exact-currency balance evidence or warning/critical thresholds.
+- **Plan:** define a provider-neutral pure gate that requires explicit safe integer limits, current usage, current balance in the configured currency and a request reservation; do not invent provider price or estimate costs from tokens.
+- **Result:** `APPLIED`, policy contract only. The gate denies disabled, malformed, unavailable, stale, mismatched-currency, critical-balance and over-limit requests; it marks the warning range separately and reserves input plus maximum output tokens against both limits. Nine AI policy cases pass within `npm test` (114 total), TypeScript passes, and `git diff --check` passes. The gate is not called by an API and has no database/provider connection. Persisted usage, authoritative balance refresh, cost ledger, alerting and staging acceptance remain open.
+
 ## Phase 49 — Show AI server credential readiness
 
 ### BUILD-036 — Report secret presence without disclosing it
