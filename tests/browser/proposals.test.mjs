@@ -1667,8 +1667,8 @@ test("Admin referral program terms stay local until business rules are approved"
   await page.getByRole("heading", { name: "Referral program preparation", exact: true }).waitFor();
   await page.getByRole("heading", { name: "Program currently inactive", exact: true }).waitFor();
   const fields = page.getByRole("textbox");
-  assert.equal(await fields.count(), 6);
-  for (let index = 0; index < 6; index++) await fields.nth(index).fill(`Owner supplied approved decision ${index + 1}.`);
+  assert.equal(await fields.count(), 9);
+  for (let index = 0; index < 9; index++) await fields.nth(index).fill(`Owner supplied draft decision ${index + 1}.`);
   await page.getByRole("button", { name: "Review program terms", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "not been saved, approved, published or activated" }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Save and activate unavailable", exact: true }).isDisabled(), true);

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 124 — Expand referral term preparation coverage
+
+### BUILD-111 — Capture each required referral decision separately
+
+- **Before:** the local referral form grouped eligibility with qualification, self-referral with broad abuse controls, refunds with exclusions, and payout/disputes incompletely. The blueprint requires explicit policy for each before activation.
+- **Plan:** expand the local-only draft to nine distinct decisions, update policy and offline browser coverage, and keep saving, approval, codes, attribution and activation unavailable. Do not change SQL or invent business terms.
+- **Result:** `VERIFIED` locally. The page captures eligibility, settled qualifying event, attribution, self-referral/duplicates, reward/currency, refunds/reversals, payout, disputes/abuse and version/approval/effective date separately. Unit tests (192/192), TypeScript, production build and the focused Admin referral browser flow pass. The browser check confirms all nine draft fields stay local, activation remains disabled and a client is denied. No draft is saved or activated; no SQL or provider call occurred.
+
 ## Phase 123 — Stop persisting raw contact IP addresses
 
 ### BUILD-110 — Retain transient anti-abuse use without raw inquiry storage

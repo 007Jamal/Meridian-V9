@@ -2,7 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { reviewReferralProgramDraft } from "../lib/referral-program-preparation-policy.ts";
 
-const complete = { qualifyingEvent: "Owner supplied qualifying event details.", attribution: "Owner supplied attribution and window details.", rewardAndCurrency: "Owner supplied reward and currency terms.", payout: "Owner supplied payout timing details.", exclusions: "Owner supplied exclusions and abuse controls.", terms: "Owner supplied participant terms and effective date." };
+const complete = {
+  eligibility: "Owner supplied participant and customer eligibility.",
+  qualifyingEvent: "Owner supplied settled payment qualification details.",
+  attribution: "Owner supplied attribution and window details.",
+  selfReferralAndDuplicates: "Owner supplied self-referral and duplicate rules.",
+  rewardAndCurrency: "Owner supplied reward and currency terms.",
+  refundsAndReversals: "Owner supplied refund and reversal terms.",
+  payout: "Owner supplied payout threshold and timing.",
+  disputesAndAbuse: "Owner supplied dispute and abuse review terms.",
+  termsAndApproval: "Owner supplied version, approver and effective date.",
+};
 
 test("referral program draft requires all business decisions and preserves reviewed text", () => {
   assert.equal(reviewReferralProgramDraft({ ...complete, rewardAndCurrency: "" }).ok, false);
@@ -13,5 +23,5 @@ test("referral program draft requires all business decisions and preserves revie
 
 test("referral program draft rejects short or oversized terms", () => {
   assert.equal(reviewReferralProgramDraft({ ...complete, payout: "later" }).ok, false);
-  assert.equal(reviewReferralProgramDraft({ ...complete, exclusions: "x".repeat(2001) }).ok, false);
+  assert.equal(reviewReferralProgramDraft({ ...complete, disputesAndAbuse: "x".repeat(2001) }).ok, false);
 });
