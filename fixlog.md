@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 56 — Prepare project updates with private context boundaries
+
+### BUILD-043 — Add separated client and internal update review
+
+- **Before:** project history showed stored updates, but the workspace had no preparation surface for a client-facing message or a private internal explanation. Using one shared text field would make it too easy to confuse delivery notes with client communication.
+- **Plan:** add separate bounded client and internal fields, require at least one substantive section, review them under distinct headings, and keep save/send disabled. Add browser coverage asserting both text areas are kept separate and no mutation request occurs.
+- **Result:** `VERIFIED`, local review only. The focused browser check confirms both sections remain distinct, an empty update is rejected, the save/send action is disabled, and no mutation request is made. The production build, TypeScript check and 119 unit tests pass. No update is sent, saved, or used to change project state; delivery authorization, audit/outbox and provider acceptance remain open.
+
+---
+
 ## Phase 55 — Prepare project tasks with explicit client visibility
 
 ### BUILD-042 — Add a milestone-linked task review that cannot save

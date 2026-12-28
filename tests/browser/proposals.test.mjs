@@ -112,6 +112,29 @@ test("project task preparation requires a client title for shared work and never
   assert.deepEqual(writes, []);
 });
 
+test("project updates keep private context separate from the client message and never send it", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950?tab=updates`);
+  await page.getByRole("heading", { name: "Prepare a project update", exact: true }).waitFor();
+  await page.getByLabel("Update title").fill("Design review progress");
+  await page.getByRole("button", { name: "Review update", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "Enter a client-facing update, internal context, or both" }).waitFor();
+  const privateText = "PRIVATE-DELIVERY-REASON: the assigned vendor needs a revised estimate.";
+  const clientText = "The design review is complete. We will share the revised delivery date after the team confirms the schedule.";
+  await page.getByLabel("Client-facing update").fill(clientText);
+  await page.getByLabel("Private internal context").fill(privateText);
+  await page.getByRole("button", { name: "Review update", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "nothing was saved or sent and the project status did not change" }).waitFor();
+  await page.getByText(clientText, { exact: true }).waitFor();
+  await page.getByText(privateText, { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save or send unavailable" }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);
