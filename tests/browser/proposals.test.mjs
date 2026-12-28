@@ -1391,6 +1391,12 @@ test("Admin refund detail allows local reasoned recommendation only", async t =>
   await clientPage.getByRole("heading", { name: "Permission required", exact: true }).waitFor();
   html = await clientPage.content();
   assert.equal(html.includes("Duplicate charge review"), false);
+
+  const viewerPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000003");
+  await viewerPage.goto(`${origin}/admin/refunds/00000000-0000-4000-8000-000000000883`);
+  await viewerPage.getByRole("heading", { name: "Refund recommendation preparation unavailable", exact: true }).waitFor();
+  await viewerPage.getByText("Finance management permission is required", { exact: false }).waitFor();
+  assert.equal(await viewerPage.getByRole("button", { name: "Review recommendation", exact: true }).count(), 0);
 });
 
 test("Admin expense and adjustment registers preserve evidence boundaries and send no writes", async t => {
