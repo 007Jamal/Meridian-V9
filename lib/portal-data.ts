@@ -1,4 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
+import { getClientOrganizationIds, getPortalAccess } from "@/lib/portal-access";
+import { portalOwnerFilter, portalOwnsRecord } from "@/lib/portal-workspace-policy";
+import { projectPreview } from "@/lib/portal-overview-policy";
 export { loadClientInvoices as getPortalInvoices, loadClientInvoice as getPortalInvoice } from "@/lib/client-invoice-data";
 
 export type PortalProject = {
@@ -41,12 +43,13 @@ function completedStatus(status: string) {
 
 type ProjectRow = {
   id: string;
+  client_id: string | null;
+  organization_id: string | null;
   title: string;
   service_type: string | null;
   status: string;
   client_facing_status: string | null;
   client_status_message: string | null;
-  next_action: string | null;
   created_at: string;
 };
 
@@ -63,6 +66,7 @@ type MilestoneRow = {
 
 type TaskRow = {
   id: string;
+  project_id: string;
   milestone_id: string;
   client_facing_title: string | null;
   title: string;
@@ -73,80 +77,71 @@ type TaskRow = {
   visibility: string | null;
 };
 
-function formatDate(value: string | null) {
-  if (!value) return null;
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(`${value}T00:00:00`));
-}
-
 export async function getPortalProject(id: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  const access = await getPortalAccess();
+  if (!access.allowed || !access.user) return { ok: false as const, status: 401 };
+  try {
+    const organizations = await getClientOrganizationIds(access.user.id);
+    if (organizations.length > 100) throw new Error("Project scope too large");
+    const scope = { userId: access.user.id, organizations };
+    const projectResult = await access.supabase.from("projects")
+      .select("id,client_id,organization_id,title,service_type,status,client_facing_status,client_status_message,created_at")
+      .eq("id", id).or(portalOwnerFilter(scope, "client_id")).limit(2);
+    if (projectResult.error || (projectResult.data?.length ?? 0) > 1) throw new Error("Project unavailable");
+    const project = projectResult.data?.[0] as ProjectRow | undefined;
+    if (!project) return { ok: false as const, status: 404 };
+    if (!portalOwnsRecord(project, scope, "client_id")) throw new Error("Project scope mismatch");
 
-  const { data: rawProject } = await supabase
-    .from("projects")
-    .select("id, title, service_type, status, client_facing_status, client_status_message, next_action, created_at, total_fee")
-    .eq("id", id)
-    .maybeSingle();
-  const project = rawProject as (ProjectRow & { total_fee: number | null }) | null;
+    const milestoneResult = await access.supabase.from("milestones")
+      .select("id,project_id,title,client_facing_title,description,status,due_date,order_index")
+      .eq("project_id", id).eq("client_visible", true).order("order_index", { ascending: true }).order("id").range(0, 100);
+    let deliveryAvailable = !milestoneResult.error && (milestoneResult.data?.length ?? 0) <= 100;
+    const milestones = deliveryAvailable ? (milestoneResult.data ?? []) as MilestoneRow[] : [];
+    if (milestones.some(milestone => milestone.project_id !== id)) throw new Error("Milestone scope mismatch");
 
-  if (!project) return null;
+    const milestoneIds = milestones.map(milestone => milestone.id);
+    let tasks: TaskRow[] = [];
+    if (deliveryAvailable && milestoneIds.length) {
+      const taskResult = await access.supabase.from("project_tasks")
+        .select("id,project_id,milestone_id,client_facing_title,title,description,status,due_date,order_index,visibility")
+        .eq("project_id", id).in("milestone_id", milestoneIds).in("visibility", ["client", "public", "client_visible"])
+        .order("order_index", { ascending: true }).order("id").range(0, 200);
+      if (taskResult.error || (taskResult.data?.length ?? 0) > 200) deliveryAvailable = false;
+      else tasks = (taskResult.data ?? []) as TaskRow[];
+    }
+    if (tasks.some(task => task.project_id !== id || !milestoneIds.includes(task.milestone_id) || !["client", "public", "client_visible"].includes(String(task.visibility).toLowerCase()))) throw new Error("Task visibility mismatch");
 
-  const { data: rawMilestones } = await supabase
-    .from("milestones")
-    .select("id, title, client_facing_title, description, status, due_date, order_index")
-    .eq("project_id", id)
-    .eq("client_visible", true)
-    .order("order_index", { ascending: true });
-  const milestones = (rawMilestones ?? []) as MilestoneRow[];
-
-  const milestoneIds = milestones.map((milestone) => milestone.id);
-  const { data: rawTasks } = milestoneIds.length
-    ? await supabase
-        .from("project_tasks")
-        .select("id, milestone_id, client_facing_title, title, description, status, due_date, order_index, visibility")
-        .in("milestone_id", milestoneIds)
-        .eq("project_id", id)
-        .order("order_index", { ascending: true })
-    : { data: [] as TaskRow[] };
-  const tasks = (rawTasks ?? []) as TaskRow[];
-
-  const tasksByMilestone = new Map<string, PortalTask[]>();
-  for (const task of tasks) {
-    const visibility = String(task.visibility ?? "").toLowerCase();
-    if (!["client", "public", "client_visible"].includes(visibility)) continue;
-    const list = tasksByMilestone.get(task.milestone_id as string) ?? [];
-    list.push({
-      id: task.id,
-      title: task.client_facing_title || task.title,
-      status: task.status,
-      dueDate: task.due_date,
-      description: task.description,
-      orderIndex: task.order_index,
-    });
-    tasksByMilestone.set(task.milestone_id as string, list);
+    const tasksByMilestone = new Map<string, PortalTask[]>();
+    for (const task of tasks) {
+      const clientTitle = task.client_facing_title?.trim();
+      if (!clientTitle) continue;
+      const list = tasksByMilestone.get(task.milestone_id) ?? [];
+      list.push({ id: task.id, title: clientTitle, status: task.status, dueDate: task.due_date, description: task.description, orderIndex: task.order_index });
+      tasksByMilestone.set(task.milestone_id, list);
+    }
+    const mappedMilestones: PortalMilestone[] = deliveryAvailable ? milestones.map((milestone, index) => ({
+      id: milestone.id,
+      title: milestone.client_facing_title?.trim() || `Milestone ${index + 1}`,
+      status: milestone.status,
+      dueDate: milestone.due_date,
+      description: milestone.description,
+      orderIndex: milestone.order_index,
+      tasks: tasksByMilestone.get(milestone.id) ?? [],
+    })) : [];
+    const preview = projectPreview(project);
+    const completed = mappedMilestones.filter(milestone => completedStatus(milestone.status)).length;
+    return { ok: true as const, project: {
+      id: project.id,
+      title: preview.title,
+      serviceType: preview.serviceType,
+      status: preview.status,
+      clientStatusMessage: preview.statusMessage,
+      progress: deliveryAvailable && mappedMilestones.length ? Math.round((completed / mappedMilestones.length) * 100) : null,
+      dueDate: deliveryAvailable ? mappedMilestones.find(milestone => !completedStatus(milestone.status))?.dueDate ?? null : null,
+      milestones: mappedMilestones,
+      deliveryAvailable,
+    } };
+  } catch {
+    return { ok: false as const, status: 503 };
   }
-
-  const mappedMilestones: PortalMilestone[] = (milestones ?? []).map((milestone) => ({
-    id: milestone.id,
-    title: milestone.client_facing_title || milestone.title,
-    status: milestone.status,
-    dueDate: milestone.due_date,
-    description: milestone.description,
-    orderIndex: milestone.order_index,
-    tasks: tasksByMilestone.get(milestone.id) ?? [],
-  }));
-
-  const completed = mappedMilestones.filter((milestone) => completedStatus(milestone.status)).length;
-  const progress = mappedMilestones.length ? Math.round((completed / mappedMilestones.length) * 100) : 0;
-
-  return {
-    ...project,
-    status: project.client_facing_status || project.status,
-    progress,
-    milestones: mappedMilestones,
-    dueDate: mappedMilestones.find((milestone) => !completedStatus(milestone.status))?.dueDate ?? null,
-    totalFee: project.total_fee,
-    createdDate: formatDate(project.created_at.slice(0, 10)),
-  };
 }

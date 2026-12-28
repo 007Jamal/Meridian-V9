@@ -63,6 +63,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** use deterministic primary/display ordering, stable ID tie-breakers, 50-row ranges and accessible previous/next links while preserving query failure states.
 - **Result:** `APPLIED`, bounded list reads. CMS and settings pages now expose stable 50-row navigation and detect another page with a 51-row read. No edit or publication behavior changed. `git diff --check` passes; tests/build not run. Large-table query-plan/index review and record detail/edit workflows remain open.
 
+## Phase 41 — Client project detail scope and failure handling
+
+### BUILD-028 — Bound delivery reads and remove internal title fallbacks
+
+- **Before:** project detail treated query failures as empty delivery data, read milestone/task collections without bounds, filtered task visibility after fetching, and could display internal titles when client-facing titles were absent. The project query did not apply an explicit individual/active-organization ownership filter in this loader.
+- **Plan:** verify the signed-in account and direct profile or organization ownership using the current scope helper, bound visible milestones/tasks, require explicit task visibility, use only client-facing titles or a generic milestone label, and separate unavailable delivery details from a successful empty list.
+- **Result:** `APPLIED`, app-level safety and state correction. Project summary data now fails closed on ownership/query errors; delivery reads are capped at 100 milestones/200 tasks and show unavailable rather than partial results; internal next-action/title fallbacks are removed. Tests/build not run. The organization membership table has no revocation field in the recovered schema, so membership-removal semantics and broader project-client mapping remain unverified alongside deployed RLS/storage and larger-scale query acceptance.
+
 ## Phase 38 — Audit event detail
 
 ### BUILD-025 — Add exact audit event review
