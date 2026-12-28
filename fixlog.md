@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 32 — Public legal page readiness
+
+### BUILD-019 — Replace internal legal paste-in placeholders
+
+- **Before:** public privacy and terms pages instructed site visitors to paste text from an internal DOCX; supplied templates contain unresolved fields and require review.
+- **Plan:** show a clear publication-pending notice, summarize draft topics and identify unresolved fields without presenting unfinished text as approved policy or contract terms.
+- **Result:** `APPLIED`, public notices only. Privacy date/payment-provider/contact and applicable-law review gaps are stated; terms date/jurisdiction/contact and qualified legal review gaps are stated. No final legal obligation is represented. Tests/build not run; legal review and approved publication content remain open.
+
 ## Phase 31 — Safe settings review
 
 ### BUILD-018 — Stop rendering raw setting values
