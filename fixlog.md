@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 113 — Prepare scoped organization access requests
+
+### BUILD-100 — Give active organization members a structured review path
+
+- **Before:** the organization detail proves active membership and links shared work, but membership changes and organization edits are unavailable; clients can only prepare a generic support request. No requester-as-admin authority or membership transaction contract is established.
+- **Plan:** add a local review form to the active-member organization detail for a proposed member invitation, access removal or organization detail correction. Require a valid target email for membership changes and a reason; explicitly state that no authority is inferred and nothing is saved/sent. Test active-member scope, invalid input and absence of writes.
+- **Result:** `VERIFIED` locally. Active-member organization detail now offers three local request types: propose a member invite, propose access removal, or propose organization detail correction. Membership requests require a normalized valid account email; detail requests omit email; all require a bounded reason. The screen states that authority and outcome are unverified, keeps review in page memory and disables sending. All 182 unit tests, TypeScript, production build, the focused organization/support browser case and `git diff --check` pass; the browser test confirms the target email is normalized and no mutation request is sent. No organization or membership was changed, no invite was issued and no SQL/provider call occurred.
+
 ## Phase 112 — Validate public-content register projections
 
 ### BUILD-099 — Bound team and testimonial review rows

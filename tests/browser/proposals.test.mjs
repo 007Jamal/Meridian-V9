@@ -871,16 +871,25 @@ test("enquiry and support preparations retain edits but never submit, notify or 
 
 test("organizations and support expose shared client context without internal routing or foreign organizations",async t=>{
   const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  const writes=[];
+  page.on("request",request=>{if(["POST","PUT","PATCH","DELETE"].includes(request.method()))writes.push(request.url());});
   await page.goto(`${origin}/portal/organizations`);
   await page.getByRole("heading",{name:"Client Company",exact:true}).click();
   await page.getByRole("heading",{name:"Organization details",exact:true}).waitFor();
   assert.equal(await page.getByRole("link",{name:/Visit organization website/}).getAttribute("href"),"https://example.invalid/");
   assert.equal((await page.content()).includes("FOREIGN ORGANIZATION"),false);
+  await page.getByLabel(/^Account email/).fill("New.Member@example.invalid");
+  await page.getByLabel(/^Reason for the review/).fill("This teammate needs access to the organization billing workspace.");
+  await page.getByRole("button",{name:"Review request",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"Nothing was saved or sent"}).waitFor();
+  await page.getByText("new.member@example.invalid",{exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Send request unavailable",exact:true}).isDisabled(),true);
   await page.goto(`${origin}/portal/support`);
   assert.equal(await page.getByRole("region",{name:"Support results"}).getByRole("link").count(),2);
   await page.getByRole("heading",{name:"Delivery question",exact:true}).click();
   await page.getByRole("heading",{name:"Your support request",exact:true}).waitFor();
   const html=await page.content();for(const secret of ["SUPPORT-PRIVATE-SECRET","INTERNAL-TRIAGE","00000000001399","FOREIGN-SUPPORT-SECRET"])assert.equal(html.includes(secret),false);
+  assert.deepEqual(writes,[]);
 });
 
 test("delivery response preparation requires review and confirmation without changing project completion",async t=>{
