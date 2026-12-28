@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 20 — Support case structure
+
+### BUILD-007 — Add bounded Admin support list and case detail
+
+- **Before:** `/admin/support` selected up to 100 raw case rows without pagination, explicit query failure state, or a case detail route. The existing workflow API can change case state, but its complete transaction, audit, notification and deployed RLS contracts have not been reconciled.
+- **Plan:** use the existing `clients.view` boundary, a 25-row deterministic page, a safe field projection that omits `internal_notes`, and scoped UUID detail lookup. Keep case updates disabled while SQL integration remains deferred. Preserve existing client support behavior.
+- **Result:** `APPLIED`, structural work only. Added bounded case list/detail screens with explicit unavailable and not-found handling, recorded client-facing context, linked-record presence and a disabled update action that explains the pending transactional/audit contract. No SQL or live case mutation was performed. Automated tests and build were not run in this increment; prior repository checks do not verify this change. RLS, workflow transaction, internal routing, assignment, replies, audit/outbox and delivery remain open.
+
+---
+
 ## Phase 19 — Internal operations structure
 
 ### BUILD-006 — Connect people, HR, knowledge and participant-only communication workspaces

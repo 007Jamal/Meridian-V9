@@ -2,9 +2,13 @@ import { cache } from "react";
 import { requireAdminAccess } from "@/lib/admin-core";
 import { applicationRole } from "@/lib/access-policy";
 import { clientMessage } from "@/lib/portal-communication-policy";
-import { communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, ownAcknowledgement, ownMembershipIds, personRecord, resourceAudienceFilter, resourceRecord, type ResourceActor } from "@/lib/admin-operations-policy";
+import { communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, ownAcknowledgement, ownMembershipIds, personRecord, resourceAudienceFilter, resourceRecord, supportCaseRecord, type ResourceActor } from "@/lib/admin-operations-policy";
 
 export const operationsAccess = cache(async (permission: string) => requireAdminAccess(permission));
+export async function loadSupportCases(page=1,id?:string){
+  const access=await operationsAccess("clients.view");if(!access.allowed)return {ok:false as const,status:403};
+  try{let query=access.supabase.from("support_cases").select("id,title,status,priority,created_at,updated_at,description,client_facing_message,client_id,organization_id,project_id").order("updated_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);if(id)query=query.eq("id",id);const result=await query;if(result.error||(id&&(result.data?.length??0)>1))throw new Error("Support unavailable");const rows=(result.data??[]).map(supportCaseRecord);if(id&&!rows.length)return {ok:false as const,status:404};return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};}catch{return {ok:false as const,status:503};}
+}
 export async function loadPeople(page = 1, id?: string) {
   const access=await operationsAccess("staff.view"); if(!access.allowed) return {ok:false as const,status:403};
   try {

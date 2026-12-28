@@ -1,10 +1,5 @@
-import { redirect } from "next/navigation";
-import AdminTablePage from "@/components/admin/AdminTablePage";
-import { requireAdminAccess } from "@/lib/admin-core";
-
-export default async function Page() {
-  const { supabase, allowed } = await requireAdminAccess("communication.view");
-  if (!allowed) redirect("/login?next=/admin/support");
-  const { data } = await supabase.from("support_cases").select("id,title,status,priority,created_at").limit(100);
-  return <AdminTablePage title="Support" eyebrow="Work" description="Manage support within the Meridian operating system." rows={data ?? []} columns={[{ key: "id", label: "Id" }, { key: "title", label: "Title" }, { key: "status", label: "Status" }, { key: "priority", label: "Priority" }, { key: "created_at", label: "Created At" }]} />;
-}
+import {redirect} from "next/navigation";
+import OperationsList from "@/components/admin/OperationsList";
+import {loadSupportCases,operationsAccess} from "@/lib/admin-operations-data";
+import {operationsPage} from "@/lib/admin-operations-policy";
+export default async function SupportPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=operationsPage((await searchParams).page),access=await operationsAccess("clients.view");if(!access.allowed)redirect("/login?next=/admin/support");const result=await loadSupportCases(page);return <OperationsList title="Support cases" description="Review client support requests and their recorded next steps. Case updates and internal routing are being prepared for verified workflow wiring." base="/admin/support" page={page} error={!result.ok} rows={result.ok?result.rows.map(record=>({id:record.id,title:record.title,summary:record.description,meta:`${record.status} · ${record.priority} · Updated ${record.updatedAt}`})):[]} hasMore={result.ok&&result.hasMore}/>;}
