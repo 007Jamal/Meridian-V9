@@ -7,11 +7,10 @@ const fields = [
   "refundsAndReversals",
   "payout",
   "disputesAndAbuse",
-  "termsAndApproval",
 ] as const;
 type Field = typeof fields[number];
 
-export type ReferralProgramDraft = Record<Field, string>;
+export type ReferralProgramDraft = Record<Field, string> & { versionLabel: string; approvalRoute: string; effectiveDate: string };
 
 export const referralProgramFields: Array<{ key: Field; label: string; help: string }> = [
   { key: "eligibility", label: "Participant and customer eligibility", help: "Define who may refer, which referred customers or organizations qualify, and any geographic or service limits." },
@@ -22,7 +21,6 @@ export const referralProgramFields: Array<{ key: Field; label: string; help: str
   { key: "refundsAndReversals", label: "Refunds, chargebacks and reversals", help: "Define partial and full refund treatment, chargebacks, failed settlement and commission reversal timing." },
   { key: "payout", label: "Payout threshold, trigger and timing", help: "Define when rewards become payable, thresholds, payout schedule, methods, fees and any tax treatment." },
   { key: "disputesAndAbuse", label: "Disputes, abuse review and appeals", help: "Define fraud review, evidence, dispute windows, decision authority, appeal handling and audit requirements." },
-  { key: "termsAndApproval", label: "Version, approval and effective date", help: "Record the proposed version and effective date, and identify the required business and legal approvers. This page does not approve or activate terms." },
 ];
 
 export function reviewReferralProgramDraft(input: unknown) {
@@ -34,5 +32,15 @@ export function reviewReferralProgramDraft(input: unknown) {
     if (typeof value !== "string" || value.trim().length < 8 || value.length > 2000) return { ok: false as const, error: "Complete each program decision with at least eight characters; keep each answer under 2,000 characters." };
     draft[key] = value.trim();
   }
+  const versionLabel = source.versionLabel;
+  if (typeof versionLabel !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(versionLabel.trim())) return { ok: false as const, error: "Enter a version label of 1–40 letters, numbers, dots, underscores or hyphens." };
+  const approvalRoute = source.approvalRoute;
+  if (typeof approvalRoute !== "string" || approvalRoute.trim().length < 8 || approvalRoute.length > 500) return { ok: false as const, error: "Identify the required approval route in 8–500 characters. Approval still needs a separate, authorized reviewer." };
+  const effectiveDate = source.effectiveDate;
+  const parsedDate = typeof effectiveDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(effectiveDate) ? new Date(`${effectiveDate}T00:00:00.000Z`) : null;
+  if (!parsedDate || !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== effectiveDate) return { ok: false as const, error: "Choose a valid proposed effective date." };
+  draft.versionLabel = versionLabel.trim();
+  draft.approvalRoute = approvalRoute.trim();
+  draft.effectiveDate = effectiveDate;
   return { ok: true as const, draft };
 }

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 132 — Separate referral approval metadata
+
+### BUILD-119 — Validate version, approver route and effective date independently
+
+- **Before:** the local referral draft grouped terms version, approver and effective date in one narrative. It could not validate version syntax or a real calendar date, and the UI did not state that the preparer must not approve their own terms.
+- **Plan:** keep the eight business-rule narratives and collect version, proposed effective date and approval route in separate fields. Validate each format and require a separate authorized reviewer in the reviewed summary. Keep save, publish, codes, attribution, commission and payouts unavailable. Add policy/browser coverage; no SQL/provider changes.
+- **Result:** `VERIFIED` locally. The referral terms page now has eight business-rule narratives plus independent version, approval-route and effective-date inputs. The version syntax and exact calendar date are validated; the reviewed terms summarize the separate-reviewer requirement and self-approval restriction. The focused offline browser check confirms all fields remain local, activation stays disabled, a client cannot access the form and no writes occur. All 202 unit tests, TypeScript, production build and the focused browser check pass. No SQL, live database, provider or payout operation occurred. Durable approval, terms persistence, attribution, commission calculation and payouts remain open.
+
 ## Phase 131 — Prepare reconciliation investigations locally
 
 ### BUILD-118 — Add finance-gated event investigation preparation

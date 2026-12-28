@@ -11,7 +11,9 @@ const complete = {
   refundsAndReversals: "Owner supplied refund and reversal terms.",
   payout: "Owner supplied payout threshold and timing.",
   disputesAndAbuse: "Owner supplied dispute and abuse review terms.",
-  termsAndApproval: "Owner supplied version, approver and effective date.",
+  versionLabel: "v1.0",
+  approvalRoute: "Finance owner and independent super administrator approval.",
+  effectiveDate: "2026-08-01",
 };
 
 test("referral program draft requires all business decisions and preserves reviewed text", () => {
@@ -24,4 +26,8 @@ test("referral program draft requires all business decisions and preserves revie
 test("referral program draft rejects short or oversized terms", () => {
   assert.equal(reviewReferralProgramDraft({ ...complete, payout: "later" }).ok, false);
   assert.equal(reviewReferralProgramDraft({ ...complete, disputesAndAbuse: "x".repeat(2001) }).ok, false);
+  assert.equal(reviewReferralProgramDraft({ ...complete, versionLabel: "draft version 1" }).ok, false);
+  assert.equal(reviewReferralProgramDraft({ ...complete, approvalRoute: "same" }).ok, false);
+  assert.equal(reviewReferralProgramDraft({ ...complete, effectiveDate: "2026-02-30" }).ok, false);
+  assert.equal(reviewReferralProgramDraft({ ...complete, effectiveDate: "0000-00-00" }).ok, false);
 });
