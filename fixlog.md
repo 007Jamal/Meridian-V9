@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 131 — Prepare reconciliation investigations locally
+
+### BUILD-118 — Add finance-gated event investigation preparation
+
+- **Before:** the reconciliation register showed recorded statuses and dates only. Finance users had no structured local way to record an investigation area or next action, while the schema projection deliberately omitted unverified amount comparisons and provider event details.
+- **Plan:** add `finance.manage`-gated preparation for one current bounded reconciliation record, validating its ID and capturing a rationale/next step for five investigation areas. Keep all state local; do not claim an event was verified, a payment settled, or a record resolved. Add unit and offline browser coverage and update docs. No SQL or provider calls.
+- **Result:** `VERIFIED` locally. `/admin/reconciliation` exposes the planner only with `finance.manage` and only against the current bounded page; fields remain local and do not claim to verify or resolve a transaction. Policy rejects foreign record IDs, duplicate IDs, unsupported settlement-like actions and incomplete text. The focused offline browser check confirms provider event details, notes, actor and amount payload are omitted, the client cannot see the planner, save is disabled and no writes occur. All 202 unit tests, TypeScript, production build and the focused browser test pass. No SQL, live database or provider operation occurred. Durable investigation, settlement and reconciliation remain open.
+
 ## Phase 130 — Prepare project change responses locally
 
 ### BUILD-117 — Separate client explanation, internal rationale and next action

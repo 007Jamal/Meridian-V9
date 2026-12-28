@@ -1576,6 +1576,24 @@ test("Admin refund detail allows local reasoned recommendation only", async t =>
   assert.equal(await viewerPage.getByRole("button", { name: "Review recommendation", exact: true }).count(), 0);
 });
 
+test("Admin reconciliation preparation captures an investigation plan without resolving or exposing provider evidence", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/reconciliation`);
+  await page.getByRole("heading", { name: "Payment reconciliation", exact: true }).waitFor();
+  const html = await page.content();
+  for (const secret of ["RECON-EVENT-PRIVATE-SECRET", "RECON-INTERNAL-SECRET", "RECON-ACTOR-SECRET", "9007199254740993.01"]) assert.equal(html.includes(secret), false);
+  await page.getByLabel("Internal rationale", { exact: true }).fill("The event and payment facts need a controlled exact comparison.");
+  await page.getByLabel("Next action", { exact: true }).fill("Compare the signed event to the server-side payment attempt.");
+  await page.getByRole("button", { name: "Review investigation plan", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "No reconciliation or payment state changed" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save investigation unavailable", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await clientPage.goto(`${origin}/admin/reconciliation`);
+  assert.equal(await clientPage.getByRole("heading", { name: "Prepare an investigation plan", exact: true }).count(), 0);
+});
+
 test("Admin expense and adjustment registers preserve evidence boundaries and send no writes", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

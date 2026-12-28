@@ -191,7 +191,7 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/role_permissions")return response(communicationPage([
     ...["staff.view","communication.view","resources.view","finance.view"].map(permission_key=>({role_key:"staff",permission_key})),
-    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"content.view"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
+    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"content.view"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},{role_key:"super_admin",permission_key:"finance.manage"},
   ],url.searchParams));
   if(url.pathname==="/rest/v1/blog_posts"){
     if(url.searchParams.has("status")||url.searchParams.get("offset")==="50")return response({message:"Offline published blog unavailable"},503);
@@ -399,6 +399,10 @@ globalThis.fetch = async (input, init) => {
     if(url.searchParams.get("offset")==="25")return response({message:"Offline Admin refunds unavailable"},503);
     if(url.searchParams.get("select")?.includes("provider_reference"))return response({message:"Offline Finance refund overview unavailable"},503);
     return response([adminRefund]);
+  }
+  if(url.pathname==="/rest/v1/payment_reconciliation_events"){
+    if(url.searchParams.get("offset")==="25")return response({message:"Offline reconciliation unavailable"},503);
+    return response([{id:ref(885),payment_id:ref(880),reconciliation_status:"pending_review",created_at:timestamp,resolved_at:null,provider_event_id:"RECON-EVENT-PRIVATE-SECRET",notes:"RECON-INTERNAL-SECRET",expected_amount:"9007199254740993.01",provider_amount:"1.00",resolved_by:"RECON-ACTOR-SECRET"}]);
   }
   if(url.pathname==="/rest/v1/expenses"){
     if(url.searchParams.get("offset")==="25")return response({message:"Offline Admin expenses unavailable"},503);
