@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 121 — Reconcile the AI architecture status with existing code
+
+### BUILD-108 — Record DeepSeek and escalation boundaries accurately
+
+- **Before:** the architecture coverage table said no provider adapter existed, while later implementation notes described a server-only DeepSeek adapter and policies. That contradicted the checked-in code and obscured the actual gap: the adapter has no inference caller, and the existing human escalation route uses separate persistence writes.
+- **Plan:** inspect the provider adapter, usage/context policies, Admin operations page, settings/alerts APIs and escalation route. Update the architecture row to distinguish implemented source from missing user-facing flows and transactional/provider evidence. Do not call a provider or alter database behavior.
+- **Result:** `VERIFIED` by source inspection. The blueprint now records the bounded server-only adapter, lack of an inference caller or public/client assistant, local-only usage policy preparation, unverified settings/alerts integration, and non-atomic escalation writes. No provider request or database mutation was made; no claim of live AI acceptance was added.
+
 ## Phase 120 — Make legal draft review explicit for administrators
 
 ### BUILD-107 — Surface the supplied indemnification text without activating it
