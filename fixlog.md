@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 110 — Validate recovery plan preparation
+
+### BUILD-097 — Reject blank scope and unknown restore checkpoints
+
+- **Before:** the recovery plan uses HTML `required`/length attributes and requires at least one checked item, but whitespace-only service names pass browser validation and the local handler does not bound/deduplicate checkpoint values or validate them against the visible list.
+- **Plan:** move approved checkpoint labels into a pure policy, trim and bound service/scope, reject whitespace-only or malformed values and unknown/duplicate checkpoints, and use normalized output in review. Add unit and browser coverage; keep backup evidence and restore execution unverified with the record control disabled.
+- **Result:** `VERIFIED` locally. `prepareRecoveryPlan` trims service and scope, enforces 2–120 and 0–240 character bounds, rejects whitespace-only/non-string service, requires at least one checkpoint and fails closed on unknown or duplicate selections. Review uses only normalized validated output. All 176 unit tests, production build, TypeScript, the focused recovery browser test and `git diff --check` pass. Browser coverage confirms whitespace-only text is rejected before checkpoint validation and restore recording remains disabled with no mutation. No backup status, restore evidence, SQL or external operation was verified.
+
 ## Phase 109 — Match a signed charge to prepared payment facts
 
 ### BUILD-096 — Require exact payment reference, minor-unit amount and currency

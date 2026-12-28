@@ -505,6 +505,10 @@ test("restore drill preparation keeps backups unverified and cannot execute a re
   });
   await page.goto(`${origin}/admin/recovery`);
   await page.getByRole("heading", { name: "Prepare a restore drill", exact: true }).waitFor();
+  await page.getByLabel("Service or system in scope").fill("   ");
+  await page.getByLabel("Proposed non-sensitive scope").fill(" ");
+  await page.getByRole("button", { name: "Review restore plan" }).click();
+  await page.getByRole("alert").filter({ hasText: "at least two non-space characters" }).waitFor();
   await page.getByLabel("Service or system in scope").fill("Client portal");
   await page.getByLabel("Proposed non-sensitive scope").fill("Isolated restore rehearsal for core portal records.");
   await page.getByRole("button", { name: "Review restore plan" }).click();
