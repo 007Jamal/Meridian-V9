@@ -1,10 +1,5 @@
-import { redirect } from "next/navigation";
-import AdminTablePage from "@/components/admin/AdminTablePage";
-import { requireAdminAccess } from "@/lib/admin-core";
-
-export default async function Page() {
-  const { supabase, allowed } = await requireAdminAccess("notifications.manage");
-  if (!allowed) redirect("/login?next=/admin/notifications");
-  const { data } = await supabase.from("notifications").select("id,notification_type,title,priority,created_at").limit(100);
-  return <AdminTablePage title="Notifications" eyebrow="Governance" description="Manage notifications within the Meridian operating system." rows={data ?? []} columns={[{ key: "id", label: "Id" }, { key: "notification_type", label: "Notification Type" }, { key: "title", label: "Title" }, { key: "priority", label: "Priority" }, { key: "created_at", label: "Created At" }]} />;
-}
+import {redirect} from "next/navigation";
+import OperationsList from "@/components/admin/OperationsList";
+import {loadAdminNotifications,operationsAccess} from "@/lib/admin-operations-data";
+import {operationsPage} from "@/lib/admin-operations-policy";
+export default async function NotificationsPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=operationsPage((await searchParams).page),access=await operationsAccess("notifications.manage");if(!access.allowed)redirect("/login?next=/admin/notifications");const result=await loadAdminNotifications(page);return <OperationsList title="Notifications" description="Review recorded notification content and recipient state. Delivery and recipient read actions remain in their dedicated workflows." base="/admin/notifications" page={page} error={!result.ok} rows={result.ok?result.rows.map(row=>({id:row.id,title:row.title,summary:row.body,meta:`${row.type} · ${row.priority} · ${row.readAt?"Read":"Unread"} · ${row.dismissedAt?"Dismissed":"Active"} · Recipient ${row.recipientId}`})):[]} hasMore={result.ok&&result.hasMore}/>;}

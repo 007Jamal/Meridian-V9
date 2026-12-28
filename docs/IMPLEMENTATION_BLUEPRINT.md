@@ -18,6 +18,8 @@ The [internal operations structure](INTERNAL_STRUCTURE.md) adds bounded director
 
 The next support structure increment adds deterministic, bounded Admin support list/detail pages with a safe case projection, explicit query failure/not-found states and visible deferred update controls. It does not expose internal notes or add case mutations. **This increment has not yet been tested or built.** Workflow transactions, assignments, audit/outbox, deployed RLS and real client delivery remain open.
 
+The Admin notification review now uses a deterministic 25-row page and an explicit safe projection for recipient, body, priority and stored read/dismissal state. It does not send notifications or mutate their state. **This increment has not yet been tested or built.** Delivery workers, read/dismissal authorization, preferences, audit/outbox and provider acceptance remain open.
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.

@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 21 — Admin notification structure
+
+### BUILD-008 — Replace raw notification table with bounded review
+
+- **Before:** `/admin/notifications` loaded 100 rows without stable ordering, pagination or explicit database failure state.
+- **Plan:** retain `notifications.manage`, use recovered notification columns in a safe DTO, page 25 deterministically, and present recorded content/recipient/read/dismissal state without adding writes.
+- **Result:** `APPLIED`, structural work only. Added a bounded Admin notification review with stable ordering, safe projection and unavailable state. Delivery, read/dismissal actions and live acceptance remain deferred. This increment has not been tested or built.
+
+---
+
 ## Phase 20 — Support case structure
 
 ### BUILD-007 — Add bounded Admin support list and case detail
