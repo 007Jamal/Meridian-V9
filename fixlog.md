@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 48 — Keep SEO URLs on the canonical host
+
+### BUILD-035 — Reject cross-origin canonical and structured-data URLs
+
+- **Before:** `absoluteUrl` passed any URL-like value into `new URL`, so a protocol-relative or external URL could produce canonical, Open Graph, sitemap or JSON-LD links outside Meridian's canonical origin.
+- **Plan:** keep same-origin absolute URLs valid, reject cross-origin/protocol-relative/backslash-host values, and cover public indexable metadata plus protected no-index settings.
+- **Result:** `APPLIED`, SEO URL boundary only. URL generation now checks against the canonical site origin. Three focused tests reject external origins and verify public/protected metadata. `npm test` passes (110 tests), TypeScript passes, and `git diff --check` passes. No database/provider operation ran; full SEO/CMS integration, crawler and Core Web Vitals acceptance remain open.
+
 ## Phase 47 — Exercise AI provider safety core
 
 ### BUILD-034 — Add offline bounds and parsing coverage

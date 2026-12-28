@@ -49,7 +49,10 @@ const publicRoutes: Record<string, { title: string; description: string }> = {
 };
 
 export function absoluteUrl(path: string) {
-  return new URL(path, SITE_URL).toString();
+  const base = new URL(SITE_URL);
+  const url = new URL(path, base);
+  if (url.origin !== base.origin) throw new TypeError("SEO URLs must stay on the Meridian site origin.");
+  return url.toString();
 }
 
 export function createPageMetadata(path: string, overrides: Partial<Metadata> = {}): Metadata {
