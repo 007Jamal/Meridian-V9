@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 105 — Prepare scoped Admin refund review
+
+### BUILD-092 — Add request detail and local recommendation review
+
+- **Before:** the Admin refund register showed bounded request context but offered no request detail view. Finance management could not prepare a reasoned recommendation in context. The recovered schema does not establish assignment, durable approval, provider processing or requester/reviewer policy.
+- **Plan:** add a `finance.view`-gated detail view using only the refund columns already present in the Admin register; add a `finance.manage`-gated local approve/decline recommendation for `pending_approval` rows, requiring an internal rationale. Keep decision recording and Paystack execution disabled, omit actor/provider data, and test direct unauthorized access and no writes.
+- **Result:** `VERIFIED` locally. `/admin/refunds/[id]` reads the same bounded safe projection as the register and is protected by `finance.view`; local recommendation preparation additionally requires `finance.manage` and `pending_approval`. The form requires a reason, supports approve/decline recommendations, and keeps recording disabled. The focused browser test confirms detail context, omission of requester/reviewer/provider secrets, no mutation requests and client denial. All 165 unit tests, production build, TypeScript and the focused browser case pass. No SQL, durable approval, assigned-approver check, refund balance calculation, provider action, audit write or client notification was performed.
+
 ## Phase 104 — Prepare scoped client refund requests
 
 ### BUILD-091 — Add exact-amount refund request review without mutation

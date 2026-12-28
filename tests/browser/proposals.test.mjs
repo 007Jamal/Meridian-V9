@@ -1369,6 +1369,30 @@ test("Admin refund register shows review context but cannot approve, process or 
   assert.equal(await clientPage.getByRole("region", { name: "Refund request records" }).count(), 0);
 });
 
+test("Admin refund detail allows local reasoned recommendation only", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/refunds`);
+  await page.getByRole("link", { name: "Review request details", exact: true }).click();
+  await page.getByRole("heading", { name: "Refund request", exact: true }).waitFor();
+  await page.getByText("NGN 2,500.00", { exact: true }).waitFor();
+  await page.getByText("Duplicate charge review", { exact: true }).waitFor();
+  let html = await page.content();
+  for (const secret of ["REFUND-REQUESTER-SECRET", "REFUND-APPROVER-SECRET", "REFUND-PROVIDER-SECRET"]) assert.equal(html.includes(secret), false);
+  await page.getByLabel("Recommend approval", { exact: false }).check();
+  await page.getByLabel("Internal rationale", { exact: true }).fill("The payment evidence needs a duplicate-charge review before any refund step.");
+  await page.getByRole("button", { name: "Review recommendation", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "No approval, decline, provider call" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Record decision unavailable", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await clientPage.goto(`${origin}/admin/refunds/00000000-0000-4000-8000-000000000883`);
+  await clientPage.getByRole("heading", { name: "Permission required", exact: true }).waitFor();
+  html = await clientPage.content();
+  assert.equal(html.includes("Duplicate charge review"), false);
+});
+
 test("Admin expense and adjustment registers preserve evidence boundaries and send no writes", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
