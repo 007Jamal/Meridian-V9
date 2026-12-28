@@ -47,6 +47,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add distinct employee/contractor checklists, keep access, project assignment, training and finance steps separate, and make selected checkpoints explicitly unsaved.
 - **Result:** `APPLIED`, local preparation only. Employee and contractor records now present stage-specific checkpoints and a review step that cannot persist evidence or mutate status/access/assignment. Tests/build not run. HR workflows, due dates, evidence, approvals and enforcement remain open.
 
+## Phase 38 — Audit event detail
+
+### BUILD-025 — Add exact audit event review
+
+- **Before:** the audit list linked rows to `/admin/audit-log/[id]`, but no exact-event route existed.
+- **Plan:** add a UUID-validated, `audit.view`-gated record view using only the list's privacy-limited event columns.
+- **Result:** `APPLIED`, read only. Added exact audit loading and detail view for action, summary, target and timestamp. Private payloads, network/session identifiers and write actions remain unavailable. Tests/build not run; deployed RLS and audit immutability acceptance remain open.
+
 ## Phase 37 — Notification record detail
 
 ### BUILD-024 — Add exact notification review route

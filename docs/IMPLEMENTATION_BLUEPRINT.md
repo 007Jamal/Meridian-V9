@@ -52,6 +52,8 @@ Employee and contractor record detail now has separate start, active-review and 
 
 Admin notification rows now open exact-record detail with recipient, content, read and dismissal timestamps. The view explicitly separates those stored states from email/push delivery evidence. **This increment has not yet been tested or built.** Delivery attempts, provider responses, retries and operational mutation workflows remain open.
 
+Audit log rows now open an exact, `audit.view`-gated detail page using only the list's safe event summary, target and timestamp fields. Sensitive before/after payloads and network/session identifiers remain omitted. **This increment has not yet been tested or built.** Live immutability and RLS acceptance remain open.
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.
