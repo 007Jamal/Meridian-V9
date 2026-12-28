@@ -1012,6 +1012,9 @@ test("call preparation validates time zones and keeps preferred times distinct f
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
   page.on("request", request => { if (request.method() !== "GET") writes.push(request.url()); });
   await page.goto(`${origin}/portal/bookings/new`);
+  await page.getByLabel("Time zone", { exact: true }).waitFor();
+  const detectedTimezone = await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
+  await page.waitForFunction(expected => document.querySelector('input[aria-describedby="timezone-help"]')?.value === expected, detectedTimezone);
   const date = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
   await page.getByLabel("Preferred date", { exact: true }).fill(date);
   await page.getByLabel("Preferred time", { exact: true }).selectOption("afternoon");

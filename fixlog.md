@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 114 — Suggest the client time zone during call preparation
+
+### BUILD-101 — Pre-fill an editable browser-detected time zone
+
+- **Before:** the call request form required clients to manually type an IANA time-zone identifier. Invalid values were rejected, but users could hit that validation unnecessarily and the form offered no device-based suggestion.
+- **Plan:** detect the browser time zone after hydration, prefill only an empty field, keep it editable, and preserve local-only review with no reservation or request write. Verify the detected zone, invalid-zone handling, local review and no-write boundary.
+- **Result:** `VERIFIED` locally. Call preparation now suggests `Intl.DateTimeFormat().resolvedOptions().timeZone` after the client mounts and preserves manual editing. TypeScript and production build pass; the focused browser case passes against the fresh build and confirms invalid-zone rejection, editable review and no mutation. The focused account-policy unit tests pass. The first broad browser run used a stale production build and had 87/88 pass; its one failure was the stale call-preparation bundle. The focused final-build rerun passed. No booking was created, no provider was contacted and no database/SQL change was made.
+
 ## Phase 113 — Prepare scoped organization access requests
 
 ### BUILD-100 — Give active organization members a structured review path
