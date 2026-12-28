@@ -116,6 +116,24 @@ test("Admin blog draft previews article SEO locally and never saves or publishes
   assert.deepEqual(mutations, []);
 });
 
+test("Admin testimonial preparation keeps consent unverified and prevents publication", async t => {
+  const page = await authenticatedPage(t);
+  const mutations = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) mutations.push(request.url());
+  });
+  await page.goto(`${origin}/admin/testimonials/new`);
+  await page.getByRole("heading", { name: "Prepare testimonial", exact: true }).waitFor();
+  await page.getByLabel("Public attribution (optional)").fill("A client");
+  await page.getByLabel("Service or relationship context").fill("Custom software project");
+  await page.getByLabel("Testimonial text").fill("The team helped us make our project goals clear and kept the delivery process easy to follow.");
+  await page.getByRole("button", { name: "Review testimonial" }).click();
+  await page.getByRole("status").filter({ hasText: "Consent is unverified" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save unavailable" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Publish unavailable" }).isDisabled(), true);
+  assert.deepEqual(mutations, []);
+});
+
 test("AI usage policy preparation validates and reviews locally without sending a mutation", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];

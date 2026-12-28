@@ -29,6 +29,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a permission-gated local article draft with bounded plain-text validation, canonical path and search snippet preview; keep persistence/publication disabled and verify no browser writes.
 - **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 129 unit tests pass; focused offline browser coverage confirms canonical path and snippet preview, disabled save/publication and no mutation requests. No post or public route changed. Uniqueness, publishing, redirects, revisions, cache and live-content acceptance remain open.
 
+## Phase 70 — Testimonial consent boundary
+
+### BUILD-057 — Prepare public wording without claiming consent
+
+- **Before:** Admin Testimonials only listed records. No preparation screen expressed the consent gate, and no consent evidence was available to authorize publication.
+- **Plan:** add a permission-gated local preview for public attribution, relationship context and quote; reject contact details; display consent as unverified; keep saving and publication disabled; verify no writes.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 131 unit tests pass; focused offline browser coverage confirms consent remains unverified, save/publication are disabled and no mutation requests occur. No testimonial record or public change was made. Durable consent versioning and authorized publication remain open.
+
 ## Phase 66 — Bound and validate public sitemap content
 
 ### BUILD-053 — Keep published sitemap entries deterministic and URL safe
