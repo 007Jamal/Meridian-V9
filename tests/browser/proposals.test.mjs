@@ -76,12 +76,13 @@ test("contact wizard validates name and email before leaving the details step", 
 
 test("contact success confirms the saved enquiry and shows its returned reference", async t => {
   const page = await authenticatedPage(t);
-  const writes = [];
+  const writes = []; let submittedBody = null;
   await page.addInitScript(() => {
     window.turnstile = { render: (_container, options) => { options.callback?.("offline-turnstile-token"); return "offline-widget"; }, reset: () => {} };
   });
   await page.route(`${origin}/api/contact`, async route => {
     writes.push(route.request().method());
+    submittedBody = route.request().postDataJSON();
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, inquiryId: "00000000-0000-4000-8000-000000004444" }) });
   });
   await page.goto(`${origin}/contact`);
@@ -90,10 +91,15 @@ test("contact success confirms the saved enquiry and shows its returned referenc
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByText("I understand the", { exact: false }).waitFor();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Send Inquiry" }).click();
   await page.getByRole("status").filter({ hasText: "Your enquiry was received" }).waitFor();
   assert.equal(await page.getByText("Reference: 00000000-0000-4000-8000-000000004444", { exact: true }).count(), 1);
+  assert.equal(submittedBody.draftNoticeAcknowledged, true);
+  assert.equal(Object.hasOwn(submittedBody, "consent"), false);
+  assert.equal(Object.hasOwn(submittedBody, "terms_accepted_at"), false);
+  assert.equal(Object.hasOwn(submittedBody, "privacy_accepted_at"), false);
   assert.deepEqual(writes, ["POST"]);
 });
 

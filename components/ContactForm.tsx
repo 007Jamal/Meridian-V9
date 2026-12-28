@@ -16,7 +16,7 @@ export default function ContactForm() {
   const [submitError, setSubmitError] = useState("");
   const [inquiryReference, setInquiryReference] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
-  const [consent, setConsent] = useState(false);
+  const [draftNoticeAcknowledged, setDraftNoticeAcknowledged] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -47,7 +47,7 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, turnstileToken, consent }),
+        body: JSON.stringify({ ...form, turnstileToken, draftNoticeAcknowledged }),
       });
       const result = await res.json().catch(() => null) as { error?: unknown; inquiryId?: unknown } | null;
       if (!res.ok) {
@@ -189,19 +189,19 @@ export default function ContactForm() {
       {step === 4 && (
         <div>
           <p className="mb-4 text-[13.5px] text-gray">
-            Review your details, verify you're human, and confirm the privacy and terms acknowledgement before sending.
+            Review your details, verify you're human, and acknowledge the draft notice before sending.
           </p>
           <div className="space-y-4">
             <Turnstile onToken={setTurnstileToken} />
             <label className="flex items-start gap-3 rounded-xl border border-line bg-white p-4">
               <input
                 type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
+                checked={draftNoticeAcknowledged}
+                onChange={(e) => setDraftNoticeAcknowledged(e.target.checked)}
                 className="mt-0.5 h-4 w-4 rounded border-line accent-accent"
               />
               <span className="text-xs leading-5 text-gray">
-                I agree to Meridian Solutions' <Link href="/terms" className="font-semibold text-navy underline underline-offset-2">Terms</Link> and acknowledge the <Link href="/privacy" className="font-semibold text-navy underline underline-offset-2">Privacy Policy</Link>.
+                I understand the <Link href="/terms" className="font-semibold text-navy underline underline-offset-2">Terms</Link> and <Link href="/privacy" className="font-semibold text-navy underline underline-offset-2">Privacy Policy</Link> pages are draft templates awaiting review. I authorize Meridian to use the details I submit to respond to this enquiry; this does not accept final legal terms.
               </span>
             </label>
           </div>
@@ -229,7 +229,7 @@ export default function ContactForm() {
         ) : (
           <button
             type="submit"
-            disabled={status === "submitting" || !turnstileToken || !consent}
+          disabled={status === "submitting" || !turnstileToken || !draftNoticeAcknowledged}
             className="rounded-full bg-navy px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-60"
           >
             {status === "submitting" ? "Sending…" : "Send Inquiry"}

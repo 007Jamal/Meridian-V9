@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 118 — Separate enquiry acknowledgement from legal acceptance
+
+### BUILD-105 — Stop recording acceptance of unapproved legal drafts
+
+- **Before:** the contact form asked people to agree to Terms and acknowledge a Privacy Policy that both public pages mark unapproved. The API wrote current timestamps into `terms_accepted_at` and `privacy_accepted_at` without storing an exact document version, and Admin inquiry details labeled these timestamps as accepted.
+- **Plan:** make the checkbox an acknowledgement of the draft notice and authorization to respond, gate the API on that distinct field, explicitly leave legacy acceptance fields null for new enquiries, label old timestamps as unversioned legacy data, and identify indemnification as a pending-review topic from the supplied template. Keep the public terms unpublished as final legal language.
+- **Result:** `VERIFIED` locally. The form/API now use `draftNoticeAcknowledged`, new enquiry writes explicitly set both legacy acceptance timestamps to null, Admin detail distinguishes old unversioned timestamps, and the public Terms draft calls out indemnification with its unapproved status. All 185 unit tests, production build/TypeScript, and focused contact/Privacy/Terms browser checks pass. The successful contact browser case mocks the API; no live enquiry or database row was created. Exact-version legal acceptance remains unimplemented pending approved documents and a durable legal-version schema. No production records were changed.
+
 ## Phase 117 — Make cookie preferences revisable and truthful
 
 ### BUILD-104 — Version local preferences and reopen settings from the footer

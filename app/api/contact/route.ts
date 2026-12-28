@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { hasDraftNoticeAcknowledgement } from "@/lib/contact-notice-policy";
 
 const MAX_LENGTHS = {
   name: 120,
@@ -53,14 +54,14 @@ export async function POST(request: Request) {
     const more = clean(body.more, MAX_LENGTHS.more);
     const hear = clean(body.hear, MAX_LENGTHS.hear);
     const token = clean(body.turnstileToken, 4096);
-    const consent = body.consent === true;
+    const draftNoticeAcknowledged = hasDraftNoticeAcknowledgement(body);
 
     if (!name || !email || !validEmail(email)) {
       return NextResponse.json({ error: "A valid name and email are required." }, { status: 400 });
     }
 
-    if (!consent) {
-      return NextResponse.json({ error: "Please accept the Terms and acknowledge the Privacy Policy." }, { status: 400 });
+    if (!draftNoticeAcknowledged) {
+      return NextResponse.json({ error: "Please acknowledge the draft notice and authorize a response to your enquiry." }, { status: 400 });
     }
 
     const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
@@ -93,8 +94,8 @@ export async function POST(request: Request) {
         referral_source: hear || null,
         submitter_ip: ip,
         status: "new",
-        terms_accepted_at: new Date().toISOString(),
-        privacy_accepted_at: new Date().toISOString(),
+        terms_accepted_at: null,
+        privacy_accepted_at: null,
       })
       .select("id")
       .single();
