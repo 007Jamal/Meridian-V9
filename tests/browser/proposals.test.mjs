@@ -1637,14 +1637,21 @@ test("Admin payment register shows recorded data and processing gaps without set
   await page.getByText("Server credential: Not configured", { exact: true }).waitFor();
   await page.getByText("NGN 9,007,199,254,740,993.01", { exact: true }).waitFor();
   await page.getByText("Provider: paystack", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Review payment record", exact: true }).first().click();
+  await page.getByRole("heading", { name: "Recorded payment details", exact: true }).waitFor();
+  await page.getByText("success", { exact: true }).waitFor();
+  await page.getByText("This screen shows recorded application fields only.", { exact: false }).waitFor();
   const html = await page.content();
   for (const secret of ["FINANCE-REFERENCE-SECRET", "PAYMENT-METADATA-SECRET", "PRIVATE-FAILURE"]) assert.equal(html.includes(secret), false);
+  assert.deepEqual(writes, []);
   await page.goto(`${origin}/admin/payments?page=2`);
   await page.getByRole("alert").filter({ hasText: "this is not an empty register" }).waitFor();
   assert.deepEqual(writes, []);
   const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await clientPage.goto(`${origin}/admin/payments`);
   assert.equal(await clientPage.getByRole("region", { name: "Payment records" }).count(), 0);
+  await clientPage.goto(`${origin}/admin/payments/00000000-0000-4000-8000-000000000880`);
+  await clientPage.getByText("Finance view permission is required to review payment records.", { exact: true }).waitFor();
 });
 
 test("Admin refund register shows review context but cannot approve, process or expose provider evidence", async t => {

@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 155 — Add safe Admin payment detail review
+
+### BUILD-137 — Link recorded payments to a bounded detail view
+
+- **Before:** the Admin payment register displayed safe bounded summaries, but a payment record had no exact Admin detail screen for reviewing its recorded invoice/milestone link, amount and dates together.
+- **Plan:** add a `finance.view`-gated UUID detail route that selects only columns already used by the register, validates one returned record, distinguishes unavailable from missing, and states that recorded status/date do not verify settlement. Link from the register and cover safe fields, client denial, provider-field omission and no writes. Do not query guessed receipt/provider columns or mutate finance data.
+- **Result:** `VERIFIED` locally. `/admin/payments/[id]` is protected by `finance.view`, validates the route ID and one returned projection, and distinguishes query failure from missing rows. The page reuses the existing exact amount formatter, shows the recorded invoice or milestone link and dates, omits provider metadata, and has no mutation controls. The focused browser test confirms detail navigation, provider-field omission, client denial and no writes. All 216 unit tests, TypeScript and the production build pass. No payment/receipt evidence, settlement, SQL or live RLS was verified.
+
 ## Phase 154 — Prepare permission grant revocation review
 
 ### BUILD-136 — Add reasoned local revocation review

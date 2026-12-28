@@ -16,6 +16,8 @@ Client referral status labels trim surrounding whitespace before applying the sa
 
 The exact Admin grant detail now provides a permission-gated, local revocation review with a required reason for records not already revoked or expired. Recording stays disabled; grant effectiveness, atomic revocation, audit and deployed RLS remain unverified.
 
+The Admin payment register now links each bounded payment record to `/admin/payments/[id]`, which reads only the fields already used by the register and makes the linked invoice/milestone and recorded amount/status/date easy to review. The page omits provider metadata and has no mutation controls; a recorded status/date still does not prove settlement or receipt issuance.
+
 The Admin reconciliation register now lets `finance.manage` users prepare an in-browser investigation plan tied to one of the current bounded records, choosing an evidence area and writing an internal rationale/next step. It deliberately omits event details and exact amount comparisons until their transport is verified; it cannot resolve or settle anything. This preparation is not an investigation record or audit evidence.
 
 The `/portal/projects/[id]/change-request` preparation flow now has focused offline browser coverage. `npm run build`, `npm run typecheck`, `git diff --check` and the new targeted browser case pass. The first full browser run passed 94 of 95 tests and exposed missing explicit accessible names on the impact selects; the focused rerun passed after adding those names. The browser check verifies local review/edit and disabled submission with no write request. It does not establish durable submission, database/RLS behavior or payment/provider acceptance.
