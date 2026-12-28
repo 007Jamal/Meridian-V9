@@ -21,6 +21,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add an access-controlled local review limited to display name, professional title and order; explicitly exclude HR context and avoid treating the review as consent; verify save/publication remain disabled and no mutation is sent.
 - **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 127 unit tests pass; focused offline browser coverage confirms public-only fields, explicit non-consent wording, disabled save/publication, and no mutation requests. No public or HR record changed. Consent evidence, team-source reconciliation and live access remain open.
 
+## Phase 69 — Blog authoring and SEO preview
+
+### BUILD-056 — Prepare article body, excerpt and canonical route together
+
+- **Before:** Admin Blog exposed only a record list. Existing public article rendering uses `title`, `slug`, `excerpt` and plain-text `content`; no connected authoring or prepublication SEO review was available.
+- **Plan:** add a permission-gated local article draft with bounded plain-text validation, canonical path and search snippet preview; keep persistence/publication disabled and verify no browser writes.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 129 unit tests pass; focused offline browser coverage confirms canonical path and snippet preview, disabled save/publication and no mutation requests. No post or public route changed. Uniqueness, publishing, redirects, revisions, cache and live-content acceptance remain open.
+
 ## Phase 66 — Bound and validate public sitemap content
 
 ### BUILD-053 — Keep published sitemap entries deterministic and URL safe

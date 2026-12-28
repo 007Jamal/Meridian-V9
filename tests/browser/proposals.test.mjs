@@ -96,6 +96,26 @@ test("Admin public team profile preparation excludes HR context and never publis
   assert.deepEqual(mutations, []);
 });
 
+test("Admin blog draft previews article SEO locally and never saves or publishes", async t => {
+  const page = await authenticatedPage(t);
+  const mutations = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) mutations.push(request.url());
+  });
+  await page.goto(`${origin}/admin/blog/new`);
+  await page.getByRole("heading", { name: "Prepare article draft", exact: true }).waitFor();
+  await page.getByLabel("Article title").fill("Designing useful client software");
+  await page.getByLabel("URL slug").fill("designing-useful-client-software");
+  await page.getByLabel("Excerpt and search description").fill("A practical overview of how teams can shape software around real client workflows and maintain clear delivery decisions.");
+  await page.getByLabel("Article body").fill("A useful software project begins with a clear view of the work people need to do. Teams can map important paths, test assumptions and make delivery choices with client context. This article expands on those practices and the details that help products remain understandable as they grow.");
+  await page.getByRole("button", { name: "Review article draft" }).click();
+  await page.getByRole("status").filter({ hasText: "No article was saved, published or made indexable" }).waitFor();
+  assert.equal(await page.getByText("Canonical path: /blog/designing-useful-client-software", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Save draft unavailable" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Publish unavailable" }).isDisabled(), true);
+  assert.deepEqual(mutations, []);
+});
+
 test("AI usage policy preparation validates and reviews locally without sending a mutation", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];
