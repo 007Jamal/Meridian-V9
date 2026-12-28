@@ -342,6 +342,36 @@ test("internal users can prepare permission request context without submitting o
   assert.deepEqual(writes, []);
 });
 
+test("invitation preparation separates role and relationship, blocks self-invites and sends nothing", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/invitations/new`);
+  await page.getByRole("heading", { name: "Prepare an invitation", exact: true }).waitFor();
+  await page.getByLabel(/^Recipient email/).fill("FOUNDER@example.invalid");
+  await page.getByLabel(/^Intended application role/).selectOption("admin");
+  await page.getByLabel(/^Working relationship/).selectOption("employee");
+  await page.getByLabel(/^Invitation rationale/).fill("Prepare an authorized account for a delivery team member.");
+  await page.getByRole("button", { name: "Review invitation", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "own current account" }).waitFor();
+
+  await page.getByLabel(/^Recipient email/).fill("new.contractor@example.invalid");
+  await page.getByLabel(/^Intended application role/).selectOption("staff");
+  await page.getByLabel(/^Working relationship/).selectOption("contractor");
+  await page.getByRole("button", { name: "Review invitation", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "No invitation, user account" }).waitFor();
+  await page.getByText("new.contractor@example.invalid", { exact: true }).waitFor();
+  await page.getByText("contractor", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Send invitation unavailable", exact: true }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit invitation", exact: true }).click();
+  assert.notEqual(await page.getByRole("option", { name: /super_admin.*protected owner governance/ }).getAttribute("disabled"), null);
+  assert.equal(await page.getByLabel(/^Intended application role/).inputValue(), "staff");
+  assert.deepEqual(writes, []);
+
+  const staff = await authenticatedPage(t, "00000000-0000-4000-8000-000000000003");
+  await staff.goto(`${origin}/admin/invitations/new`);
+  await staff.getByRole("heading", { name: "Permission required", exact: true }).waitFor();
+});
+
 test("project task preparation requires a client title for shared work and never saves or assigns", async t => {
   const page = await authenticatedPage(t);
   const writes = [];

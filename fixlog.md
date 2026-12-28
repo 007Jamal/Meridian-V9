@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 106 — Prepare governed account invitations
+
+### BUILD-093 — Add least-privilege invitation review without sending
+
+- **Before:** token redemption exists at `/invite/[token]`, but Admin has no invitation preparation screen. Role, relationship, organization membership, department, project assignment and permission grant are separate concepts; an invite UI must not blur them or issue protected `super_admin` access.
+- **Plan:** add a `permissions.manage`-gated local invitation preparation with recipient email, intended canonical role, distinct working relationship and internal rationale. Block inviting the current account, keep `super_admin` reserved, state that client membership/department/assignments are separate, and disable sending. Add policy and browser coverage for invalid/self email, role/relationship values, review/edit and absence of writes.
+- **Result:** `VERIFIED` locally. `/admin/invitations/new` requires `permissions.manage`, keeps recipient, canonical account role and working relationship distinct, blocks self-invites, reserves `super_admin`, and only reviews/edits the draft in page memory. Sending is disabled. All 168 unit tests, the production build, TypeScript and the focused invitation browser case pass; the browser case confirms permission denial for a staff account and no mutation requests. No invitation email/token, account, employment relationship, membership, assignment, permission grant, SQL or provider call was created or verified.
+
 ## Phase 105 — Prepare scoped Admin refund review
 
 ### BUILD-092 — Add request detail and local recommendation review
