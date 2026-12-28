@@ -674,12 +674,12 @@ test("the invoice read API renders issued details and paginated lists while reje
   await page.getByRole("heading",{name:"OFFLINE-INV-850",exact:true}).waitFor();
   await page.getByText("Website design",{exact:true}).waitFor();
   assert.match(await page.locator("main").innerText(),/999\.80/);
-  await page.route("**/rest/v1/rpc/create_client_payment",route=>route.fulfill({status:403,contentType:"application/json",body:JSON.stringify({code:"42501",message:"Offline payment stopped before provider call"})}));
-  const paymentRequest=page.waitForRequest(request=>new URL(request.url()).pathname==="/rest/v1/rpc/create_client_payment");
-  await page.getByRole("button",{name:"Pay now",exact:true}).click();
-  const paymentBody=(await paymentRequest).postDataJSON();
-  assert.equal(paymentBody.p_amount,"999.80");
-  await page.getByRole("alert").filter({hasText:"Offline payment stopped"}).waitFor();
+  const paymentWrites=[];
+  page.on("request",request=>{if(new URL(request.url()).pathname.includes("create_client_payment")||new URL(request.url()).pathname.includes("paystack-initialize"))paymentWrites.push(request.url());});
+  const payButton=page.getByRole("button",{name:"Pay now",exact:true});
+  assert.equal(await payButton.isDisabled(),true);
+  await page.getByRole("status").filter({hasText:"Online checkout is unavailable"}).waitFor();
+  assert.deepEqual(paymentWrites,[]);
   await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000851`);
   await page.getByRole("heading",{name:"Invoice unavailable",exact:true}).waitFor();
   assert.equal(await page.getByRole("button",{name:/Pay/}).count(),0);

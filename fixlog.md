@@ -29,6 +29,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** verify current transition/write policy, affected Admin routes and regression tests; mark application-layer controls as addressed while keeping database enforcement and unruled-table/specialized endpoint review open. Correct B03 without asserting live RLS or full workflow completion.
 - **Result:** `VERIFIED` against current source and regression coverage. The transition payload puts the validated state after allowlisted context; project, commercial and generic resource edit routes call `parseRecordWrite`; the focused workflow policy suite passes all 15 tests, including state/actor overwrite attempts. `git diff --check` passes. No database policy or live workflow was changed or verified. Direct database writes, tables without workflow rules and specialized endpoint coverage remain open.
 
+## Phase 91 — Keep unverified Paystack checkout unavailable
+
+### BUILD-078 — Disable unverified payment initialization during structure-first work
+
+- **Before:** the invoice button invoked `create_client_payment` and an unavailable `paystack-initialize` Edge Function. Their source, live authorization, idempotency, signed webhook settlement, receipt creation and refund/reconciliation behavior have not been verified; the current browser test only returned a mocked 403 before provider checkout.
+- **Plan:** remove the unverified client RPC/Edge Function calls from the Portal button, preserve invoice/payment/receipt history, show a clear checkout-unavailable state, and update offline browser coverage to prove clicking sends no payment request. Keep Paystack, settlement, webhook and referral business workflows in the acceptance backlog.
+- **Result:** `VERIFIED` locally. The invoice and milestone controls now render disabled, explain why, and make no call to `create_client_payment` or `paystack-initialize`; read-only invoice/payment/receipt displays remain. All 141 unit tests pass, the production build (including TypeScript) passes, and the focused offline payment browser regression passes without a payment RPC/provider request. No live payment, provider transaction, webhook or SQL change occurred. Initialization idempotency, signed settlement, receipt/refund/reconciliation and staging evidence remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap
