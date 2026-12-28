@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
+
+const secret = "test-only-webhook-secret";
+const event = {
+  event: "charge.success",
+  data: { id: 419283, status: "success", reference: "meridian_invoice_123", amount: 9007199254740, currency: "NGN" },
+};
+
+function signed(body) {
+  return createHmac("sha512", secret).update(body, "utf8").digest("hex");
+}
+
+test("Paystack signature verifies the exact raw body before returning normalized charge facts", () => {
+  const body = JSON.stringify(event);
+  const result = verifyPaystackChargeWebhook(body, signed(body), secret);
+  assert.deepEqual(result, {
+    ok: true,
+    charge: { event: "charge.success", providerTransactionId: 419283, reference: "meridian_invoice_123", amountMinor: 9007199254740, currency: "NGN" },
+  });
+});
+
+test("altered, malformed and absent signatures fail closed", () => {
+  const body = JSON.stringify(event);
+  assert.deepEqual(verifyPaystackChargeWebhook(body + " ", signed(body), secret), { ok: false, reason: "signature" });
+  assert.deepEqual(verifyPaystackChargeWebhook(body, "not-a-signature", secret), { ok: false, reason: "signature" });
+  assert.deepEqual(verifyPaystackChargeWebhook(body, null, secret), { ok: false, reason: "signature" });
+  assert.deepEqual(verifyPaystackChargeWebhook(body, signed(body), null), { ok: false, reason: "configuration" });
+  const signedInvalidJson = "{";
+  assert.deepEqual(verifyPaystackChargeWebhook(signedInvalidJson, signed(signedInvalidJson), secret), { ok: false, reason: "payload" });
+});
+
+test("only successful charge events with safe exact minor-unit and identity fields are accepted", () => {
+  const cases = [
+    { ...event, event: "transfer.success" },
+    { ...event, data: { ...event.data, status: "failed" } },
+    { ...event, data: { ...event.data, id: Number.MAX_SAFE_INTEGER + 1 } },
+    { ...event, data: { ...event.data, amount: 1.5 } },
+    { ...event, data: { ...event.data, amount: Number.MAX_SAFE_INTEGER + 1 } },
+    { ...event, data: { ...event.data, currency: "ngn" } },
+    { ...event, data: { ...event.data, reference: "unsafe/reference" } },
+  ];
+  for (const invalid of cases) {
+    const body = JSON.stringify(invalid);
+    assert.deepEqual(verifyPaystackChargeWebhook(body, signed(body), secret), { ok: false, reason: "payload" });
+  }
+});

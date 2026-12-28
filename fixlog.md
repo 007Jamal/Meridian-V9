@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 107 — Add a fail-closed Paystack webhook verification boundary
+
+### BUILD-094 — Verify signed raw events before parsing
+
+- **Before:** the reconciliation screen and blueprint name raw-body signature verification and duplicate protection as required, but the repository has no reusable signature/event validation boundary. Provider settlement and durable idempotency remain deferred by the approved structure-first sequence.
+- **Plan:** add a Node-only pure validator that verifies Paystack's HMAC-SHA512 over the exact raw request body with constant-time comparison before JSON parsing; validate only successful `charge.success` events with safe integer minor units, currency, transaction ID and reference. Unit-test valid signatures, altered bodies, missing configuration, malformed signatures and invalid signed payloads. Do not add a webhook route, settlement write, schema change or provider call.
+- **Result:** `VERIFIED` locally. `lib/paystack-webhook-policy.ts` checks Paystack HMAC-SHA512 on the exact raw body before parsing, uses constant-time digest comparison, and accepts only signed `charge.success` events with success status, safe positive integer minor units, a 3-letter uppercase currency, positive transaction ID and bounded reference. Three focused cases cover valid data, modified/missing/malformed signatures, absent secret, malformed JSON and invalid signed fields. All 171 unit tests, the production build, TypeScript and `git diff --check` pass. This policy is not wired to a webhook endpoint, does not persist or deduplicate events, settle invoices, issue receipts, process refunds or prove Paystack staging behavior. No SQL or provider call occurred.
+
 ## Phase 106 — Prepare governed account invitations
 
 ### BUILD-093 — Add least-privilege invitation review without sending
