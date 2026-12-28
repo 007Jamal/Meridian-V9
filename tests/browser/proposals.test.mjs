@@ -1345,6 +1345,24 @@ test("Admin expense and adjustment registers preserve evidence boundaries and se
   assert.deepEqual(writes, []);
 });
 
+test("Admin tax register omits amounts without currency and does not imply tax rate units", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/tax`);
+  await page.getByRole("heading", { name: "Tax records", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Tax totals and rate meaning are not verified", exact: true }).waitFor();
+  await page.getByText("0.0750", { exact: true }).waitFor();
+  assert.equal(await page.getByText("75.00", { exact: true }).count(), 0);
+  assert.equal(await page.getByText("1000.00", { exact: true }).count(), 0);
+  assert.equal((await page.content()).includes("TAX-PRIVATE-SECRET"), false);
+  await page.goto(`${origin}/admin/tax?page=2`);
+  await page.getByRole("alert").filter({ hasText: "this is not an empty register" }).waitFor();
+  assert.deepEqual(writes, []);
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await clientPage.goto(`${origin}/admin/tax`);
+  assert.equal(await clientPage.getByRole("region", { name: "Tax records" }).count(), 0);
+});
+
 test("Admin invoice views preserve decimal strings and distinguish query errors from empty histories", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

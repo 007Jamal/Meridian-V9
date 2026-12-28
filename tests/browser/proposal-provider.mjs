@@ -407,6 +407,10 @@ globalThis.fetch = async (input, init) => {
     if(url.searchParams.get("offset")==="25")return response({message:"Offline Admin adjustments unavailable"},503);
     return response([{id:ref(882),amount:"12.50",currency:"USD",status:"recorded",adjustment_type:"credit",reason:"Corrected invoice balance",created_at:timestamp,approved_at:null,invoice_id:ref(800),project_id:null,requested_by:"ADJUSTMENT-REQUESTER-SECRET",approved_by:"ADJUSTMENT-APPROVER-SECRET"}]);
   }
+  if(url.pathname==="/rest/v1/tax_records"){
+    if(url.searchParams.get("offset")==="25")return response({message:"Offline Admin tax records unavailable"},503);
+    return response([{id:ref(884),tax_name:"VAT",tax_code:"VAT-STD",jurisdiction:"NG",rate:"0.0750",status:"recorded",created_at:timestamp,invoice_id:ref(800),payment_id:ref(880),tax_amount:"75.00",taxable_amount:"1000.00",private:"TAX-PRIVATE-SECRET"}]);
+  }
   if (url.pathname === "/rest/v1/inquiries") {
     if ([...url.searchParams.values()].some(value => value.includes("provider-unavailable"))) return response({ message: "Offline enquiry error" }, 503);
     const offset = Number(url.searchParams.get("offset") ?? 0);

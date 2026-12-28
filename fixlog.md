@@ -69,6 +69,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add schema-backed, `finance.view`-gated bounded registers for expenses and adjustments; omit actor identities, preserve exact decimal safety, distinguish query failure from empty, link the registers from Finance, and keep approval/posting/reversal disconnected.
 - **Result:** `VERIFIED` locally. `/admin/expenses` and `/admin/adjustments` use recovered columns, require `finance.view`, page 25 rows plus a sentinel, preserve safe exact amount rendering, and omit submitter/approver IDs. Read failures are distinct from empty pages, and no approve/post/reverse controls or writes are present. The Finance overview links to these and the payment/refund registers and now describes Paystack as unconnected. All 150 unit tests, the production build and focused offline browser regression pass. No SQL or financial records changed; durable submissions, approvals, reversal and reconciliation remain open.
 
+## Phase 96 — Add a tax-record register with explicit schema limits
+
+### BUILD-083 — Avoid unsupported currency and rate assumptions
+
+- **Before:** the finance blueprint requires tax-aware records. The recovered `tax_records` schema has tax amounts but no currency column and does not document the rate unit; there was no dedicated Admin register.
+- **Plan:** add a bounded `finance.view` register for tax identity, code, jurisdiction, raw rate/status and linked IDs; omit monetary values and avoid formatting the rate as a percent; show read failures separately and test privacy/no writes offline.
+- **Result:** `VERIFIED` locally. `/admin/tax` requires `finance.view`, pages bounded tax records, and projects only name/code/jurisdiction/raw safely represented rate/status/dates/linked IDs. Taxable and tax amounts are omitted because currency is absent; raw rates receive no assumed percent unit. The route distinguishes read failure from empty and sends no writes. All 152 unit tests, the production build and focused offline browser regression pass; the browser test verifies amount omission, privacy, failure state, client denial and zero writes. No SQL or tax records changed. Tax rules, calculation, filing, currency source and reporting remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap
