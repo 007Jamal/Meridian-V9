@@ -899,6 +899,24 @@ test("agreement review connects to honest activation prerequisites and the proje
   await page.getByRole("heading",{name:"Website delivery",exact:true}).waitFor();
 });
 
+test("issued agreement revisions preserve the current version and remain local until review is wired",async t=>{
+  const page=await authenticatedPage(t), writes=[];
+  page.on("request",request=>{if(["POST","PUT","PATCH","DELETE"].includes(request.method()))writes.push(request.url());});
+  await page.goto(`${origin}/admin/agreements/00000000-0000-4000-8000-000000000900`);
+  await page.getByRole("heading",{name:"Prepare a revision",exact:true}).waitFor();
+  assert.equal(await page.getByText("Current issued version:").count(),1);
+  await page.getByLabel("Proposed agreement version",{exact:true}).fill("1.1");
+  await page.getByLabel("Client-facing change summary",{exact:true}).fill("Clarifies the revised delivery schedule.");
+  await page.getByLabel("Reason for revision",{exact:true}).fill("The client requested a different launch sequence.");
+  await page.getByLabel("Internal context",{exact:true}).fill("Confirm the related change request.");
+  await page.getByRole("button",{name:"Review revision",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"No document was uploaded"}).waitFor();
+  await page.getByText("1.1",{exact:true}).waitFor();
+  await page.getByRole("button",{name:"Edit preparation",exact:true}).click();
+  assert.equal(await page.getByLabel("Proposed agreement version",{exact:true}).inputValue(),"1.1");
+  assert.deepEqual(writes,[]);
+});
+
 test("project workspace sections show separate delivery, team, update and document contexts",async t=>{
   const page=await authenticatedPage(t);
   await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950`);

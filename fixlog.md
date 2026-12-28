@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 136 — Prepare agreement revisions without replacing issued terms
+
+### BUILD-123 — Keep revision intent separate from the current version
+
+- **Before:** agreement details showed recorded versions and client responses, but the revision control was disabled with no way to prepare a reasoned change. Editing a prior issued document would risk confusing old client acceptance with proposed terms.
+- **Plan:** add a local revision preparation to issued agreement detail for agreement managers. Capture a different proposed version label, client-facing change summary, reason, and separate internal context. Preserve the existing agreement record and keep document upload, issue, client notification and acceptance disabled. Add unit and offline browser coverage; do not alter SQL or provider behavior.
+- **Result:** `VERIFIED` locally. Revision preparation is shown only to managers for issued agreements and validates bounded, separated fields. Review explicitly confirms no document upload, version issue or client notification occurred; editing preserves the preparation in page memory. The pure policy, full unit suite (208), TypeScript, production build and focused offline browser check pass. No database, legal publication, document or provider operation occurred. Durable version snapshots, audit, counsel review, client response and reissue remain open.
+
 ## Phase 135 — Add public consultation request preparation
 
 ### BUILD-122 — Let guests review preferred call details
