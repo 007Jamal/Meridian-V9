@@ -1972,6 +1972,26 @@ test("people and HR records are paginated and preserve separate directory, relat
   await reader.goto(`${origin}/admin/hr`);await reader.getByRole("heading",{name:"Permission required",exact:true}).waitFor();
 });
 
+test("leave register shows bounded dates without HR reasons or approval controls",async t=>{
+  const page=await authenticatedPage(t),writes=[];page.on("request",request=>{if(["POST","PUT","PATCH","DELETE"].includes(request.method()))writes.push(request.url());});
+  await page.goto(`${origin}/admin/hr/leave`);
+  await page.getByRole("heading",{name:"Leave records",exact:true}).waitFor();
+  const rows=page.getByRole("region",{name:"Leave records records"});
+  assert.equal(await rows.getByRole("link").count(),2);
+  await page.getByRole("link",{name:/annual/}).click();
+  await page.getByRole("heading",{name:"annual",exact:true}).waitFor();
+  assert.ok(await page.getByText("Operations Reader",{exact:true}).count()>=1);
+  await page.getByText("2026-06-10",{exact:true}).waitFor();
+  await page.getByText("2026-06-12",{exact:true}).waitFor();
+  assert.equal((await page.content()).includes("LEAVE-PRIVATE-REASON-SECRET"),false);
+  assert.equal((await page.content()).includes("MEDICAL-PRIVATE-REASON-SECRET"),false);
+  assert.equal(await page.getByRole("button").count(),0);
+  const client=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  await client.goto(`${origin}/admin/hr/leave`);
+  await client.getByRole("heading",{name:"Permission required",exact:true}).waitFor();
+  assert.deepEqual(writes,[]);
+});
+
 test("resource preparation and version acknowledgement review make no writes or fake publication claims",async t=>{
   const page=await authenticatedPage(t),writes=[];page.on("request",request=>{if(["POST","PATCH","PUT","DELETE"].includes(request.method()))writes.push(request.url());});
   await page.goto(`${origin}/admin/resources/new`);

@@ -2,7 +2,7 @@ import { cache } from "react";
 import { requireAdminAccess } from "@/lib/admin-core";
 import { applicationRole } from "@/lib/access-policy";
 import { clientMessage } from "@/lib/portal-communication-policy";
-import { auditRecord, communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, notificationRecord, ownAcknowledgement, ownMembershipIds, permissionCatalogRecord, permissionGrantRecord, permissionRequestRecord, personRecord, resourceAudienceFilter, resourceRecord, supportCaseRecord, type ResourceActor } from "@/lib/admin-operations-policy";
+import { auditRecord, communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, leaveRecord, notificationRecord, ownAcknowledgement, ownMembershipIds, permissionCatalogRecord, permissionGrantRecord, permissionRequestRecord, personRecord, resourceAudienceFilter, resourceRecord, supportCaseRecord, type ResourceActor } from "@/lib/admin-operations-policy";
 
 export const operationsAccess = cache(async (permission: string) => requireAdminAccess(permission));
 export async function loadSupportCases(page=1,id?:string){
@@ -39,6 +39,17 @@ export async function loadEmployment(kind:"employees"|"contractors",page=1,id?:s
     if(id&&!rows.length)return {ok:false as const,status:404};return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};
   }catch{return {ok:false as const,status:503};}
 }
+export const loadLeaveRecords=cache(async(page=1,id?:string)=>{
+  const access=await operationsAccess("hr.view");if(!access.allowed)return {ok:false as const,status:403};
+  try{
+    let query=access.supabase.from("leave_records").select("id,profile_id,leave_type,start_date,end_date,status,created_at").order("created_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);
+    if(id)query=query.eq("id",id);const result=await query;if(result.error||(id&&(result.data?.length??0)>1)||(id&&result.data?.some(value=>value.id!==id)))throw new Error("Leave unavailable");
+    const rows=(result.data??[]).map(value=>leaveRecord(value));if(id&&!rows.length)return {ok:false as const,status:404};
+    const names=new Map<string,string>(),directory=await operationsAccess("staff.view");
+    if(directory.allowed&&rows.length){const profileIds=[...new Set(rows.map(record=>record.profileId))],profiles=await access.supabase.from("profiles").select("id,full_name").in("id",profileIds).limit(26);if(profiles.error||(profiles.data?.length??0)>25||profiles.data?.some(profile=>!profileIds.includes(profile.id)||typeof profile.full_name!=="string"))throw new Error("Leave identity unavailable");for(const profile of profiles.data??[])names.set(profile.id,profile.full_name.trim()||"Unnamed account");}
+    return {ok:true as const,rows:rows.slice(0,25).map(record=>({...record,personName:names.get(record.profileId)??null})),hasMore:rows.length>25};
+  }catch{return {ok:false as const,status:503};}
+});
 const resourceAccess=cache(async()=>{
   const [access,manage]=await Promise.all([operationsAccess("resources.view"),operationsAccess("resources.manage")]);
   if(!access.allowed||!access.user||!access.profile)throw new Error("Resource permission required");

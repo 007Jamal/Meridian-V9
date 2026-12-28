@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {personRecord,employmentRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord} from "../lib/admin-operations-policy.ts";
+import {personRecord,employmentRecord,leaveRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord} from "../lib/admin-operations-policy.ts";
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 const employee={id:id(3),departmentId:id(3100),relationship:"employee",superAdmin:false,manage:false,engagementCurrent:false};
 const resource={id:id(3500),title:"Guide",audience:"staff",department_id:null,status:"published",created_by:id(1),version_number:2,requires_acknowledgement:true,content:"Approved content"};
@@ -24,6 +24,12 @@ test("directory and HR projections preserve distinct role/relationship data with
   assert.equal(internalWorkingRelationship(person.relationship),false);assert.equal(internalWorkingRelationship("employee"),true);
   const employment=employmentRecord({id:id(3400),contractor_id:id(5),scope_summary:"Delivery",status:"active",agreed_amount:"FINANCE-SECRET",agreement_document_id:"FILE-SECRET"},"contractors");
   assert.equal(employment.profileId,id(5));assert.equal(JSON.stringify(employment).includes("SECRET"),false);
+});
+test("leave projections validate dates and omit private reasons and approver identity",()=>{
+  const record=leaveRecord({id:id(4600),profile_id:id(3),leave_type:"annual",start_date:"2026-06-10",end_date:"2026-06-12",status:"pending",created_at:"2026-01-01T00:00:00Z",reason:"PRIVATE",approved_by:id(1)});
+  assert.deepEqual(record,{id:id(4600),profileId:id(3),leaveType:"annual",startDate:"2026-06-10",endDate:"2026-06-12",status:"pending",createdAt:"2026-01-01T00:00:00Z"});
+  assert.equal(JSON.stringify(record).includes("PRIVATE"),false);
+  for(const change of [{profile_id:"bad"},{leave_type:"x".repeat(81)},{start_date:"2026-02-30"},{end_date:"2026-06-01"},{status:""},{created_at:"not-a-date"}])assert.throws(()=>leaveRecord({id:id(4600),profile_id:id(3),leave_type:"annual",start_date:"2026-06-10",end_date:"2026-06-12",status:"pending",created_at:"2026-01-01T00:00:00Z",...change}));
 });
 test("internal membership is current and actor-bound even when a global communication permission exists",()=>{
   const member={conversation_id:id(3600),profile_id:id(3),left_at:null};

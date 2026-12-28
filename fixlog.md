@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 145 — Add a safe leave register
+
+### BUILD-129 — Review leave dates without exposing HR reasons or changing decisions
+
+- **Before:** HR access had no dedicated leave register. Project Team checked minimal current-day approved leave, while the generic HR route returned `select *` and was not an acceptable presentation contract.
+- **Plan:** add bounded `/admin/hr/leave` list/detail reads using only recovered leave columns, validate IDs and date order, omit reason/approver, resolve display names only with separate `staff.view`, and expose no approve/cancel action. Add projection and offline browser coverage for privacy and client denial; do not call the generic write route or alter SQL.
+- **Result:** `VERIFIED` locally. Leave list/detail screens use a safe projection and reject mismatched detail IDs; visibility requires `hr.view`, and names resolve only if `staff.view` also allows it. The new policy test rejects malformed dates and confirms private reason/approver omission; the focused browser test verifies display, client denial and no writes. All 212 unit tests, TypeScript, production build and focused browser test pass. No leave status or project assignment changed; live RLS and workflow acceptance remain open.
+
 ## Phase 144 — Add local employee review preparation
 
 ### BUILD-128 — Prepare performance discussion topics without recording HR evidence

@@ -31,6 +31,16 @@ export function employmentRecord(value: unknown, kind: "employees" | "contractor
   const record = row(value);
   return { id: id(record.id), profileId: id(kind === "employees" ? record.profile_id : record.contractor_id), title: kind === "employees" ? text(record.job_title) || "Employee record" : "Contractor engagement", number: kind === "employees" ? text(record.employee_number) : null, status: text(kind === "employees" ? record.employment_status : record.status) || "Not recorded", startsAt: text(record.start_date), endsAt: text(record.end_date), scope: kind === "contractors" ? text(record.scope_summary) : null };
 }
+function calendarDate(value: unknown) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) !== value) throw new Error("Leave record unavailable");
+  return value;
+}
+export function leaveRecord(value: unknown) {
+  const record = row(value), startDate = calendarDate(record.start_date), endDate = calendarDate(record.end_date);
+  const leaveType = boundedText(record.leave_type, 80, true)!.trim(), status = boundedText(record.status, 80, true)!.trim();
+  if (!leaveType || !status || startDate > endDate) throw new Error("Leave record unavailable");
+  return { id: id(record.id), profileId: id(record.profile_id), leaveType, startDate, endDate, status, createdAt: optionalTimestamp(record.created_at) };
+}
 export function ownMembershipIds(value: unknown[], actorId: string, key: "conversation_id" | "channel_id") {
   id(actorId); const ids = value.map(value => { const record = row(value); if (record.profile_id !== actorId || record.left_at !== null) throw new Error("Current membership required"); return id(record[key]); });
   if (new Set(ids).size !== ids.length) throw new Error("Ambiguous membership"); return ids;
