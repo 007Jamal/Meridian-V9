@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 104 — Prepare scoped client refund requests
+
+### BUILD-091 — Add exact-amount refund request review without mutation
+
+- **Before:** clients could inspect payment and receipt history, and Admin could inspect refund rows. There was no client workspace to prepare a refund request tied to one payment on an invoice the caller is authorized to see. Existing refund execution, eligibility, idempotency and deployed RLS remain unverified.
+- **Plan:** add an invoice/payment-scoped Portal route that loads the authorized invoice through the existing reader, requires the selected payment to belong to it, and lets the client review an exact positive request amount bounded by the recorded payment and a reason. Keep submission disabled, label this as local preparation, and test foreign/missing payment references, exact decimal limits, read failures and absence of writes.
+- **Result:** `VERIFIED` locally. The invoice history now links to `/portal/payments/refund-request` with the source invoice and payment IDs. The route uses the existing authorized invoice reader and returns not-found when that payment is not in the invoice projection. Amount validation uses exact decimal string/BigInt comparison, enforces positive amount ≤ recorded payment, and requires a bounded reason. The client can review/edit locally; submission stays disabled and no request is sent. All 165 unit tests, production build, TypeScript and the focused offline browser test pass; the browser case confirms scoped context, exact amount rejection, edit/review and no writes. No SQL, RLS, eligibility, provider refund or durable request operation was run.
+
 ## Phase 103 — Specify payment and referral acceptance contracts
 
 ### BUILD-090 — Define Paystack, idempotency and referral gates

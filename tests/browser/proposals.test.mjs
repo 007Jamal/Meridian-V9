@@ -685,6 +685,30 @@ test("the invoice read API renders issued details and paginated lists while reje
   assert.equal(await page.getByRole("button",{name:/Pay/}).count(),0);
 });
 
+test("client refund preparation is scoped to an invoice payment and cannot submit", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/portal/payments/invoice/00000000-0000-4000-8000-000000000850`);
+  await page.getByRole("link", { name: "Prepare refund request", exact: true }).click();
+  await page.getByRole("heading", { name: "Refund request preparation", exact: true }).waitFor();
+  await page.getByText("00000000-0000-4000-8000-000000000870", { exact: true }).waitFor();
+  await page.getByLabel("Requested amount (NGN)", { exact: true }).fill("0.31");
+  await page.getByLabel("Reason for request", { exact: true }).fill("The recorded payment appears to include a duplicate charge.");
+  await page.getByRole("button", { name: "Review refund request", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "cannot exceed this recorded payment" }).waitFor();
+  await page.getByLabel("Requested amount (NGN)", { exact: true }).fill("0.30");
+  await page.getByRole("button", { name: "Review refund request", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "was not saved or sent" }).waitFor();
+  await page.getByText("0.30 NGN", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Submit refund request unavailable", exact: true }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit request", exact: true }).click();
+  assert.equal(await page.getByLabel("Requested amount (NGN)", { exact: true }).inputValue(), "0.30");
+  assert.deepEqual(writes, []);
+
+  const foreign = await page.request.get(`${origin}/portal/payments/refund-request?invoice=00000000-0000-4000-8000-000000000850&payment=00000000-0000-4000-8000-000000000871`);
+  assert.equal(foreign.status(), 404);
+});
+
 test("commercial navigation and agreement preparation provide review without saving or issuing",async t=>{
   const page=await authenticatedPage(t);const writes=[];
   page.on("request",request=>{if(request.method()==="POST")writes.push(request.url());});
