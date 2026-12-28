@@ -50,11 +50,11 @@ const resourceAccess=cache(async()=>{
   }
   return {access,actor};
 });
-export const loadInternalResources=cache(async(page=1,id?:string)=>{
+export const loadInternalResources=cache(async(page=1,id?:string,resourceType?:string)=>{
   try{
     const {access,actor}=await resourceAccess();const filter=resourceAudienceFilter(actor);
     let query=access.supabase.from("resources").select("id,title,resource_type,category,summary,content,audience,department_id,status,created_by,version_number,requires_acknowledgement,published_at,external_url").order("updated_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);
-    if(filter)query=query.or(filter);if(id)query=query.eq("id",id);const result=await query;if(result.error||(id&&(result.data?.length??0)>1))throw new Error("Resources unavailable");
+    if(filter)query=query.or(filter);if(id)query=query.eq("id",id);if(resourceType)query=query.eq("resource_type",resourceType);const result=await query;if(result.error||(id&&(result.data?.length??0)>1))throw new Error("Resources unavailable");
     const rows=(result.data??[]).map(value=>{const record=resourceRecord(value,actor);if(id&&record.id!==id)throw new Error("Unexpected resource");return record;});
     if(id&&!rows.length)return {ok:false as const,status:404};return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25,canManage:actor.manage};
   }catch{return {ok:false as const,status:503};}

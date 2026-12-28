@@ -2011,6 +2011,26 @@ test("resource audience and department checks distinguish contractors from staff
   assert.equal((await expired.content()).includes("Shared staff and contractor guidance."),false);
 });
 
+test("training register filters to visible training resources and does not claim completion",async t=>{
+  const admin=await authenticatedPage(t);
+  await admin.goto(`${origin}/admin/training`);
+  await admin.getByRole("heading",{name:"Training and acknowledgements",exact:true}).waitFor();
+  const rows=admin.getByRole("region",{name:"Training and acknowledgements records"});
+  assert.equal(await rows.getByRole("link").count(),1);
+  await admin.getByText("Secure project handover training",{exact:true}).waitFor();
+  await admin.getByText(/Acknowledgement required/).waitFor();
+  assert.equal((await admin.content()).includes("Training complete"),false);
+  const reader=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");
+  await reader.goto(`${origin}/admin/training`);
+  assert.equal(await reader.getByRole("region",{name:"Training and acknowledgements records"}).getByRole("link").count(),1);
+  await reader.getByRole("link",{name:/Secure project handover training/}).click();
+  await reader.getByText("No acknowledgement was returned for your account and this exact version.",{exact:true}).waitFor();
+  assert.equal(await reader.getByRole("button",{name:"Record acknowledgement",exact:true}).count(),0);
+  const client=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  await client.goto(`${origin}/admin/training`);
+  await client.getByRole("heading",{name:"Permission required",exact:true}).waitFor();
+});
+
 test("internal conversation and channel views require current participation and keep their identities separate",async t=>{
   const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");
   await page.goto(`${origin}/admin/communications`);

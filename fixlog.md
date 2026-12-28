@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 142 — Add a dedicated training register
+
+### BUILD-127 — Separate training resources from the general knowledge list
+
+- **Before:** training resources appeared only in the mixed Resource Center, while employee details linked to that full list. There was no focused view to inspect current training versions and acknowledgement requirements.
+- **Plan:** add `/admin/training`, filter the bounded resource query by `resource_type=training` before pagination, preserve the existing resource audience/current-engagement guard, and show current version/acknowledgement requirement without claiming assignment or completion. Add offline coverage for staff/client separation and no-write posture. Do not alter SQL or invoke acknowledgement writes.
+- **Result:** `VERIFIED` locally. Training items now have a dedicated Admin route and navigation from HR, resources and the internal shell. The register applies its training type filter before pagination and reuses `resources.view`, audience/department filtering and current contractor engagement checks. Its records open the existing permission-checked resource detail route. The focused browser regression verifies filtering, staff/client access separation, acknowledgement context and no completion claim. All 211 unit tests, TypeScript, production build and the focused browser case pass. No SQL, acknowledgement write or provider operation was performed. Training assignments, durable completion evidence and deployed audience enforcement remain open.
+
 ## Phase 141 — Reconcile the Portal structure notes with the Paystack panel
 
 ### FIXLOG-002 — Record the four current payment readiness gates
