@@ -61,6 +61,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add heading structure, per-instance unique IDs, expanded state, labelled answer regions, inert/hidden semantics while collapsed, visible keyboard focus, and browser checks for Enter/Space activation and state relationships.
 - **Result:** `VERIFIED`. Production build, TypeScript and all 133 unit tests pass; focused browser coverage verifies Enter/Space operation, `aria-expanded`, `aria-controls`, matching labelled answer regions and inert/hidden collapsed state. Full screen-reader and WCAG acceptance remains open.
 
+## Phase 74 — Bounded public content listings
+
+### BUILD-061 — Paginate Blog and Portfolio and preserve read failures
+
+- **Before:** public Blog and Portfolio fetched every published row in a request; equal sort values had no stable tie-breaker, and query failures rendered as empty lists. Build-time detail slug reads were also unbounded.
+- **Plan:** bound listings to 12 visible rows plus one lookahead, add stable ordering and page navigation, surface unavailable states separately from true emptiness, reserve the concept card only on portfolio page one, and cap build-time slug discovery at 5,000.
+- **Result:** `VERIFIED`. Production build and TypeScript pass; all 135 unit tests pass; focused offline browser coverage confirms failed Blog/Portfolio reads render explicit unavailable states and preserve the concept card rather than claiming no published client work. Pure policy tests cover malformed pages, bounded windows and first-page concept reservation. No live public data, pagination performance or RLS behavior is claimed.
+
 ## Phase 66 — Bound and validate public sitemap content
 
 ### BUILD-053 — Keep published sitemap entries deterministic and URL safe

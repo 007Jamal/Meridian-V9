@@ -87,6 +87,15 @@ test("public FAQ accordion exposes keyboard-operable expanded state and labelled
   assert.equal(await question.getAttribute("aria-expanded"), "false");
 });
 
+test("public Blog and Portfolio show unavailable states instead of false empty content", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/blog`);
+  await page.getByRole("alert").filter({ hasText: "Published articles are temporarily unavailable" }).waitFor();
+  await page.goto(`${origin}/portfolio`);
+  await page.getByRole("alert").filter({ hasText: "Published client projects are temporarily unavailable" }).waitFor();
+  await page.getByRole("link", { name: /CarePath: Clinic Booking System/ }).waitFor();
+});
+
 test("Admin service draft is validated locally and cannot change public content", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];

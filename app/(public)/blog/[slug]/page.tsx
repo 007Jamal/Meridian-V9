@@ -34,7 +34,7 @@ const getPost = (slug: string) => unstable_cache(
 const getPublishedSlugs = unstable_cache(
   async () => {
     const supabase = createPublicClient();
-    const { data } = await supabase.from("blog_posts").select("slug").eq("status", "published");
+    const { data } = await supabase.from("blog_posts").select("slug").eq("status", "published").order("slug", { ascending: true }).limit(5000);
     return data ?? [];
   },
   ["public-blog-slugs"],

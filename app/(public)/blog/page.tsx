@@ -4,6 +4,7 @@ import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { createPageMetadata } from "@/lib/seo";
 import { createPublicClient } from "@/lib/supabase/public";
+import { publicContentPage, publicContentWindow } from "@/lib/public-content-pagination";
 import DotBlob from "@/components/DotBlob";
 
 type BlogCard = {
@@ -17,15 +18,23 @@ type BlogCard = {
 export const metadata: Metadata = createPageMetadata("/blog");
 export const revalidate = 300;
 
+const pageSize = 12;
 const getPublishedPosts = unstable_cache(
-  async (): Promise<BlogCard[]> => {
-    const supabase = createPublicClient();
-    const { data } = await supabase
-      .from("blog_posts")
-      .select("title,slug,excerpt,cover_image_url,published_at")
-      .eq("status", "published")
-      .order("published_at", { ascending: false });
-    return (data ?? []) as BlogCard[];
+  async (start: number, queryEnd: number): Promise<{ posts: BlogCard[]; hasMore: boolean } | null> => {
+    try {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from("blog_posts")
+        .select("title,slug,excerpt,cover_image_url,published_at")
+        .eq("status", "published")
+        .order("published_at", { ascending: false, nullsFirst: false })
+        .order("slug", { ascending: true })
+        .range(start, queryEnd);
+      if (error || !data) return null;
+      return { posts: data.slice(0, queryEnd - start) as BlogCard[], hasMore: data.length > queryEnd - start };
+    } catch {
+      return null;
+    }
   },
   ["public-blog-posts"],
   { revalidate: 300, tags: ["public-blog-posts"] },
@@ -36,8 +45,10 @@ function formatDate(value: string | null) {
   return new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export default async function BlogPage() {
-  const posts = await getPublishedPosts();
+export default async function BlogPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+  const page = publicContentPage((await searchParams).page);
+  const window = publicContentWindow(page, pageSize);
+  const result = await getPublishedPosts(window.start, window.queryEnd);
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-24">
@@ -54,9 +65,11 @@ export default async function BlogPage() {
         </p>
       </div>
 
-      {posts.length ? (
+      {result === null ? (
+        <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-7 text-navy">Published articles are temporarily unavailable. Please try again shortly.</div>
+      ) : result.posts.length ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
+          {result.posts.map((post) => (
             <Link key={post.slug} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-card border border-line bg-white transition hover:-translate-y-1 hover:shadow-[0_20px_40px_-18px_rgba(20,43,79,0.22)]">
               {post.cover_image_url ? (
                 <Image
@@ -82,12 +95,15 @@ export default async function BlogPage() {
             </Link>
           ))}
         </div>
+      ) : page > 1 ? (
+        <div className="rounded-2xl border border-line bg-white p-7 text-center"><p className="text-sm text-gray">There are no articles on this page.</p><Link href="/blog" className="mt-4 inline-flex font-semibold text-accent hover:underline">Browse the latest articles</Link></div>
       ) : (
         <div className="relative overflow-hidden rounded-2xl bg-pale py-20 text-center">
           <DotBlob size={220} className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-40" />
           <p className="relative z-10 text-[15px] font-medium text-gray">No posts published yet. Check back soon.</p>
         </div>
       )}
+      {result !== null && (page > 1 || result.hasMore) && <nav aria-label="Blog pages" className="mt-10 flex items-center justify-between gap-4"><div>{page > 1 ? <Link href={page === 2 ? "/blog" : `/blog?page=${page - 1}`} className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-navy">← Newer articles</Link> : <span/>}</div><span className="text-sm text-gray">Page {page}</span><div>{result.hasMore ? <Link href={`/blog?page=${page + 1}`} className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-navy">Older articles →</Link> : <span/>}</div></nav>}
     </section>
   );
 }
