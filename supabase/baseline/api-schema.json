@@ -1,0 +1,6255 @@
+{
+  "evidence": "PostgREST OpenAPI metadata. Policies, triggers, indexes, foreign keys and function bodies are not established by this export.",
+  "tables": {
+    "agreement_status_history": {
+      "required": [
+        "id",
+        "agreement_id",
+        "new_status",
+        "created_at"
+      ],
+      "columns": {
+        "actor_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "agreement_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "agreements",
+            "column": "id"
+          }
+        },
+        "client_facing_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "internal_explanation": {
+          "type": "string",
+          "format": "text"
+        },
+        "new_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "next_action": {
+          "type": "string",
+          "format": "text"
+        },
+        "previous_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "reason_code": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "agreements": {
+      "required": [
+        "id",
+        "agreement_number",
+        "title",
+        "version_label",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "accepted_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "accepted_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "agreement_number": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "declined_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "document_file_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "proposal_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "proposals",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "version_label": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "ai_alerts": {
+      "required": [
+        "id",
+        "alert_type",
+        "severity",
+        "message",
+        "acknowledged",
+        "created_at"
+      ],
+      "columns": {
+        "acknowledged": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "acknowledged_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "acknowledged_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "alert_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "balance": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "message": {
+          "type": "string",
+          "format": "text"
+        },
+        "severity": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "ai_balance_checks": {
+      "required": [
+        "id",
+        "provider",
+        "checked_at",
+        "response_metadata"
+      ],
+      "columns": {
+        "balance": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "checked_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_available": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        },
+        "response_metadata": {
+          "format": "jsonb"
+        }
+      }
+    },
+    "ai_conversations": {
+      "required": [
+        "id",
+        "is_authenticated",
+        "escalated_to_human",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "conversation_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "conversations",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "escalated_to_human": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_authenticated": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "ai_escalations": {
+      "required": [
+        "id",
+        "ai_conversation_id",
+        "reason",
+        "status",
+        "escalated_at"
+      ],
+      "columns": {
+        "ai_conversation_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "ai_conversations",
+            "column": "id"
+          }
+        },
+        "escalated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "resolved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "support_case_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "support_cases",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "ai_knowledge_documents": {
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "content",
+        "audience",
+        "status",
+        "source_type",
+        "version_number",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "audience": {
+          "type": "string",
+          "format": "text"
+        },
+        "content": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "slug": {
+          "type": "string",
+          "format": "text"
+        },
+        "source_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "version_number": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "ai_messages": {
+      "required": [
+        "id",
+        "ai_conversation_id",
+        "role",
+        "content",
+        "created_at"
+      ],
+      "columns": {
+        "ai_conversation_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "ai_conversations",
+            "column": "id"
+          }
+        },
+        "content": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "input_tokens": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "model": {
+          "type": "string",
+          "format": "text"
+        },
+        "output_tokens": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        },
+        "role": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "ai_settings": {
+      "required": [
+        "id",
+        "provider",
+        "model",
+        "enabled",
+        "public_enabled",
+        "client_enabled",
+        "granted_balance",
+        "topped_up_balance",
+        "currency",
+        "warning_threshold",
+        "critical_threshold",
+        "updated_at"
+      ],
+      "columns": {
+        "client_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "critical_threshold": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "granted_balance": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "last_balance": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "last_balance_check_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "manual_disabled_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "manual_disabled_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "model": {
+          "type": "string",
+          "format": "text"
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        },
+        "public_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "topped_up_balance": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "warning_threshold": {
+          "type": "number",
+          "format": "numeric"
+        }
+      }
+    },
+    "ai_usage": {
+      "required": [
+        "id",
+        "provider",
+        "model",
+        "input_tokens",
+        "output_tokens",
+        "estimated_cost",
+        "currency",
+        "created_at"
+      ],
+      "columns": {
+        "conversation_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "ai_conversations",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "estimated_cost": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "input_tokens": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "model": {
+          "type": "string",
+          "format": "text"
+        },
+        "output_tokens": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "announcements": {
+      "required": [
+        "id",
+        "title",
+        "message",
+        "announcement_type",
+        "audience",
+        "display_location",
+        "active",
+        "dismissible",
+        "updated_at"
+      ],
+      "columns": {
+        "action_label": {
+          "type": "string",
+          "format": "text"
+        },
+        "action_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "active": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "announcement_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "audience": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "dismissible": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "display_location": {
+          "type": "string",
+          "format": "text"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "message": {
+          "type": "string",
+          "format": "text"
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "api_rate_limits": {
+      "required": [
+        "id",
+        "bucket",
+        "subject_hash",
+        "window_started_at",
+        "request_count",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "blocked_until": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "bucket": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "request_count": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "subject_hash": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "window_started_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "audit_log": {
+      "required": [
+        "id",
+        "action",
+        "created_at"
+      ],
+      "columns": {
+        "action": {
+          "type": "string",
+          "format": "text"
+        },
+        "action_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "actor_department_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "actor_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "actor_role": {
+          "type": "string",
+          "format": "text"
+        },
+        "after_state": {
+          "format": "jsonb"
+        },
+        "before_state": {
+          "format": "jsonb"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "details": {
+          "format": "jsonb"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "ip_address": {
+          "type": "string",
+          "format": "inet"
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "text"
+        },
+        "summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "target_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "target_table": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "availability": {
+      "required": [
+        "id",
+        "start_time",
+        "end_time",
+        "call_type",
+        "is_booked",
+        "created_at"
+      ],
+      "columns": {
+        "call_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "end_time": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_booked": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "start_time": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "blog_posts": {
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "author_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "content": {
+          "type": "string",
+          "format": "text"
+        },
+        "cover_image_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "excerpt": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "slug": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "bookings": {
+      "required": [
+        "id",
+        "type",
+        "name",
+        "email",
+        "amount",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "availability_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "availability",
+            "column": "id"
+          }
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "email": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "inquiry_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "inquiries",
+            "column": "id"
+          }
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        },
+        "notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "paystack_reference": {
+          "type": "string",
+          "format": "text"
+        },
+        "phone": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "submitter_ip": {
+          "type": "string",
+          "format": "text"
+        },
+        "type": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "brand_asset_files": {
+      "required": [
+        "id",
+        "project_id",
+        "file_name",
+        "storage_path",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "file_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "file_size_bytes": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "storage_path": {
+          "type": "string",
+          "format": "text"
+        },
+        "uploaded_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "change_request_history": {
+      "required": [
+        "id",
+        "change_request_id",
+        "new_status",
+        "created_at"
+      ],
+      "columns": {
+        "actor_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "change_request_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "change_requests",
+            "column": "id"
+          }
+        },
+        "client_facing_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "internal_notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "new_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "previous_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "change_requests": {
+      "required": [
+        "id",
+        "project_id",
+        "title",
+        "description",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "approved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_facing_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "cost_impact": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "internal_notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "requested_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "reviewed_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "scope_impact": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "timeline_impact_days": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "channel_members": {
+      "required": [
+        "channel_id",
+        "profile_id",
+        "joined_at"
+      ],
+      "columns": {
+        "channel_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "channels",
+            "column": "id"
+          }
+        },
+        "joined_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "left_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "channels": {
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "channel_type",
+        "is_private",
+        "is_archived",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "channel_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "department_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "departments",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_archived": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "is_private": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "slug": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "client_activation_records": {
+      "required": [
+        "id",
+        "profile_id",
+        "activation_status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "activation_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "agreement_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "agreements",
+            "column": "id"
+          }
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "proposal_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "proposals",
+            "column": "id"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "client_organization_members": {
+      "required": [
+        "organization_id",
+        "profile_id",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "client_organizations": {
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "country_code": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "legal_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        },
+        "slug": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "website_url": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "consent_records": {
+      "required": [
+        "id",
+        "consent_type",
+        "granted",
+        "metadata",
+        "created_at"
+      ],
+      "columns": {
+        "agreement_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "agreements",
+            "column": "id"
+          }
+        },
+        "consent_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "document_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "document_version": {
+          "type": "string",
+          "format": "text"
+        },
+        "granted": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "granted_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "inquiry_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "inquiries",
+            "column": "id"
+          }
+        },
+        "ip_address": {
+          "type": "string",
+          "format": "inet"
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "method": {
+          "type": "string",
+          "format": "text"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "format": "text"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "text"
+        },
+        "withdrawn_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "content_versions": {
+      "required": [
+        "id",
+        "entity_type",
+        "entity_id",
+        "version_number",
+        "content",
+        "created_at"
+      ],
+      "columns": {
+        "change_summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "content": {
+          "format": "jsonb"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "entity_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "entity_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version_number": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "contractor_engagements": {
+      "required": [
+        "id",
+        "contractor_id",
+        "status",
+        "currency",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "agreed_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "agreement_document_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "contractor_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "scope_summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "conversation_members": {
+      "required": [
+        "conversation_id",
+        "profile_id",
+        "joined_at",
+        "muted"
+      ],
+      "columns": {
+        "conversation_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "conversations",
+            "column": "id"
+          }
+        },
+        "joined_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "last_read_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "left_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "muted": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "conversations": {
+      "required": [
+        "id",
+        "conversation_type",
+        "status",
+        "priority",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "client_organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "conversation_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "priority": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "departments": {
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "is_active",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_active": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        },
+        "slug": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "document_versions": {
+      "required": [
+        "id",
+        "document_id",
+        "version_number",
+        "created_at"
+      ],
+      "columns": {
+        "change_summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "documents",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "media_file_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "media_files",
+            "column": "id"
+          }
+        },
+        "version_number": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "documents": {
+      "required": [
+        "id",
+        "document_type",
+        "title",
+        "visibility",
+        "status",
+        "version_number",
+        "created_at",
+        "updated_at",
+        "metadata"
+      ],
+      "columns": {
+        "client_organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "document_number": {
+          "type": "string",
+          "format": "text"
+        },
+        "document_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "media_file_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "media_files",
+            "column": "id"
+          }
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "owner_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "version_number": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "visibility": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "employee_records": {
+      "required": [
+        "id",
+        "profile_id",
+        "employment_status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "department_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "departments",
+            "column": "id"
+          }
+        },
+        "employee_number": {
+          "type": "string",
+          "format": "text"
+        },
+        "employment_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "job_title": {
+          "type": "string",
+          "format": "text"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "expenses": {
+      "required": [
+        "id",
+        "category",
+        "description",
+        "amount",
+        "currency",
+        "incurred_at",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "category": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "department_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "departments",
+            "column": "id"
+          }
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "incurred_at": {
+          "type": "string",
+          "format": "date"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "submitted_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "faqs": {
+      "required": [
+        "id",
+        "question",
+        "answer",
+        "display_order",
+        "featured",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "answer": {
+          "type": "string",
+          "format": "text"
+        },
+        "category": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "display_order": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "featured": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "question": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "file_access_events": {
+      "required": [
+        "id",
+        "action",
+        "metadata",
+        "created_at"
+      ],
+      "columns": {
+        "action": {
+          "type": "string",
+          "format": "text"
+        },
+        "bucket": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "documents",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "media_file_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "media_files",
+            "column": "id"
+          }
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "storage_path": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "financial_adjustments": {
+      "required": [
+        "id",
+        "adjustment_type",
+        "amount",
+        "currency",
+        "reason",
+        "status",
+        "created_at"
+      ],
+      "columns": {
+        "adjustment_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "invoice_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "invoices",
+            "column": "id"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "requested_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "homepage_sections": {
+      "required": [
+        "id",
+        "section_key",
+        "content",
+        "display_order",
+        "visible",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "content": {
+          "format": "jsonb"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "display_order": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "eyebrow": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "section_key": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "visible": {
+          "type": "boolean",
+          "format": "boolean"
+        }
+      }
+    },
+    "inquiries": {
+      "required": [
+        "id",
+        "name",
+        "email",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "budget_range": {
+          "type": "string",
+          "format": "text"
+        },
+        "business_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_facing_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "company_size": {
+          "type": "string",
+          "format": "text"
+        },
+        "converted_to_project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "email": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "internal_explanation": {
+          "type": "string",
+          "format": "text"
+        },
+        "message": {
+          "type": "string",
+          "format": "text"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        },
+        "next_action": {
+          "type": "string",
+          "format": "text"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "preferred_contact_method": {
+          "type": "string",
+          "format": "text"
+        },
+        "privacy_accepted_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "project_urgency": {
+          "type": "string",
+          "format": "text"
+        },
+        "reason_code": {
+          "type": "string",
+          "format": "text"
+        },
+        "referral_code_used": {
+          "type": "string",
+          "format": "text"
+        },
+        "referral_source": {
+          "type": "string",
+          "format": "text"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "reviewed_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "service_interest": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "submitted_by_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "submitter_ip": {
+          "type": "string",
+          "format": "text"
+        },
+        "tech_stack": {
+          "type": "string",
+          "format": "text"
+        },
+        "terms_accepted_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "timeline": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "inquiry_status_history": {
+      "required": [
+        "id",
+        "inquiry_id",
+        "new_status",
+        "created_at"
+      ],
+      "columns": {
+        "actor_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_facing_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "inquiry_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "inquiries",
+            "column": "id"
+          }
+        },
+        "internal_explanation": {
+          "type": "string",
+          "format": "text"
+        },
+        "new_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "next_action": {
+          "type": "string",
+          "format": "text"
+        },
+        "previous_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "reason_code": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "invoice_items": {
+      "required": [
+        "id",
+        "invoice_id",
+        "description",
+        "quantity",
+        "unit_price",
+        "tax_amount",
+        "line_total",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "invoice_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "invoices",
+            "column": "id"
+          }
+        },
+        "line_total": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "milestone_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "milestones",
+            "column": "id"
+          }
+        },
+        "quantity": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "tax_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "tax_rate": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "unit_price": {
+          "type": "number",
+          "format": "numeric"
+        }
+      }
+    },
+    "invoices": {
+      "required": [
+        "id",
+        "client_id",
+        "invoice_number",
+        "amount",
+        "status",
+        "created_at",
+        "discount_amount",
+        "tax_amount",
+        "currency",
+        "updated_at",
+        "billing_name",
+        "payment_mode"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "billing_address": {
+          "type": "string",
+          "format": "text"
+        },
+        "billing_email": {
+          "type": "string",
+          "format": "text"
+        },
+        "billing_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "discount_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "invoice_number": {
+          "type": "string",
+          "format": "text"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "paid_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "payment_mode": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "subtotal": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "tax_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "total_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "voided_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "leave_records": {
+      "required": [
+        "id",
+        "profile_id",
+        "leave_type",
+        "start_date",
+        "end_date",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "leave_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "media_files": {
+      "required": [
+        "id",
+        "storage_bucket",
+        "storage_path",
+        "original_filename",
+        "mime_type",
+        "file_size",
+        "file_category",
+        "visibility",
+        "status",
+        "metadata",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "client_organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "department_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "departments",
+            "column": "id"
+          }
+        },
+        "display_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "document_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "file_category": {
+          "type": "string",
+          "format": "text"
+        },
+        "file_size": {
+          "type": "integer",
+          "format": "bigint"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "mime_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "original_filename": {
+          "type": "string",
+          "format": "text"
+        },
+        "owner_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "owner_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "storage_bucket": {
+          "type": "string",
+          "format": "text"
+        },
+        "storage_path": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "uploaded_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "visibility": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "meeting_attendees": {
+      "required": [
+        "id",
+        "meeting_id",
+        "display_name",
+        "attendee_type",
+        "response_status",
+        "created_at"
+      ],
+      "columns": {
+        "attendee_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "display_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "email": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "meeting_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "project_meetings",
+            "column": "id"
+          }
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "response_status": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "meeting_minutes": {
+      "required": [
+        "id",
+        "meeting_id",
+        "client_visible",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "action_items": {
+          "type": "string",
+          "format": "text"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_visible": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "decisions": {
+          "type": "string",
+          "format": "text"
+        },
+        "discussion_points": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "meeting_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "project_meetings",
+            "column": "id"
+          }
+        },
+        "next_steps": {
+          "type": "string",
+          "format": "text"
+        },
+        "prepared_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "published_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "message_mentions": {
+      "required": [
+        "id",
+        "message_id",
+        "mention_type",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "mention_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "mentioned_profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "messages",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "messages": {
+      "required": [
+        "id",
+        "conversation_id",
+        "body",
+        "message_type",
+        "created_at"
+      ],
+      "columns": {
+        "body": {
+          "type": "string",
+          "format": "text"
+        },
+        "conversation_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "conversations",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "deleted_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "edited_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "message_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "parent_message_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "messages",
+            "column": "id"
+          }
+        },
+        "sender_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "milestone_payment_schedule": {
+      "required": [
+        "id",
+        "milestone_id",
+        "amount",
+        "currency",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "due_condition": {
+          "type": "string",
+          "format": "text"
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "invoice_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "invoices",
+            "column": "id"
+          }
+        },
+        "milestone_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "milestones",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "milestones": {
+      "required": [
+        "id",
+        "project_id",
+        "title",
+        "status",
+        "order_index",
+        "created_at",
+        "client_visible",
+        "payment_required",
+        "payment_status",
+        "payment_gated",
+        "updated_at"
+      ],
+      "columns": {
+        "client_facing_title": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_visible": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "order_index": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "payment_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "payment_due_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "payment_gated": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "payment_percentage": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "payment_required": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "payment_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "notification_deliveries": {
+      "required": [
+        "id",
+        "notification_id",
+        "channel",
+        "status",
+        "attempt_count",
+        "metadata",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "attempt_count": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "channel": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "error_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "last_attempt_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "notification_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "notifications",
+            "column": "id"
+          }
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        },
+        "provider_message_id": {
+          "type": "string",
+          "format": "text"
+        },
+        "sent_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "notification_preferences": {
+      "required": [
+        "profile_id",
+        "in_app_enabled",
+        "email_enabled",
+        "sms_enabled",
+        "whatsapp_enabled",
+        "urgent_email_enabled",
+        "urgent_sms_enabled",
+        "urgent_whatsapp_enabled",
+        "updated_at"
+      ],
+      "columns": {
+        "email_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "in_app_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "sms_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "urgent_email_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "urgent_sms_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "urgent_whatsapp_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "whatsapp_enabled": {
+          "type": "boolean",
+          "format": "boolean"
+        }
+      }
+    },
+    "notifications": {
+      "required": [
+        "id",
+        "recipient_id",
+        "notification_type",
+        "title",
+        "body",
+        "priority",
+        "created_at"
+      ],
+      "columns": {
+        "action_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "body": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "dismissed_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "notification_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "priority": {
+          "type": "string",
+          "format": "text"
+        },
+        "read_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "recipient_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "related_entity_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "related_entity_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "payment_attempts": {
+      "required": [
+        "id",
+        "provider",
+        "status",
+        "response_metadata",
+        "created_at"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "failure_code": {
+          "type": "string",
+          "format": "text"
+        },
+        "failure_reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "payment_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "payments",
+            "column": "id"
+          }
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        },
+        "provider_reference": {
+          "type": "string",
+          "format": "text"
+        },
+        "response_metadata": {
+          "format": "jsonb"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "payment_provider_events": {
+      "required": [
+        "id",
+        "provider",
+        "provider_event_id",
+        "event_type",
+        "payload",
+        "signature_valid",
+        "processing_status",
+        "processing_attempts",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "error_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "event_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "payload": {
+          "format": "jsonb"
+        },
+        "payment_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "payments",
+            "column": "id"
+          }
+        },
+        "processed_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "processing_attempts": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "processing_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        },
+        "provider_event_id": {
+          "type": "string",
+          "format": "text"
+        },
+        "signature_valid": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "payment_receipts": {
+      "required": [
+        "id",
+        "payment_id",
+        "client_id",
+        "receipt_number",
+        "amount",
+        "currency",
+        "status",
+        "metadata",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "document_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "documents",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "invoice_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "invoices",
+            "column": "id"
+          }
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "payment_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "payments",
+            "column": "id"
+          }
+        },
+        "receipt_number": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "payment_reconciliation_events": {
+      "required": [
+        "id",
+        "reconciliation_status",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "expected_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "payment_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "payments",
+            "column": "id"
+          }
+        },
+        "provider_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "provider_event_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "payment_provider_events",
+            "column": "id"
+          }
+        },
+        "reconciliation_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "resolved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "resolved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "payments": {
+      "required": [
+        "id",
+        "amount",
+        "currency",
+        "provider",
+        "status",
+        "metadata",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "failure_reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "invoice_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "invoices",
+            "column": "id"
+          }
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "milestone_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "milestones",
+            "column": "id"
+          }
+        },
+        "paid_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "payment_method": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        },
+        "provider_reference": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "permission_grants": {
+      "required": [
+        "id",
+        "user_id",
+        "permission_key",
+        "grant_type",
+        "scope_type",
+        "starts_at",
+        "granted_by",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "grant_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "granted_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "permission_key": {
+          "type": "string",
+          "format": "text",
+          "foreign_key": {
+            "table": "permissions",
+            "column": "key"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "revoked_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "revoked_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "scope_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scope_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "user_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "permission_requests": {
+      "required": [
+        "id",
+        "requester_id",
+        "permission_key",
+        "request_type",
+        "scope_type",
+        "reason",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "current_approver_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "permission_key": {
+          "type": "string",
+          "format": "text",
+          "foreign_key": {
+            "table": "permissions",
+            "column": "key"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "request_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "requested_expires_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "requested_starts_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "requester_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "resolution_note": {
+          "type": "string",
+          "format": "text"
+        },
+        "resolved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "resolved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "scope_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scope_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "permissions": {
+      "required": [
+        "key",
+        "name",
+        "domain",
+        "is_sensitive",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "domain": {
+          "type": "string",
+          "format": "text"
+        },
+        "is_sensitive": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "key": {
+          "type": "string",
+          "format": "text"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "portfolio_projects": {
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "project_type",
+        "featured",
+        "display_order",
+        "status",
+        "metadata",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "canonical_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "cover_media_file_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "media_files",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "display_order": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "featured": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "industry": {
+          "type": "string",
+          "format": "text"
+        },
+        "metadata": {
+          "format": "jsonb"
+        },
+        "project_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "seo_description": {
+          "type": "string",
+          "format": "text"
+        },
+        "seo_title": {
+          "type": "string",
+          "format": "text"
+        },
+        "service_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "services",
+            "column": "id"
+          }
+        },
+        "slug": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "profiles": {
+      "required": [
+        "id",
+        "username",
+        "email",
+        "created_at",
+        "role",
+        "relationship_type",
+        "employment_status",
+        "is_acting_ceo",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "department_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "departments",
+            "column": "id"
+          }
+        },
+        "email": {
+          "type": "string",
+          "format": "text"
+        },
+        "employment_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "full_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_acting_ceo": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "referred_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "relationship_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "role": {
+          "type": "string",
+          "format": "text"
+        },
+        "suspended_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "username": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "project_meetings": {
+      "required": [
+        "id",
+        "title",
+        "meeting_type",
+        "status",
+        "starts_at",
+        "timezone",
+        "provider",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "agenda": {
+          "type": "string",
+          "format": "text"
+        },
+        "booking_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "bookings",
+            "column": "id"
+          }
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "internal_notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "meeting_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "meeting_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "provider": {
+          "type": "string",
+          "format": "text"
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "timezone": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "project_members": {
+      "required": [
+        "id",
+        "project_id",
+        "profile_id",
+        "membership_type",
+        "is_primary",
+        "can_manage_project",
+        "joined_at",
+        "created_at"
+      ],
+      "columns": {
+        "can_manage_project": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_primary": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "joined_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "left_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "membership_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        }
+      }
+    },
+    "project_status_history": {
+      "required": [
+        "id",
+        "project_id",
+        "new_status",
+        "created_at"
+      ],
+      "columns": {
+        "actor_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_facing_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "internal_explanation": {
+          "type": "string",
+          "format": "text"
+        },
+        "new_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "next_action": {
+          "type": "string",
+          "format": "text"
+        },
+        "previous_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "reason_code": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "project_tasks": {
+      "required": [
+        "id",
+        "project_id",
+        "title",
+        "status",
+        "priority",
+        "visibility",
+        "order_index",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "assigned_to": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_facing_title": {
+          "type": "string",
+          "format": "text"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "milestone_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "milestones",
+            "column": "id"
+          }
+        },
+        "order_index": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "priority": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "visibility": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "project_updates": {
+      "required": [
+        "id",
+        "project_id",
+        "body",
+        "visibility",
+        "update_type",
+        "created_at"
+      ],
+      "columns": {
+        "author_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "body": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "update_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "visibility": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "projects": {
+      "required": [
+        "id",
+        "client_id",
+        "title",
+        "status",
+        "deposit_paid",
+        "created_at",
+        "updated_at",
+        "needs_brand_creation"
+      ],
+      "columns": {
+        "archived_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "backup_pm_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "brand_colors": {
+          "type": "array",
+          "format": "text[]",
+          "items": {
+            "type": "string"
+          }
+        },
+        "brand_fonts": {
+          "type": "string",
+          "format": "text"
+        },
+        "brand_voice_notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_facing_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_status_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "deposit_paid": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "existing_site_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "inspiration_links": {
+          "type": "array",
+          "format": "text[]",
+          "items": {
+            "type": "string"
+          }
+        },
+        "internal_status_explanation": {
+          "type": "string",
+          "format": "text"
+        },
+        "lead_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "needs_brand_creation": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "next_action": {
+          "type": "string",
+          "format": "text"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "primary_pm_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "service_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "services",
+            "column": "id"
+          }
+        },
+        "service_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "social_links": {
+          "type": "array",
+          "format": "text[]",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "status_reason_code": {
+          "type": "string",
+          "format": "text"
+        },
+        "style_preferences": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "total_fee": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "proposal_status_history": {
+      "required": [
+        "id",
+        "proposal_id",
+        "new_status",
+        "created_at"
+      ],
+      "columns": {
+        "actor_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_facing_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "internal_explanation": {
+          "type": "string",
+          "format": "text"
+        },
+        "new_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "next_action": {
+          "type": "string",
+          "format": "text"
+        },
+        "previous_status": {
+          "type": "string",
+          "format": "text"
+        },
+        "proposal_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "proposals",
+            "column": "id"
+          }
+        },
+        "reason_code": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "proposals": {
+      "required": [
+        "id",
+        "proposal_number",
+        "title",
+        "deliverables",
+        "exclusions",
+        "currency",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "approved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "client_response_note": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "deliverables": {
+          "format": "jsonb"
+        },
+        "exclusions": {
+          "format": "jsonb"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "inquiry_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "inquiries",
+            "column": "id"
+          }
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "proposal_number": {
+          "type": "string",
+          "format": "text"
+        },
+        "scope": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "total_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "validity_days": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "recruitment_applicants": {
+      "required": [
+        "id",
+        "opening_id",
+        "name",
+        "email",
+        "stage",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "email": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        },
+        "notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "opening_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "recruitment_openings",
+            "column": "id"
+          }
+        },
+        "phone": {
+          "type": "string",
+          "format": "text"
+        },
+        "portfolio_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "resume_media_file_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "media_files",
+            "column": "id"
+          }
+        },
+        "stage": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "recruitment_openings": {
+      "required": [
+        "id",
+        "title",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "department_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "departments",
+            "column": "id"
+          }
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "employment_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "referral_commissions": {
+      "required": [
+        "id",
+        "referrer_id",
+        "referred_project_id",
+        "amount",
+        "status",
+        "created_at"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "paid_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "referred_project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "referrer_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "refunds": {
+      "required": [
+        "id",
+        "payment_id",
+        "amount",
+        "currency",
+        "status",
+        "reason",
+        "created_at"
+      ],
+      "columns": {
+        "amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "approved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "payment_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "payments",
+            "column": "id"
+          }
+        },
+        "processed_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "provider_reference": {
+          "type": "string",
+          "format": "text"
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "requested_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "resource_acknowledgements": {
+      "required": [
+        "id",
+        "resource_id",
+        "version_number",
+        "profile_id",
+        "acknowledged_at"
+      ],
+      "columns": {
+        "acknowledged_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "resource_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "resources",
+            "column": "id"
+          }
+        },
+        "version_number": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "resource_versions": {
+      "required": [
+        "id",
+        "resource_id",
+        "version_number",
+        "created_at"
+      ],
+      "columns": {
+        "change_summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "content": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "resource_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "resources",
+            "column": "id"
+          }
+        },
+        "version_number": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "resources": {
+      "required": [
+        "id",
+        "title",
+        "slug",
+        "resource_type",
+        "category",
+        "audience",
+        "status",
+        "version_number",
+        "requires_acknowledgement",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "audience": {
+          "type": "string",
+          "format": "text"
+        },
+        "category": {
+          "type": "string",
+          "format": "text"
+        },
+        "content": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "department_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "departments",
+            "column": "id"
+          }
+        },
+        "external_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "media_file_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "media_files",
+            "column": "id"
+          }
+        },
+        "published_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "requires_acknowledgement": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "resource_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "slug": {
+          "type": "string",
+          "format": "text"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "summary": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "updated_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "version_number": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "role_permissions": {
+      "required": [
+        "role_key",
+        "permission_key",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "permission_key": {
+          "type": "string",
+          "format": "text",
+          "foreign_key": {
+            "table": "permissions",
+            "column": "key"
+          }
+        },
+        "role_key": {
+          "type": "string",
+          "format": "text",
+          "foreign_key": {
+            "table": "roles",
+            "column": "key"
+          }
+        }
+      }
+    },
+    "roles": {
+      "required": [
+        "key",
+        "name",
+        "authority_rank",
+        "is_internal",
+        "is_active",
+        "created_at"
+      ],
+      "columns": {
+        "authority_rank": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "is_active": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "is_internal": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "key": {
+          "type": "string",
+          "format": "text"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "seo_metadata": {
+      "required": [
+        "id",
+        "entity_type",
+        "robots_index",
+        "robots_follow",
+        "updated_at"
+      ],
+      "columns": {
+        "canonical_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "entity_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "entity_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "og_description": {
+          "type": "string",
+          "format": "text"
+        },
+        "og_media_file_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "media_files",
+            "column": "id"
+          }
+        },
+        "og_title": {
+          "type": "string",
+          "format": "text"
+        },
+        "path": {
+          "type": "string",
+          "format": "text"
+        },
+        "robots_follow": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "robots_index": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "schema_json": {
+          "format": "jsonb"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "seo_redirects": {
+      "required": [
+        "id",
+        "source_path",
+        "destination_path",
+        "status_code",
+        "is_active",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "destination_path": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_active": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "format": "text"
+        },
+        "source_path": {
+          "type": "string",
+          "format": "text"
+        },
+        "status_code": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "services": {
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "price_type",
+        "is_coming_soon",
+        "is_active",
+        "order_index",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_active": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "is_coming_soon": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        },
+        "order_index": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "price": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "price_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "slug": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "site_settings": {
+      "required": [
+        "key",
+        "value",
+        "updated_at"
+      ],
+      "columns": {
+        "key": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "value": {
+          "format": "jsonb"
+        }
+      }
+    },
+    "support_cases": {
+      "required": [
+        "id",
+        "title",
+        "status",
+        "priority",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "client_facing_message": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "conversation_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "conversations",
+            "column": "id"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "description": {
+          "type": "string",
+          "format": "text"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "internal_notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "organization_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "client_organizations",
+            "column": "id"
+          }
+        },
+        "priority": {
+          "type": "string",
+          "format": "text"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "projects",
+            "column": "id"
+          }
+        },
+        "resolved_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "resolved_by": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "title": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "tax_records": {
+      "required": [
+        "id",
+        "tax_name",
+        "tax_amount",
+        "status",
+        "created_at"
+      ],
+      "columns": {
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "invoice_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "invoices",
+            "column": "id"
+          }
+        },
+        "jurisdiction": {
+          "type": "string",
+          "format": "text"
+        },
+        "payment_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "payments",
+            "column": "id"
+          }
+        },
+        "rate": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "status": {
+          "type": "string",
+          "format": "text"
+        },
+        "tax_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "tax_code": {
+          "type": "string",
+          "format": "text"
+        },
+        "tax_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "taxable_amount": {
+          "type": "number",
+          "format": "numeric"
+        }
+      }
+    },
+    "team_profiles": {
+      "required": [
+        "id",
+        "name",
+        "professional_title",
+        "is_published",
+        "order_index",
+        "created_at",
+        "updated_at"
+      ],
+      "columns": {
+        "bio": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_published": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "format": "text"
+        },
+        "order_index": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "photo_file_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "professional_title": {
+          "type": "string",
+          "format": "text"
+        },
+        "profile_id": {
+          "type": "string",
+          "format": "uuid",
+          "foreign_key": {
+            "table": "profiles",
+            "column": "id"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "format": "text[]",
+          "items": {
+            "type": "string"
+          }
+        },
+        "social_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        }
+      }
+    },
+    "testimonials": {
+      "required": [
+        "id",
+        "client_name",
+        "quote",
+        "is_featured",
+        "order_index",
+        "created_at"
+      ],
+      "columns": {
+        "avatar_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_company": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_name": {
+          "type": "string",
+          "format": "text"
+        },
+        "client_role": {
+          "type": "string",
+          "format": "text"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "timestamp with time zone"
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "is_featured": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "order_index": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "project_type": {
+          "type": "string",
+          "format": "text"
+        },
+        "quote": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    }
+  },
+  "rpc": {
+    "claim_payment_initialization": {
+      "methods": [
+        "post"
+      ],
+      "arguments": {
+        "p_payment_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "consume_rate_limit": {
+      "methods": [
+        "post"
+      ],
+      "arguments": {
+        "p_block_seconds": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "p_bucket": {
+          "type": "string",
+          "format": "text"
+        },
+        "p_limit": {
+          "type": "integer",
+          "format": "integer"
+        },
+        "p_subject_hash": {
+          "type": "string",
+          "format": "text"
+        },
+        "p_window_seconds": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "create_client_payment": {
+      "methods": [
+        "post"
+      ],
+      "arguments": {
+        "p_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "p_invoice_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "p_milestone_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "enqueue_notification_delivery": {
+      "methods": [
+        "post"
+      ],
+      "arguments": {
+        "p_channel": {
+          "type": "string",
+          "format": "text"
+        },
+        "p_notification_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "has_permission": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {
+        "p_permission": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    },
+    "is_admin": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {}
+    },
+    "is_ceo": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {}
+    },
+    "is_client": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {}
+    },
+    "is_contractor": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {}
+    },
+    "is_founder": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {}
+    },
+    "is_lead": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {}
+    },
+    "is_project_client": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {
+        "p_project_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "is_project_member": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {
+        "p_project_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "is_staff": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {}
+    },
+    "issue_invoice": {
+      "methods": [
+        "post"
+      ],
+      "arguments": {
+        "p_invoice_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "rls_auto_enable": {
+      "methods": [
+        "post"
+      ],
+      "arguments": {}
+    },
+    "settle_paystack_payment": {
+      "methods": [
+        "post"
+      ],
+      "arguments": {
+        "p_currency": {
+          "type": "string",
+          "format": "text"
+        },
+        "p_payment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "p_payment_method": {
+          "type": "string",
+          "format": "text"
+        },
+        "p_provider_amount": {
+          "type": "number",
+          "format": "numeric"
+        },
+        "p_provider_event_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "p_provider_payload": {
+          "format": "jsonb"
+        }
+      }
+    },
+    "update_project_brand": {
+      "methods": [
+        "post"
+      ],
+      "arguments": {
+        "p_brand_colors": {
+          "type": "array",
+          "format": "text[]"
+        },
+        "p_brand_fonts": {
+          "type": "string",
+          "format": "text"
+        },
+        "p_brand_voice_notes": {
+          "type": "string",
+          "format": "text"
+        },
+        "p_existing_site_url": {
+          "type": "string",
+          "format": "text"
+        },
+        "p_inspiration_links": {
+          "type": "array",
+          "format": "text[]"
+        },
+        "p_needs_brand_creation": {
+          "type": "boolean",
+          "format": "boolean"
+        },
+        "p_project_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "p_social_links": {
+          "type": "array",
+          "format": "text[]"
+        },
+        "p_style_preferences": {
+          "type": "string",
+          "format": "text"
+        }
+      }
+    }
+  }
+}

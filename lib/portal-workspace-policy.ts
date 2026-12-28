@@ -1,0 +1,38 @@
+type Row=Record<string,unknown>;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function record(value:unknown):Row{if(!value||typeof value!=="object"||Array.isArray(value))throw new Error("Invalid workspace record");return value as Row;}
+function text(row:Row,key:string){return typeof row[key]==="string"?(row[key] as string):null;}
+function id(row:Row){const value=text(row,"id");if(!value||!uuid.test(value))throw new Error("Invalid workspace reference");return value;}
+export type PortalScope={userId:string;organizations:string[]};
+export type PortalOwnerColumn="submitted_by_profile_id"|"client_id";
+export function portalOwnerFilter(scope:PortalScope,column:PortalOwnerColumn){
+  if(!["submitted_by_profile_id","client_id"].includes(column)||!uuid.test(scope.userId)||scope.organizations.some(value=>!uuid.test(value)))throw new Error("Invalid workspace scope");
+  const own=`and(organization_id.is.null,${column}.eq.${scope.userId})`;
+  return scope.organizations.length?`${own},organization_id.in.(${[...new Set(scope.organizations)].join(",")})`:own;
+}
+export function portalOwnsRecord(value:unknown,scope:PortalScope,column:PortalOwnerColumn){
+  const row=record(value);const organization=row.organization_id;
+  if(!Object.hasOwn(row,"organization_id")||!Object.hasOwn(row,column))return false;
+  return organization==null?row[column]===scope.userId:typeof organization==="string"&&scope.organizations.includes(organization);
+}
+export function portalPage(value:string|string[]|undefined){const n=typeof value==="string"?Number(value):1;return Number.isSafeInteger(n)&&n>0?Math.min(n,10000):1;}
+function state(value:unknown){return typeof value==="string"?value.trim().toLowerCase().replace(/[\s-]+/g,"_"):"";}
+export function projectEnquiry(value:unknown){const row=record(value);const labels:Record<string,string>={new:"Received",submitted:"Received",under_review:"Under review",needs_information:"More information needed",awaiting_client:"Waiting for you",closed:"Closed",cancelled:"Closed"};return {id:id(row),businessName:text(row,"business_name"),service:text(row,"service_interest"),message:text(row,"message"),budget:text(row,"budget_range"),timeline:text(row,"timeline"),update:text(row,"client_facing_message"),status:labels[state(row.status)]||"Update pending",createdAt:text(row,"created_at")};}
+export function projectSupportCase(value:unknown){const row=record(value);const labels:Record<string,string>={open:"Open",in_progress:"In progress",awaiting_client:"Waiting for you",waiting_on_client:"Waiting for you",resolved:"Resolved",closed:"Closed"};return {id:id(row),title:text(row,"title")||"Support request",description:text(row,"description"),update:text(row,"client_facing_message"),status:labels[state(row.status)]||"Update pending",createdAt:text(row,"created_at"),resolvedAt:text(row,"resolved_at")};}
+export function isDeliveryReviewOpen(value:unknown){return state(value)==="ready_for_client_review";}
+export function projectReviewContext(value:unknown){const row=record(value);return {id:id(row),title:text(row,"title")||"Your project",update:text(row,"client_status_message"),canReview:isDeliveryReviewOpen(row.status)};}
+export function publicOrganization(value:unknown){const row=record(value);let website:string|null=null;try{const url=new URL(String(row.website_url));if(["https:","http:"].includes(url.protocol)&&!url.username&&!url.password)website=url.href;}catch{}return {id:id(row),name:text(row,"name")||"Organization",legalName:text(row,"legal_name"),country:text(row,"country_code"),website};}
+export function prepareClientRequest(kind:"enquiry"|"support",input:{subject:string;message:string;business:string;budget:string;timeline:string;consent:boolean}){
+  const subject=input.subject.trim(),message=input.message.trim();
+  if(subject.length<3||subject.length>(kind==="enquiry"?120:160))return {ok:false as const,error:"Enter a short subject of at least 3 characters."};
+  if(message.length<10||message.length>5000)return {ok:false as const,error:"Use 10–5,000 characters to describe your request."};
+  if(input.business.trim().length>160||input.budget.trim().length>120||input.timeline.trim().length>120)return {ok:false as const,error:"Shorten the business, budget or timeline details."};
+  if(kind==="enquiry"&&!input.consent)return {ok:false as const,error:"Review the privacy policy and terms before preparing your enquiry."};
+  return {ok:true as const,draft:{subject,message,business:input.business.trim(),budget:input.budget.trim(),timeline:input.timeline.trim()}};
+}
+export function prepareDeliveryResponse(input:{decision:string;note:string;confirmed:boolean}){
+  if(!["approve_delivery","request_changes"].includes(input.decision))return {ok:false as const,error:"Choose a response."};
+  const note=input.note.trim();if(note.length>5000||(input.decision==="request_changes"&&note.length<10))return {ok:false as const,error:"Describe the requested changes in 10–5,000 characters."};
+  if(input.decision==="approve_delivery"&&!input.confirmed)return {ok:false as const,error:"Confirm that you have reviewed the delivery before preparing approval."};
+  return {ok:true as const,draft:{decision:input.decision,note}};
+}

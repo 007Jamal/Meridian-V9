@@ -1,0 +1,91 @@
+import { cache } from "react";
+import { requireAdminAccess } from "@/lib/admin-core";
+import { applicationRole } from "@/lib/access-policy";
+import { clientMessage } from "@/lib/portal-communication-policy";
+import { communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, ownAcknowledgement, ownMembershipIds, personRecord, resourceAudienceFilter, resourceRecord, type ResourceActor } from "@/lib/admin-operations-policy";
+
+export const operationsAccess = cache(async (permission: string) => requireAdminAccess(permission));
+export async function loadPeople(page = 1, id?: string) {
+  const access=await operationsAccess("staff.view"); if(!access.allowed) return {ok:false as const,status:403};
+  try {
+    let query=access.supabase.from("profiles").select("id,full_name,email,role,relationship_type,department_id,employment_status,suspended_at").order("full_name").order("id").range((page-1)*25,(page-1)*25+25);
+    if(id) query=query.eq("id",id); const result=await query;
+    if(result.error || (id&&(result.data?.length??0)>1)) throw new Error("People unavailable");
+    const rows=(result.data??[]).map(value=>{const record=personRecord(value);if(id&&record.id!==id)throw new Error("Unexpected person");return record;});
+    if(id&&!rows.length)return {ok:false as const,status:404}; return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};
+  }catch{return {ok:false as const,status:503};}
+}
+export async function loadEmployment(kind:"employees"|"contractors",page=1,id?:string){
+  const access=await operationsAccess("hr.view");if(!access.allowed)return {ok:false as const,status:403};
+  try{
+    const table=kind==="employees"?"employee_records":"contractor_engagements", columns=kind==="employees"?"id,profile_id,employee_number,job_title,employment_status,start_date,end_date":"id,contractor_id,status,start_date,end_date,scope_summary";
+    let query=access.supabase.from(table).select(columns).order("created_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);
+    if(id)query=query.eq("id",id);const result=await query;if(result.error||(id&&(result.data?.length??0)>1))throw new Error("HR unavailable");
+    const rows=(result.data??[]).map(value=>{const record=employmentRecord(value,kind);if(id&&record.id!==id)throw new Error("Unexpected HR record");return record;});
+    if(id&&!rows.length)return {ok:false as const,status:404};return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};
+  }catch{return {ok:false as const,status:503};}
+}
+const resourceAccess=cache(async()=>{
+  const [access,manage]=await Promise.all([operationsAccess("resources.view"),operationsAccess("resources.manage")]);
+  if(!access.allowed||!access.user||!access.profile)throw new Error("Resource permission required");
+  const actor:ResourceActor={id:access.user.id,departmentId:access.profile.department_id,relationship:access.profile.relationship_type,superAdmin:applicationRole(access.profile.role)==="super_admin",manage:manage.allowed,engagementCurrent:false};
+  if(!actor.superAdmin&&actor.relationship==="contractor"){
+    const engagements=await access.supabase.from("contractor_engagements").select("id,contractor_id,status,start_date,end_date").eq("contractor_id",actor.id).eq("status","active").order("created_at",{ascending:false}).limit(101);
+    if(engagements.error||(engagements.data?.length??0)>100)throw new Error("Engagement cannot be verified");
+    actor.engagementCurrent=hasCurrentEngagement(engagements.data??[],actor.id);
+  }
+  return {access,actor};
+});
+export const loadInternalResources=cache(async(page=1,id?:string)=>{
+  try{
+    const {access,actor}=await resourceAccess();const filter=resourceAudienceFilter(actor);
+    let query=access.supabase.from("resources").select("id,title,resource_type,category,summary,content,audience,department_id,status,created_by,version_number,requires_acknowledgement,published_at,external_url").order("updated_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);
+    if(filter)query=query.or(filter);if(id)query=query.eq("id",id);const result=await query;if(result.error||(id&&(result.data?.length??0)>1))throw new Error("Resources unavailable");
+    const rows=(result.data??[]).map(value=>{const record=resourceRecord(value,actor);if(id&&record.id!==id)throw new Error("Unexpected resource");return record;});
+    if(id&&!rows.length)return {ok:false as const,status:404};return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25,canManage:actor.manage};
+  }catch{return {ok:false as const,status:503};}
+});
+export async function loadResourceAcknowledgement(resourceId:string,version:number){
+  try{
+    const resource=await loadInternalResources(1,resourceId);if(!resource.ok||resource.rows[0].status!=="published"||resource.rows[0].version!==version)throw new Error("Resource version unavailable");
+    const {access,actor}=await resourceAccess();const result=await access.supabase.from("resource_acknowledgements").select("profile_id,resource_id,version_number,acknowledged_at").eq("profile_id",actor.id).eq("resource_id",resourceId).eq("version_number",version).limit(2);
+    if(result.error||(result.data?.length??0)>1)throw new Error("Acknowledgement unavailable");
+    return {ok:true as const,record:result.data?.length?ownAcknowledgement(result.data[0],actor.id,resourceId,version):null};
+  }catch{return {ok:false as const};}
+}
+const communicationAccess=cache(async(kind:"conversations"|"channels")=>{
+  const access=await operationsAccess("communication.view");if(!access.allowed||!access.user)throw new Error("Communication permission required");
+  if(applicationRole(access.profile?.role)!=="super_admin"&&!internalWorkingRelationship(access.profile?.relationship_type))throw new Error("Internal working context required");
+  const table=kind==="conversations"?"conversation_members":"channel_members",key=kind==="conversations"?"conversation_id":"channel_id";
+  const result=await access.supabase.from(table).select(`${key},profile_id,left_at`).eq("profile_id",access.user.id).is("left_at",null).order(key).limit(201);
+  if(result.error||(result.data?.length??0)>200)throw new Error("Membership unavailable");return {access,ids:ownMembershipIds(result.data??[],access.user.id,key)};
+});
+export const loadInternalCommunications=cache(async(kind:"conversations"|"channels",page=1,id?:string)=>{
+  try{
+    const {access,ids}=await communicationAccess(kind);if(id&&!ids.includes(id))return {ok:false as const,status:404};
+    if(!ids.length)return {ok:true as const,rows:[],hasMore:false};
+    let query=access.supabase.from(kind).select(kind==="conversations"?"id,title,status,updated_at,project_id":"id,name,channel_type,is_private,is_archived,project_id,department_id").in("id",ids).order(kind==="conversations"?"updated_at":"name",{ascending:kind==="channels"}).order("id").range((page-1)*25,(page-1)*25+25);
+    if(id)query=query.eq("id",id);const result=await query;if(result.error||(id&&(result.data?.length??0)>1))throw new Error("Communication unavailable");
+    const projectIds=[...new Set((result.data??[]).map(record=>(record as unknown as {project_id:unknown}).project_id).filter((value):value is string=>typeof value==="string"))];
+    const superAdmin=applicationRole(access.profile?.role)==="super_admin";let globalProjects=false,projects:string[]=[];
+    if(projectIds.length&&!superAdmin){
+      globalProjects=(await operationsAccess("projects.view")).allowed;
+      if(!globalProjects){
+        const assignments=await access.supabase.from("project_members").select("project_id,profile_id,left_at").eq("profile_id",access.user!.id).in("project_id",projectIds).is("left_at",null).limit(201);
+        if(assignments.error||(assignments.data?.length??0)>200||assignments.data?.some(record=>record.profile_id!==access.user!.id||record.left_at!==null||!projectIds.includes(record.project_id)))throw new Error("Project assignment unavailable");
+        projects=[...new Set((assignments.data??[]).map(record=>record.project_id))];
+      }
+    }
+    if(result.data?.some(record=>!communicationScopeAllows(record,kind,access.profile?.department_id??null,projects,globalProjects,superAdmin)))throw new Error("Communication context unavailable");
+    const rows=(result.data??[]).map(value=>{const record=kind==="conversations"?internalConversation(value,ids):internalChannel(value,ids);if(id&&record.id!==id)throw new Error("Unexpected communication record");return record;});
+    if(id&&!rows.length)return {ok:false as const,status:404};return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};
+  }catch{return {ok:false as const,status:503};}
+});
+export async function loadInternalMessages(id:string,page=1){
+  try{
+    const thread=await loadInternalCommunications("conversations",1,id);if(!thread.ok)return thread;
+    const {access}=await communicationAccess("conversations");const result=await access.supabase.from("messages").select("id,conversation_id,sender_id,body,message_type,created_at,edited_at,deleted_at").eq("conversation_id",id).eq("message_type","message").order("created_at",{ascending:false}).order("id",{ascending:false}).range((page-1)*50,(page-1)*50+50);
+    if(result.error)throw new Error("Messages unavailable");const messages=(result.data??[]).map(value=>clientMessage(value,id,access.user!.id));
+    return {ok:true as const,messages:messages.slice(0,50).reverse(),hasMore:messages.length>50};
+  }catch{return {ok:false as const,status:503};}
+}

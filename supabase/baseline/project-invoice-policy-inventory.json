@@ -1,0 +1,12 @@
+{
+  "source": "User-supplied pg_policies output, run_as postgres",
+  "policies": [
+    {"tablename":"invoices","policyname":"invoices_admin_write_delete","cmd":"DELETE","roles":["authenticated"],"permissive":"PERMISSIVE","qual":"has_permission('finance.manage'::text)","with_check":null},
+    {"tablename":"invoices","policyname":"invoices_admin_write_insert","cmd":"INSERT","roles":["authenticated"],"permissive":"PERMISSIVE","qual":null,"with_check":"has_permission('finance.manage'::text)"},
+    {"tablename":"invoices","policyname":"invoices_admin_write_update","cmd":"UPDATE","roles":["authenticated"],"permissive":"PERMISSIVE","qual":"has_permission('finance.manage'::text)","with_check":"has_permission('finance.manage'::text)"},
+    {"tablename":"invoices","policyname":"invoices_select_own_or_admin","cmd":"SELECT","roles":["authenticated"],"permissive":"PERMISSIVE","qual":"((client_id = ( SELECT auth.uid() AS uid)) OR ( SELECT has_permission('finance.manage'::text) AS has_permission))","with_check":null},
+    {"tablename":"projects","policyname":"projects_view_v2","cmd":"SELECT","roles":["authenticated"],"permissive":"PERMISSIVE","qual":"(is_founder() OR has_permission('projects.view'::text) OR (client_id = ( SELECT auth.uid() AS uid)) OR is_project_member(id) OR is_project_client(id))","with_check":null},
+    {"tablename":"projects","policyname":"projects_insert_v2","cmd":"INSERT","roles":["authenticated"],"permissive":"PERMISSIVE","qual":null,"with_check":"(is_founder() OR has_permission('projects.create'::text))"},
+    {"tablename":"projects","policyname":"projects_update_v2","cmd":"UPDATE","roles":["authenticated"],"permissive":"PERMISSIVE","qual":"(is_founder() OR has_permission('projects.edit'::text) OR has_permission('projects.manage'::text))","with_check":"(is_founder() OR has_permission('projects.edit'::text) OR has_permission('projects.manage'::text))"}
+  ]
+}

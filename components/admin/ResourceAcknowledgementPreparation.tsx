@@ -1,0 +1,6 @@
+"use client";
+import { useState } from "react";
+export default function ResourceAcknowledgementPreparation({version}:{version:number}){
+  const [confirmed,setConfirmed]=useState(false),[review,setReview]=useState(false);
+  return <div className="mt-5 space-y-4">{review?<><p role="status" className="rounded-xl bg-pale p-4 text-sm leading-7">Acknowledgement of version {version} is prepared only. No acknowledgement has been recorded.</p><div className="flex flex-wrap gap-3"><button type="button" onClick={()=>setReview(false)} className="rounded-xl border border-line px-4 py-2 text-sm font-semibold">Edit acknowledgement</button><button type="button" disabled className="rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-white opacity-50">Record acknowledgement</button></div></>:<><label className="flex items-start gap-3 text-sm leading-7"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} className="mt-2"/>I have reviewed the current published resource, version {version}.</label><button type="button" disabled={!confirmed} onClick={()=>setReview(true)} className="rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Review acknowledgement</button></>}</div>;
+}

@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireAdminAccess } from "@/lib/admin-core";
 import AdminMeetingMinutes from "@/components/admin/AdminMeetingMinutes";
 
 function label(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()); }
 function formatDate(value: string, timezone: string) { try { return new Intl.DateTimeFormat("en", { dateStyle: "full", timeStyle: "short", timeZone: timezone }).format(new Date(value)); } catch { return new Date(value).toLocaleString(); } }
 
 export default async function AdminMeetingDetail({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params; const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser(); if (!user) redirect(`/login?next=/admin/meetings/${id}`);
-  const { data: canManage } = await supabase.rpc("has_permission", { p_permission: "bookings.manage" }); const { data: founder } = await supabase.rpc("is_founder");
-  if (!(canManage || founder)) redirect("/admin/meetings");
+  const { id } = await params;
+  const { supabase, user, allowed } = await requireAdminAccess("bookings.manage");
+  if (!user) redirect(`/login?next=/admin/meetings/${id}`);
+  if (!allowed) redirect("/admin/meetings");
   const { data: meeting } = await supabase.from("project_meetings").select("id,title,meeting_type,status,starts_at,ends_at,timezone,provider,meeting_url,agenda,internal_notes,client_notes,project_id,client_id").eq("id", id).maybeSingle();
   if (!meeting) { notFound(); return null; }
   const { data: minutes } = await supabase.from("meeting_minutes").select("*").eq("meeting_id", id).maybeSingle();

@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {personRecord,employmentRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage} from "../lib/admin-operations-policy.ts";
+const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
+const employee={id:id(3),departmentId:id(3100),relationship:"employee",superAdmin:false,manage:false,engagementCurrent:false};
+const resource={id:id(3500),title:"Guide",audience:"staff",department_id:null,status:"published",created_by:id(1),version_number:2,requires_acknowledgement:true,content:"Approved content"};
+test("directory and HR projections preserve distinct role/relationship data without compensation or private fields",()=>{
+  const person=personRecord({id:id(5),role:"staff",relationship_type:"contractor",employment_status:"active",private:"SECRET"});
+  assert.equal(person.role,"staff");assert.equal(person.relationship,"contractor");assert.equal(JSON.stringify(person).includes("SECRET"),false);
+  assert.equal(internalWorkingRelationship(person.relationship),false);assert.equal(internalWorkingRelationship("employee"),true);
+  const employment=employmentRecord({id:id(3400),contractor_id:id(5),scope_summary:"Delivery",status:"active",agreed_amount:"FINANCE-SECRET",agreement_document_id:"FILE-SECRET"},"contractors");
+  assert.equal(employment.profileId,id(5));assert.equal(JSON.stringify(employment).includes("SECRET"),false);
+});
+test("internal membership is current and actor-bound even when a global communication permission exists",()=>{
+  const member={conversation_id:id(3600),profile_id:id(3),left_at:null};
+  assert.deepEqual(ownMembershipIds([member],id(3),"conversation_id"),[id(3600)]);
+  assert.throws(()=>ownMembershipIds([{...member,left_at:"2026-01-01"}],id(3),"conversation_id"));
+  assert.throws(()=>ownMembershipIds([{...member,profile_id:id(4)}],id(3),"conversation_id"));
+  assert.throws(()=>internalConversation({id:id(3601)},[id(3600)]));
+  assert.throws(()=>internalChannel({id:id(3800),is_private:true},[id(3800)]));
+  assert.equal(communicationScopeAllows({project_id:id(950)},"conversations",id(3100),[],false,false),false);
+  assert.equal(communicationScopeAllows({project_id:id(950)},"conversations",id(3100),[id(950)],false,false),true);
+  assert.equal(communicationScopeAllows({project_id:id(950)},"conversations",id(3100),[],true,false),true);
+  assert.equal(communicationScopeAllows({project_id:null,department_id:id(3101)},"channels",id(3100),[],false,false),false);
+});
+test("resource audiences distinguish staff, contractors and department assignment",()=>{
+  assert.equal(resourceVisible(resource,employee),true);
+  const contractor={...employee,relationship:"contractor",engagementCurrent:true};
+  assert.equal(resourceVisible(resource,contractor),false);
+  assert.equal(resourceVisible({...resource,audience:"staff_and_contractors"},contractor),true);
+  assert.equal(resourceVisible({...resource,audience:"staff_and_contractors"},{...contractor,engagementCurrent:false}),false);
+  const engagement={id:id(3400),contractor_id:id(3),status:"active",start_date:"2026-01-01",end_date:"2026-12-31"};
+  assert.equal(hasCurrentEngagement([engagement],id(3),new Date("2026-12-31T12:00:00Z")),true);
+  assert.equal(hasCurrentEngagement([engagement],id(3),new Date("2027-01-01T00:00:00Z")),false);
+  assert.equal(hasCurrentEngagement([{...engagement,status:"ended"}],id(3),new Date("2026-06-01T00:00:00Z")),false);
+  assert.throws(()=>hasCurrentEngagement([{...engagement,contractor_id:id(4)}],id(3)));
+  assert.equal(resourceVisible({...resource,audience:"department",department_id:id(3100)},employee),true);
+  assert.equal(resourceVisible({...resource,audience:"department",department_id:id(3101)},employee),false);
+  assert.equal(resourceVisible({...resource,audience:"founder"},employee),false);
+  assert.equal(resourceVisible({...resource,department_id:id(3101)},employee),false);
+  assert.throws(()=>resourceAudienceFilter({...employee,relationship:"unmapped"}));
+});
+test("draft reading requires management and the same creator without bypassing the audience boundary",()=>{
+  const own={...resource,status:"draft",created_by:id(3)};
+  assert.equal(resourceVisible(own,employee),false);
+  assert.equal(resourceVisible(own,{...employee,manage:true}),true);
+  assert.equal(resourceVisible({...own,created_by:id(4)},{...employee,manage:true}),false);
+  assert.equal(resourceVisible({...own,audience:"founder"},{...employee,manage:true}),false);
+  assert.equal(resourceVisible({...own,audience:"founder"},{...employee,superAdmin:true}),true);
+});
+test("current resource projections omit actors/files and reject unsafe external URLs",()=>{
+  const result=resourceRecord({...resource,media_file_id:"SECRET",created_by:id(1),external_url:"javascript:alert(1)"},employee);
+  assert.equal(result.external,null);assert.equal(JSON.stringify(result).includes("SECRET"),false);assert.equal(Object.hasOwn(result,"created_by"),false);
+  assert.equal(resourceRecord({...resource,external_url:"https://example.invalid/guide"},employee).external,"https://example.invalid/guide");
+  assert.throws(()=>resourceRecord({...resource,version_number:null},employee));
+});
+test("acknowledgement evidence must match the actor, resource and exact current version",()=>{
+  const record={profile_id:id(3),resource_id:id(3500),version_number:2,acknowledged_at:"2026-01-01T00:00:00Z"};
+  assert.deepEqual(ownAcknowledgement(record,id(3),id(3500),2),{at:record.acknowledged_at});
+  for(const fields of [{version_number:1},{profile_id:id(4)},{resource_id:id(3501)},{acknowledged_at:"bad"}])assert.throws(()=>ownAcknowledgement({...record,...fields},id(3),id(3500),2));
+});
+test("resource preparation validates planned content without supplying publishing or acknowledgement evidence",()=>{
+  const input={title:"Operating guide",summary:"Summary",content:"A complete resource preparation for the team.",type:"guide",audience:"staff",change:"Initial version",acknowledgement:true};
+  assert.equal(prepareResource(input).ok,true);
+  for(const fields of [{title:"x"},{content:"short"},{change:"x"},{audience:"all_users"},{type:"grant_admin"}])assert.equal(prepareResource({...input,...fields}).ok,false);
+  const result=prepareResource(input);assert.equal(Object.hasOwn(result.draft,"published_at"),false);assert.equal(Object.hasOwn(result.draft,"created_by"),false);
+  assert.equal(operationsPage(["2"]),1);assert.equal(operationsPage("99999"),10000);
+});

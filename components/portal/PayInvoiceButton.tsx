@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function PayInvoiceButton({ invoiceId, amount, milestoneId, label = "Pay now" }: { invoiceId: string; amount: number; milestoneId?: string | null; label?: string }) {
+export default function PayInvoiceButton({ invoiceId, amount, milestoneId, label = "Pay now" }: { invoiceId: string; amount: string; milestoneId?: string | null; label?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -11,6 +11,7 @@ export default function PayInvoiceButton({ invoiceId, amount, milestoneId, label
     setBusy(true);
     setError(null);
     try {
+      if (!/^(0|[1-9]\d{0,29})(\.\d{1,12})?$/.test(amount)) throw new Error("The payment amount could not be verified.");
       const supabase = createClient();
       const { data: payment, error: createError } = await supabase.rpc("create_client_payment", {
         p_invoice_id: invoiceId,

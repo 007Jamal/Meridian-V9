@@ -1,21 +1,11 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireAdminAccess } from "@/lib/admin-core";
 
 export const runtime = "nodejs";
 const permissionFor = (method: string, action?: string) => method === "POST" ? "tasks.create" : action === "assign" ? "tasks.assign" : action === "complete" ? "tasks.complete" : "projects.edit";
 
 async function auth(permission: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { supabase, user: null, allowed: false };
-  const { data: profile } = await supabase.from("profiles").select("role,employment_status").eq("id", user.id).maybeSingle();
-  if (!profile || profile.employment_status !== "active") return { supabase, user, allowed: false };
-  if (["founder", "ceo"].includes(profile.role)) return { supabase, user, allowed: true };
-  const [role, grant] = await Promise.all([
-    supabase.from("role_permissions").select("permission_key").eq("role_key", profile.role).eq("permission_key", permission).maybeSingle(),
-    supabase.from("permission_grants").select("id").eq("user_id", user.id).eq("permission_key", permission).eq("scope_type", "global").is("revoked_at", null).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).maybeSingle()
-  ]);
-  return { supabase, user, allowed: Boolean(role.data || grant.data) };
+  return requireAdminAccess(permission);
 }
 
 export async function POST(request: Request) {

@@ -1,44 +1,28 @@
 "use client";
-
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-
-export default function PaymentVerification({ paymentId, initialStatus, invoiceId }: { paymentId: string; initialStatus: string; invoiceId: string | null }) {
-  const [status, setStatus] = useState(initialStatus);
-  const [attempts, setAttempts] = useState(0);
-
+import { paymentStatus } from "@/lib/portal-overview-policy";
+type Initial = { status: string; invoiceId: string } | null | "unavailable";
+export default function PaymentVerification({ reference, initial }: { reference: string; initial: Initial }) {
+  const [status, setStatus] = useState(initial && initial !== "unavailable" ? initial.status : null);
+  const [invoiceId, setInvoiceId] = useState(initial && initial !== "unavailable" ? initial.invoiceId : null);
+  const [unavailable, setUnavailable] = useState(initial === "unavailable"), [attempts, setAttempts] = useState(0), [revision, setRevision] = useState(0);
   useEffect(() => {
-    if (status === "successful" || status === "failed" || status === "cancelled" || status === "refunded" || attempts >= 10) return;
+    if (unavailable || paymentStatus(status).terminal || attempts >= 10) return;
+    let cancelled = false; const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      const supabase = createClient();
-      const { data } = await supabase.from("payments").select("status").eq("id", paymentId).maybeSingle();
-      if (data?.status) setStatus(String(data.status));
-      setAttempts((value) => value + 1);
+      try {
+        const response = await fetch(`/api/client/payment-status?reference=${encodeURIComponent(reference)}`, { cache: "no-store", signal: controller.signal });
+        if (response.status === 404) { if (!cancelled) setStatus(null); return; }
+        if (!response.ok) throw new Error("Status unavailable");
+        const payload = await response.json();
+        if (typeof payload.status !== "string" || typeof payload.invoiceId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.invoiceId)) throw new Error("Invalid status response");
+        if (!cancelled) { setStatus(payload.status); setInvoiceId(payload.invoiceId); }
+      } catch { if (!cancelled) setUnavailable(true); }
+      finally { if (!cancelled) setAttempts(value => value + 1); }
     }, 3000);
-    return () => window.clearTimeout(timer);
-  }, [paymentId, status, attempts]);
-
-  const confirmed = status === "successful";
-  const terminalFailure = ["failed", "cancelled", "refunded"].includes(status);
-
-  return (
-    <section className="rounded-2xl border border-line bg-white p-5 sm:p-7">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Payment verification</p>
-      <h2 className="mt-1 font-serif text-2xl text-navy">
-        {confirmed ? "Payment confirmed" : terminalFailure ? "Payment not completed" : "Verifying your payment"}
-      </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-gray">
-        {confirmed
-          ? "Meridian has received confirmation from Paystack. Your receipt will appear on the invoice shortly."
-          : terminalFailure
-            ? "The payment was not confirmed as successful. You can return to the invoice and try again when appropriate."
-            : "Paystack has returned you to Meridian. We are checking the signed payment confirmation before marking anything as paid. You do not need to pay again while this check is running."}
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        {invoiceId ? <Link href={`/portal/invoices/${invoiceId}`} className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-navy hover:bg-pale">View invoice</Link> : null}
-        {confirmed ? <Link href="/portal/payments" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-[#213e68]">View payments</Link> : null}
-      </div>
-    </section>
-  );
+    return () => { cancelled = true; window.clearTimeout(timer); controller.abort(); };
+  }, [reference, status, attempts, unavailable, revision]);
+  const recorded = status ? paymentStatus(status) : null;
+  return <section aria-label="Payment return status" className="rounded-2xl border border-line bg-white p-5 sm:p-7"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Payment return</p><h2 className="mt-2 font-serif text-2xl text-navy">{unavailable ? "Payment status unavailable" : recorded ? recorded.label : attempts >= 10 ? "Payment status not confirmed" : "Checking Meridian’s payment record"}</h2><p role={unavailable ? "alert" : "status"} className="mt-3 max-w-2xl text-sm leading-7 text-gray">{unavailable ? "We could not verify an authorized payment record. Open your invoice or try checking again." : recorded ? "This is Meridian’s recorded payment status. Review the invoice and issued receipt for its billing evidence; this page does not verify provider settlement." : attempts >= 10 ? "No matching authorized payment record was found during these checks. Review the invoice or contact Meridian before deciding what to do next." : "We are looking for a payment record linked to your account and an authorized invoice. Returning from a payment page does not confirm success."}</p><div className="mt-5 flex flex-wrap gap-3">{invoiceId && <Link href={`/portal/invoices/${invoiceId}`} className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-accent">View invoice</Link>}<button type="button" onClick={() => { setStatus(null); setUnavailable(false); setAttempts(0); setRevision(value => value + 1); }} className="rounded-xl border border-line px-4 py-2 text-sm font-semibold text-navy">Check again</button></div></section>;
 }

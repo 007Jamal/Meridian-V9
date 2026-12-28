@@ -1,0 +1,920 @@
+import { before, after, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { chromium } from "playwright";
+
+const origin = "http://127.0.0.1:3101";
+let server, browser;
+before(async () => {
+  server = spawn(process.execPath, ["--import", "./tests/browser/proposal-provider.mjs", "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3101"], {
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", APP_ORIGIN: origin, MERIDIAN_OFFLINE_PROVIDER: "1" }, stdio: ["ignore", "pipe", "pipe"],
+  });
+  server.stderr.resume();
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Offline proposal server did not become ready")), 30000);
+    server.once("error", error => { clearTimeout(timer); reject(error); });
+    server.once("exit", () => { clearTimeout(timer); reject(new Error("Offline proposal server exited")); });
+    server.stdout.on("data", data => { if (data.toString().includes("Ready in")) { clearTimeout(timer); resolve(); } });
+  });
+  browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+});
+after(async () => {
+  await browser?.close();
+  if (server && server.exitCode === null) await new Promise(resolve => {
+    const timer = setTimeout(() => { server.kill("SIGKILL"); resolve(); }, 5000);
+    server.once("exit", () => { clearTimeout(timer); resolve(); }); server.kill("SIGTERM");
+  });
+});
+async function authenticatedPage(t, id = "00000000-0000-4000-8000-000000000001") {
+  const context = await browser.newContext();
+  t.after(() => context.close());
+  await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort("blockedbyclient"));
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: id, role: "authenticated", aud: "authenticated", exp: expires, iat: expires - 3600 })}.b2ZmbGluZQ`;
+  const session = { access_token: token, refresh_token: "offline-refresh", expires_at: expires, expires_in: 3600, token_type: "bearer", user: { id, email: "founder@example.invalid", app_metadata: {}, user_metadata: {} } };
+  const ref = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname.split(".")[0];
+  await context.addCookies([{ name: `sb-${ref}-auth-token`, value: `base64-${encode(session)}`, url: origin, httpOnly: false, sameSite: "Lax" }]);
+  const page = await context.newPage(); page.setDefaultTimeout(12000);
+  return page;
+}
+
+test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/admin/proposals/new`);
+  await page.getByRole("heading", { name: "New proposal", exact: true }).waitFor();
+  await page.getByLabel("Recipient", { exact: true }).selectOption({ label: "Client Demo (client@example.invalid)" });
+  await page.getByLabel("Title", { exact: true }).fill("Offline website proposal");
+  await page.getByLabel("Summary", { exact: true }).fill("Client acquisition website");
+  await page.getByLabel("Scope", { exact: true }).fill("Initial scope");
+  await page.getByLabel("Deliverables", { exact: false }).fill("Homepage\nContact form");
+  await page.getByLabel("Total amount", { exact: false }).fill("1234.50");
+  const createResult = page.waitForResponse(response => new URL(response.url()).pathname === "/api/admin/proposals" && response.request().method() === "POST");
+  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  const created = await createResult;
+  assert.equal(created.status(), 201, await created.text());
+  await page.waitForURL(/\/admin\/proposals\/[0-9a-f-]{36}$/);
+  const id = new URL(page.url()).pathname.split("/").at(-1);
+  assert.equal(await page.getByLabel("Title", { exact: true }).inputValue(), "Offline website proposal");
+  assert.equal(await page.getByLabel("Recipient", { exact: true }).count(), 0);
+  await page.getByLabel("Scope", { exact: true }).fill("Updated scope");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "Draft saved" }).waitFor();
+  await page.reload();
+  assert.equal(await page.getByLabel("Scope", { exact: true }).inputValue(), "Updated scope");
+  const stale = await page.evaluate(async id => {
+    const result = await fetch("/api/admin/proposals", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, expected_version: "2026-01-01T00:00:00.000Z", fields: { title: "Stale overwrite", summary: "", scope: "Old scope", deliverables: [], exclusions: [], total_amount: "0", currency: "NGN", expires_at: null } }) });
+    return result.status;
+  }, id);
+  assert.equal(stale, 409);
+  await page.reload();
+  assert.equal(await page.getByLabel("Scope", { exact: true }).inputValue(), "Updated scope");
+});
+
+test("issued proposals remain read-only in the workspace and reject draft-save attempts", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/admin/proposals/00000000-0000-4000-8000-000000000200`);
+  await page.getByText("This proposal is read-only.", { exact: false }).waitFor();
+  assert.equal(await page.getByLabel("Scope", { exact: true }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Save draft", exact: true }).count(), 0);
+  const result = await page.evaluate(async () => (await fetch("/api/admin/proposals", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: "00000000-0000-4000-8000-000000000200", expected_version: "2026-01-01T00:00:00.000Z", fields: { title: "Overwrite", summary: "", scope: "Changed", deliverables: [], exclusions: [], total_amount: "0", currency: "NGN", expires_at: null } }) })).status);
+  assert.equal(result, 409);
+});
+
+test("PKCE callback returns session cookies on its redirect and preserves the requested workspace", async t => {
+  const page = await authenticatedPage(t);
+  const ref = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname.split(".")[0];
+  const encode = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+  await page.context().addCookies([
+    { name: `sb-${ref}-auth-token-code-verifier`, value: `base64-${encode("offline-code-verifier-value")}`, url: origin, sameSite: "Lax" },
+    { name: "meridian_auth_next", value: encodeURIComponent("/admin/proposals"), url: origin, sameSite: "Lax" },
+  ]);
+  const response = await page.request.get(`${origin}/auth/callback?code=offline-code`, { maxRedirects: 0 });
+  assert.equal(response.status(), 307);
+  const location = new URL(response.headers().location);
+  assert.equal(location.pathname, "/auth/complete");
+  assert.equal(location.searchParams.get("next"), "/admin/proposals");
+  const cookies = response.headersArray().filter(header => header.name.toLowerCase() === "set-cookie").map(header => header.value).join("\n");
+  assert.match(cookies, new RegExp(`sb-${ref}-auth-token=`));
+  await page.goto(location.href);
+  await page.waitForURL(`${origin}/admin/proposals`);
+  await page.getByRole("heading", { name: "Proposals", exact: true }).waitFor();
+  assert.equal((await page.context().cookies()).some(cookie => cookie.name === "meridian_auth_next"), false);
+});
+
+test("custom invitation callbacks hand off without consuming the token", async t => {
+  const page = await authenticatedPage(t);
+  const response = await page.request.get(`${origin}/auth/callback?token_hash=offline-invitation-token&type=invite`, { maxRedirects: 0 });
+  assert.equal(response.status(), 307);
+  assert.equal(new URL(response.headers().location).pathname, "/invite/offline-invitation-token");
+});
+
+test("custom recovery callbacks bind session cookies and require password setup", async t => {
+  const page = await authenticatedPage(t);
+  const response = await page.request.get(`${origin}/auth/callback?token_hash=offline-recovery-token&type=recovery`, { maxRedirects: 0 });
+  assert.equal(response.status(), 307);
+  const location = new URL(response.headers().location);
+  assert.equal(location.pathname, "/auth/complete");
+  assert.equal(location.searchParams.get("next"), "/reset-password");
+  assert.ok(response.headersArray().some(header => header.name.toLowerCase() === "set-cookie" && header.value.includes("-auth-token=")));
+});
+
+test("enquiry search, detail and proposal creation preserve guest provenance and require an explicit recipient", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/admin/inquiries`);
+  await page.getByRole("heading", { name: "Enquiries", exact: true }).waitFor();
+  assert.equal(await page.getByRole("region", { name: "Enquiry results" }).getByRole("link").count(), 25);
+  await page.getByRole("navigation", { name: "Enquiry pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Enquiry results" }).getByRole("link").count(), 3);
+  await page.getByRole("textbox", { name: "Search enquiries", exact: true }).fill("Guest contact");
+  await page.getByRole("search", { name: "Search enquiries" }).getByRole("button", { name: "Search", exact: true }).click();
+  await page.waitForURL(/q=Guest/);
+  await page.getByRole("heading", { name: "Guest business", exact: true }).click();
+  await page.getByRole("heading", { name: "Client request", exact: true }).waitFor();
+  await page.getByText("Internal verification note", { exact: true }).waitFor();
+  await page.getByText("Submitted as a guest.", { exact: false }).waitFor();
+  await page.getByRole("link", { name: "Create proposal draft", exact: true }).click();
+  await page.getByRole("heading", { name: "New proposal", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Title", { exact: true }).inputValue(), "Website proposal");
+  assert.equal(await page.getByLabel("Scope", { exact: true }).inputValue(), "Build a booking website.");
+  assert.equal(await page.getByLabel("Recipient", { exact: true }).inputValue(), "");
+  await page.getByLabel("Recipient", { exact: true }).selectOption({ label: "Client Demo (client@example.invalid)" });
+  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  await page.waitForURL(/\/admin\/proposals\/[0-9a-f-]{36}$/);
+  await page.getByRole("link", { name: "View source enquiry", exact: true }).click();
+  await page.getByRole("heading", { name: "Guest business", exact: true }).waitFor();
+  await page.getByRole("link").filter({ hasText: "Website proposal" }).waitFor();
+});
+
+test("enquiry provider failures stay visible and missing source enquiries cannot create drafts", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/admin/inquiries?q=provider-unavailable`);
+  await page.getByRole("alert").filter({ hasText: "could not be loaded" }).waitFor();
+  assert.equal(await page.getByText("No enquiries match this search.", { exact: true }).count(), 0);
+  const status = await page.evaluate(async () => (await fetch("/api/admin/proposals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Missing source", summary: "", scope: "", deliverables: [], exclusions: [], total_amount: null, currency: "NGN", expires_at: null, owner_kind: "client", owner_id: "00000000-0000-4000-8000-000000000002", inquiry_id: "00000000-0000-4000-8000-000000000999" }) })).status);
+  assert.equal(status, 400);
+});
+
+test("a client cannot use the Admin proposal endpoint to attach enquiry data", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  const result = await page.request.post(`${origin}/api/admin/proposals`, { data: { inquiry_id: "00000000-0000-4000-8000-000000000300" } });
+  assert.equal(result.status(), 403);
+});
+
+test("invoice permission failures remain visible and incomplete payment data never displays a payable balance", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/invoices?page=3`);
+  await page.getByRole("alert").filter({ hasText: "invoices could not be loaded" }).waitFor();
+  assert.equal(await page.getByText("No invoices yet.", { exact: true }).count(), 0);
+  await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000799`);
+  await page.getByRole("heading", { name: "Invoice unavailable", exact: true }).waitFor();
+  await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000800`);
+  await page.getByRole("alert").filter({ hasText: "complete billing details" }).waitFor();
+  assert.equal(await page.getByText("Balance due", { exact: true }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: /Pay/ }).count(), 0);
+});
+
+test("the invoice read API renders issued details and paginated lists while rejecting draft responses",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/invoices`);
+  await page.getByText("OFFLINE-INV-850",{exact:true}).waitFor();
+  await page.getByRole("navigation",{name:"Invoice pages"}).getByRole("link",{name:"Next",exact:true}).click();
+  await page.getByText("OFFLINE-INV-853",{exact:true}).waitFor();
+  assert.equal(await page.getByText("OFFLINE-INV-850",{exact:true}).count(),0);
+  await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000850`);
+  await page.getByRole("heading",{name:"OFFLINE-INV-850",exact:true}).waitFor();
+  await page.getByText("Website design",{exact:true}).waitFor();
+  assert.match(await page.locator("main").innerText(),/999\.80/);
+  await page.route("**/rest/v1/rpc/create_client_payment",route=>route.fulfill({status:403,contentType:"application/json",body:JSON.stringify({code:"42501",message:"Offline payment stopped before provider call"})}));
+  const paymentRequest=page.waitForRequest(request=>new URL(request.url()).pathname==="/rest/v1/rpc/create_client_payment");
+  await page.getByRole("button",{name:"Pay now",exact:true}).click();
+  const paymentBody=(await paymentRequest).postDataJSON();
+  assert.equal(paymentBody.p_amount,"999.80");
+  await page.getByRole("alert").filter({hasText:"Offline payment stopped"}).waitFor();
+  await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000851`);
+  await page.getByRole("heading",{name:"Invoice unavailable",exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:/Pay/}).count(),0);
+});
+
+test("commercial navigation and agreement preparation provide review without saving or issuing",async t=>{
+  const page=await authenticatedPage(t);const writes=[];
+  page.on("request",request=>{if(request.method()==="POST")writes.push(request.url());});
+  await page.goto(`${origin}/admin/commercial`);
+  await page.getByRole("heading",{name:"Client lifecycle",exact:true}).waitFor();
+  assert.equal(await page.getByRole("navigation",{name:"Client lifecycle",exact:true}).getByRole("link").count(),6);
+  await page.screenshot({path:"/workspace/scratch/meridian-structure-offline-desktop.png",fullPage:true});
+  await page.goto(`${origin}/admin/proposals/00000000-0000-4000-8000-000000000200`);
+  await page.getByRole("link",{name:"Prepare agreement setup",exact:true}).click();
+  await page.getByRole("heading",{name:"Prepare agreement",exact:true}).waitFor();
+  await page.getByLabel("Agreement title",{exact:true}).fill("Website agreement v2");
+  await page.getByLabel("Version label",{exact:true}).fill("2.0");
+  await page.getByLabel("Planned document name",{exact:true}).fill("website-agreement.pdf");
+  await page.getByRole("button",{name:"Review setup",exact:true}).click();
+  await page.getByRole("heading",{name:"Review agreement setup",exact:true}).waitFor();
+  await page.getByRole("status").filter({hasText:"has not been saved or issued"}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Save agreement draft",exact:true}).isDisabled(),true);
+  await page.getByRole("button",{name:"Edit setup",exact:true}).click();
+  assert.equal(await page.getByLabel("Agreement title",{exact:true}).inputValue(),"Website agreement v2");
+  assert.deepEqual(writes,[]);
+});
+
+test("agreement review connects to honest activation prerequisites and the project workspace",async t=>{
+  const page=await authenticatedPage(t);
+  await page.goto(`${origin}/admin/agreements`);
+  assert.equal(await page.getByRole("region",{name:"Agreement results"}).getByRole("link").count(),25);
+  await page.getByRole("navigation",{name:"Agreement pages"}).getByRole("link",{name:"Next",exact:true}).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region",{name:"Agreement results"}).getByRole("link").count(),3);
+  await page.goto(`${origin}/admin/agreements/00000000-0000-4000-8000-000000000900`);
+  await page.getByRole("heading",{name:"Website delivery agreement",exact:true}).waitFor();
+  await page.getByText("Client response actor recorded",{exact:true}).waitFor();
+  await page.getByRole("link",{name:"Review activation readiness",exact:true}).click();
+  await page.getByRole("heading",{name:"Activation review",exact:true}).waitFor();
+  await page.getByRole("listitem").filter({hasText:"Financial clearance"}).getByText("Needs verification",{exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Approve activation",exact:true}).isDisabled(),true);
+  await page.getByRole("link",{name:"View activation record",exact:true}).click();
+  await page.getByRole("heading",{name:"Activation record",exact:true}).waitFor();
+  await page.getByText("Launch readiness review",{exact:true}).waitFor();
+  await page.getByRole("link",{name:"Open project workspace",exact:true}).click();
+  await page.getByRole("heading",{name:"Website delivery",exact:true}).waitFor();
+});
+
+test("project workspace sections show separate delivery, team, update and document contexts",async t=>{
+  const page=await authenticatedPage(t);
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950`);
+  await page.getByRole("heading",{name:"Internal delivery context",exact:true}).waitFor();
+  const nav=page.getByRole("navigation",{name:"Project workspace sections",exact:true});
+  await nav.getByRole("link",{name:"Delivery",exact:true}).click();
+  await page.getByRole("heading",{name:"Milestones",exact:true}).waitFor();
+  await page.getByText("Prepare wireframes",{exact:true}).waitFor();
+  await nav.getByRole("link",{name:"Team",exact:true}).click();
+  await page.getByRole("heading",{name:"Project team",exact:true}).waitFor();
+  await page.getByText("Primary PM",{exact:true}).waitFor();
+  await nav.getByRole("link",{name:"Updates",exact:true}).click();
+  await page.getByRole("heading",{name:"Recent updates",exact:true}).waitFor();
+  await page.getByText("Internal planning update",{exact:true}).waitFor();
+  await nav.getByRole("link",{name:"Documents",exact:true}).click();
+  await page.getByText("Project scope",{exact:true}).waitFor();
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000959?tab=delivery`);
+  await page.getByRole("alert").filter({hasText:"Delivery plan unavailable"}).waitFor();
+});
+
+test("new Admin structure does not expose client-accessible records or hide provider failures",async t=>{
+  const clientPage=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  for(const path of ["/admin/commercial","/admin/agreements","/admin/agreements/new","/admin/activations/review?agreement=00000000-0000-4000-8000-000000000900","/admin/projects/00000000-0000-4000-8000-000000000950"]){
+    const response=await clientPage.request.get(origin+path,{maxRedirects:0});assert.equal(response.status(),307);assert.equal(new URL(response.headers().location,origin).pathname,"/login");
+  }
+  const page=await authenticatedPage(t);
+  await page.goto(`${origin}/admin/agreements/00000000-0000-4000-8000-000000000999`);
+  await page.getByRole("alert").filter({hasText:"Agreement unavailable"}).waitFor();
+});
+
+test("mobile Admin navigation collapses so the active workspace remains within reach",async t=>{
+  const page=await authenticatedPage(t);await page.setViewportSize({width:390,height:844});
+  await page.goto(`${origin}/admin/commercial`);
+  const heading=page.getByRole("heading",{name:"Client lifecycle",exact:true});await heading.waitFor();
+  assert.ok((await heading.boundingBox()).y<700);
+  assert.equal(await page.locator("details").evaluate(details=>details.open),false);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.screenshot({path:"/workspace/scratch/meridian-structure-offline-mobile.png",fullPage:true});
+  await page.getByText("Admin navigation",{exact:true}).click();
+  await page.getByRole("navigation",{name:"Commercial",exact:true}).getByRole("link",{name:"Agreements",exact:true}).click();
+  await page.getByRole("heading",{name:"Agreements",exact:true}).waitFor();
+});
+
+test("client enquiries are paginated and scoped to account or membership without matching-email ownership",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/enquiries`);
+  await page.getByRole("heading",{name:"Enquiries",exact:true}).waitFor();
+  assert.equal(await page.getByRole("region",{name:"Enquiries results"}).getByRole("link").count(),25);
+  let html=await page.content();for(const secret of ["ENQUIRY-PRIVATE-SECRET","FOREIGN MATCHING EMAIL","REVOKED ORGANIZATION ENQUIRY","PRIVATE-IP"])assert.equal(html.includes(secret),false);
+  await page.getByRole("navigation",{name:"Enquiries pages"}).getByRole("link",{name:"Next",exact:true}).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region",{name:"Enquiries results"}).getByRole("link").count(),3);
+  await page.goto(`${origin}/portal/enquiries/00000000-0000-4000-8000-000000001200`);
+  await page.getByRole("heading",{name:"Account website enquiry",exact:true}).waitFor();
+  await page.getByText("We are reviewing your website request.",{exact:true}).waitFor();
+  assert.equal((await page.content()).includes("ENQUIRY-PRIVATE-SECRET"),false);
+  await page.screenshot({path:"/workspace/scratch/meridian-portal-enquiry-offline-desktop.png",fullPage:true});
+});
+
+test("enquiry and support preparations retain edits but never submit, notify or claim persistence",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");const writes=[];
+  page.on("request",request=>{if(request.method()==="POST")writes.push(request.url());});
+  await page.goto(`${origin}/portal/enquiries/new`);
+  await page.getByLabel("Service or subject",{exact:true}).fill("Booking website");
+  await page.getByLabel("Describe your request",{exact:true}).fill("We need a website with appointment booking.");
+  await page.getByRole("button",{name:"Review request",exact:true}).click();
+  await page.getByRole("alert").filter({hasText:"privacy policy and terms"}).waitFor();
+  await page.getByLabel(/I have reviewed the/).check();
+  await page.getByRole("button",{name:"Review request",exact:true}).click();
+  await page.getByRole("heading",{name:"Review your enquiry",exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Send enquiry",exact:true}).isDisabled(),true);
+  await page.getByRole("status").filter({hasText:"has not been sent or saved"}).waitFor();
+  await page.getByRole("button",{name:"Edit request",exact:true}).click();
+  assert.equal(await page.getByLabel("Service or subject",{exact:true}).inputValue(),"Booking website");
+  await page.goto(`${origin}/portal/support/new?project=00000000-0000-4000-8000-000000000950`);
+  await page.getByLabel("Subject",{exact:true}).fill("Kickoff question");
+  await page.getByLabel("Describe your request",{exact:true}).fill("Please clarify the proposed kickoff schedule.");
+  await page.getByRole("button",{name:"Review request",exact:true}).click();
+  await page.getByRole("heading",{name:"Review your support request",exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Send support request",exact:true}).isDisabled(),true);
+  assert.deepEqual(writes,[]);
+});
+
+test("organizations and support expose shared client context without internal routing or foreign organizations",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/organizations`);
+  await page.getByRole("heading",{name:"Client Company",exact:true}).click();
+  await page.getByRole("heading",{name:"Organization details",exact:true}).waitFor();
+  assert.equal(await page.getByRole("link",{name:/Visit organization website/}).getAttribute("href"),"https://example.invalid/");
+  assert.equal((await page.content()).includes("FOREIGN ORGANIZATION"),false);
+  await page.goto(`${origin}/portal/support`);
+  assert.equal(await page.getByRole("region",{name:"Support results"}).getByRole("link").count(),2);
+  await page.getByRole("heading",{name:"Delivery question",exact:true}).click();
+  await page.getByRole("heading",{name:"Your support request",exact:true}).waitFor();
+  const html=await page.content();for(const secret of ["SUPPORT-PRIVATE-SECRET","INTERNAL-TRIAGE","00000000001399","FOREIGN-SUPPORT-SECRET"])assert.equal(html.includes(secret),false);
+});
+
+test("delivery response preparation requires review and confirmation without changing project completion",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");const writes=[];
+  page.on("request",request=>{if(request.method()==="POST")writes.push(request.url());});
+  await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000960/review`);
+  await page.getByRole("heading",{name:"Review Client delivery",exact:true}).waitFor();
+  await page.getByRole("button",{name:"Review response",exact:true}).click();
+  await page.getByRole("alert").filter({hasText:"requested changes"}).waitFor();
+  await page.getByLabel("Review notes",{exact:true}).fill("Please adjust the spacing on the contact form.");
+  await page.getByRole("button",{name:"Review response",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"project completion has not changed"}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Send response",exact:true}).isDisabled(),true);
+  await page.getByRole("button",{name:"Edit response",exact:true}).click();
+  await page.getByRole("radio",{name:"Prepare delivery approval",exact:true}).check();
+  await page.getByRole("button",{name:"Review response",exact:true}).click();
+  await page.getByRole("alert").filter({hasText:"Confirm that you have reviewed"}).waitFor();
+  await page.getByLabel(/I have reviewed the delivery/).check();
+  await page.getByRole("button",{name:"Review response",exact:true}).click();
+  await page.getByRole("heading",{name:"Review your response",exact:true}).waitFor();
+  assert.deepEqual(writes,[]);
+  await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000950`);
+  await page.getByText("Client-facing task",{exact:true}).waitFor();
+  const html=await page.content();assert.equal(html.includes("UNCLASSIFIED-TASK-SECRET"),false);assert.equal(await page.getByText("Prepare wireframes",{exact:true}).count(),0);
+});
+
+test("closed review stages and unexpected foreign provider rows fail safely",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000950/review`);
+  await page.getByRole("heading",{name:"Delivery review is not open",exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Review response",exact:true}).count(),0);
+  await page.goto(`${origin}/portal/enquiries/00000000-0000-4000-8000-000000001299`);
+  await page.getByRole("alert").filter({hasText:"Enquiry unavailable"}).waitFor();
+  assert.equal((await page.content()).includes("FOREIGN-ENQUIRY-SECRET"),false);
+  await page.goto(`${origin}/portal/organizations/00000000-0000-4000-8000-000000001101`);
+  assert.equal((await page.content()).includes("PRIVATE LEGAL NAME"),false);
+});
+
+test("mobile portal navigation reaches new workspaces and Escape returns keyboard focus",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");await page.setViewportSize({width:390,height:844});
+  await page.goto(`${origin}/portal/enquiries`);
+  await page.getByRole("button",{name:"Open navigation",exact:true}).click();
+  await page.getByRole("navigation",{name:"Mobile portal navigation",exact:true}).getByRole("link",{name:"Support",exact:true}).click();
+  await page.getByRole("heading",{name:"Support",exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Open navigation",exact:true}).getAttribute("aria-expanded"),"false");
+  await page.screenshot({path:"/workspace/scratch/meridian-portal-support-offline-mobile.png",fullPage:true});
+  await page.getByRole("button",{name:"Open navigation",exact:true}).click();await page.keyboard.press("Escape");
+  assert.equal(await page.getByRole("button",{name:"Open navigation",exact:true}).evaluate(button=>document.activeElement===button),true);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+});
+
+test("account details and preferences prepare changes without changing saved values or sending writes", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
+  page.on("request", request => { if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/portal/profile`);
+  await page.getByRole("navigation", { name: "Account settings" }).getByRole("link", { name: "Prepare profile changes" }).click();
+  assert.equal(await page.getByLabel("Full name", { exact: true }).inputValue(), "Client Demo");
+  await page.getByLabel("Full name", { exact: true }).fill("Prepared Client Name");
+  await page.getByLabel("Username", { exact: true }).fill("bad username");
+  await page.getByRole("button", { name: "Review changes", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "letters, numbers or underscores" }).waitFor();
+  await page.getByLabel("Username", { exact: true }).fill("prepared_client");
+  await page.getByRole("button", { name: "Review changes", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "have not been saved" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save changes", exact: true }).isDisabled(), true);
+  await page.screenshot({ path: "/workspace/scratch/meridian-account-review-offline-desktop.png", fullPage: true });
+  await page.getByRole("button", { name: "Edit changes", exact: true }).click();
+  assert.equal(await page.getByLabel("Full name", { exact: true }).inputValue(), "Prepared Client Name");
+  await page.reload();
+  assert.equal(await page.getByLabel("Full name", { exact: true }).inputValue(), "Client Demo");
+  await page.goto(`${origin}/portal/profile/preferences`);
+  assert.equal(await page.getByLabel("In-app updates", { exact: true }).inputValue(), "true");
+  assert.equal(await page.getByLabel("Email updates", { exact: true }).inputValue(), "false");
+  await page.getByLabel("In-app updates", { exact: true }).selectOption("false");
+  await page.getByLabel("Email updates", { exact: true }).selectOption("true");
+  await page.getByRole("button", { name: "Review changes", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "notification delivery are unchanged" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save changes", exact: true }).isDisabled(), true);
+  assert.equal((await page.content()).includes("PREFERENCES-SECRET"), false);
+  assert.deepEqual(writes, []);
+});
+
+test("unavailable preference reads do not render an editable default or report success", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/portal/profile/preferences`);
+  await page.getByRole("alert").filter({ hasText: "Preferences unavailable" }).waitFor();
+  assert.equal(await page.getByLabel("Email updates", { exact: true }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Save changes", exact: true }).count(), 0);
+  const other = await authenticatedPage(t, "00000000-0000-4000-8000-000000000004");
+  await other.goto(`${origin}/portal/profile/preferences`);
+  await other.getByText("No saved preferences were returned.", { exact: false }).waitFor();
+  assert.equal(await other.getByLabel("Email updates", { exact: true }).inputValue(), "");
+  assert.equal(await other.getByLabel("In-app updates", { exact: true }).inputValue(), "");
+});
+
+test("call preparation validates time zones and keeps preferred times distinct from reservations", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
+  page.on("request", request => { if (request.method() !== "GET") writes.push(request.url()); });
+  await page.goto(`${origin}/portal/bookings/new`);
+  const date = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  await page.getByLabel("Preferred date", { exact: true }).fill(date);
+  await page.getByLabel("Preferred time", { exact: true }).selectOption("afternoon");
+  await page.getByLabel("Time zone", { exact: true }).fill("Not/AZone");
+  await page.getByLabel("What would you like to discuss?", { exact: true }).fill("Discuss the scope of our booking website.");
+  await page.getByRole("button", { name: "Review call request", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "valid time zone" }).waitFor();
+  await page.getByLabel("Time zone", { exact: true }).fill("Africa/Lagos");
+  await page.getByRole("button", { name: "Review call request", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "no time has been reserved" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Send call request", exact: true }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit request", exact: true }).click();
+  assert.equal(await page.getByLabel("Preferred date", { exact: true }).inputValue(), date);
+  assert.deepEqual(writes, []);
+});
+
+test("booking lists and details are bounded, account-owned and separate guest requests from matching email", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/bookings`);
+  assert.equal(await page.getByRole("region", { name: "Your bookings" }).getByRole("link").count(), 25);
+  await page.getByText("Scheduled 13 Jun 2030 (UTC)", { exact: true }).waitFor();
+  const html = await page.content();
+  for (const secret of ["BOOKING-NOTES-SECRET", "BOOKING-REFERENCE-SECRET", "BOOKING-IP-SECRET", "GUEST BOOKING SECRET", "FOREIGN BOOKING SECRET"]) assert.equal(html.includes(secret), false);
+  await page.getByRole("navigation", { name: "Booking pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Your bookings" }).getByRole("link").count(), 3);
+  await page.goto(`${origin}/portal/bookings/00000000-0000-4000-8000-000000001500`);
+  await page.getByText("14 June 2030 at 10:00 UTC", { exact: false }).waitFor();
+  await page.getByRole("link", { name: "View meetings", exact: true }).waitFor();
+  for (const suffix of ["1599", "1598", "1597"]) {
+    await page.goto(`${origin}/portal/bookings/00000000-0000-4000-8000-${suffix.padStart(12, "0")}`);
+    await page.getByRole("alert").filter({ hasText: "Booking unavailable" }).waitFor();
+  }
+  await page.goto(`${origin}/portal/bookings?page=3`);
+  await page.getByRole("alert").filter({ hasText: "Bookings unavailable" }).waitFor();
+  assert.equal(await page.getByText("No bookings on this page", { exact: true }).count(), 0);
+  await page.goto(`${origin}/portal/bookings/00000000-0000-4000-8000-000000001502`);
+  assert.equal((await page.content()).includes("GUEST BOOKING SECRET"), false);
+});
+
+test("shared documents use account, organization or project scope and expose only client record details", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/documents`);
+  assert.equal(await page.getByRole("region", { name: "Shared documents" }).getByRole("link").count(), 25);
+  for (const title of ["Account handover", "Project shared scope", "Company shared document"]) await page.getByRole("heading", { name: title, exact: true }).waitFor();
+  let html = await page.content();
+  for (const secret of ["DOCUMENT-STORAGE-SECRET", "DOCUMENT-METADATA-SECRET", "FOREIGN DOCUMENT", "REVOKED ORGANIZATION DOCUMENT", "INTERNAL DOCUMENT SECRET", "DRAFT DOCUMENT SECRET"]) assert.equal(html.includes(secret), false);
+  await page.getByRole("navigation", { name: "Document pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Shared documents" }).getByRole("link").count(), 3);
+  await page.goto(`${origin}/portal/documents/00000000-0000-4000-8000-000000001400`);
+  await page.getByRole("heading", { name: "Current document record", exact: true }).waitFor();
+  await page.getByText("MS-HO-OFFLINE", { exact: true }).waitFor();
+  await page.screenshot({ path: "/workspace/scratch/meridian-document-offline-desktop.png", fullPage: true });
+  html = await page.content();
+  assert.equal(html.includes("DOCUMENT-STORAGE-SECRET"), false);
+  assert.equal(await page.getByRole("button", { name: "Accept", exact: true }).count(), 0);
+  for (const suffix of ["1499", "1498"]) {
+    await page.goto(`${origin}/portal/documents/00000000-0000-4000-8000-${suffix.padStart(12, "0")}`);
+    await page.getByRole("alert").filter({ hasText: "Document unavailable" }).waitFor();
+  }
+  await page.goto(`${origin}/portal/documents?page=3`);
+  await page.getByRole("alert").filter({ hasText: "Documents unavailable" }).waitFor();
+  assert.equal(await page.getByText("No documents on this page", { exact: true }).count(), 0);
+});
+
+test("file opening recovers from transport, malformed and unsafe responses without bypassing the file gateway", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  let calls = 0; const bodies = [];
+  await page.route("**/functions/v1/meridian-file-url", async route => {
+    calls++; bodies.push(route.request().postDataJSON());
+    if (calls === 1) return route.abort("failed");
+    if (calls === 2) return route.fulfill({ status: 200, contentType: "application/json", body: "invalid json" });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ signed_url: calls === 3 ? "javascript:alert(1)" : `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/sign/offline-file?token=offline-test` }) });
+  });
+  await page.goto(`${origin}/portal/documents/00000000-0000-4000-8000-000000001400`);
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.getByRole("alert").filter({ hasText: "could not open this file" }).waitFor();
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+  }
+  await page.getByRole("link", { name: "open the file in a new tab", exact: true }).waitFor();
+  assert.equal(await page.getByRole("alert").filter({ hasText: "could not open this file" }).count(), 0);
+  assert.equal(calls, 4);
+  assert.deepEqual(bodies, Array.from({ length: 4 }, () => ({ document_id: "00000000-0000-4000-8000-000000001400", download: false })));
+});
+
+test("mobile account and call screens remain reachable and fit a narrow viewport", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${origin}/portal/profile`);
+  await page.getByRole("link", { name: "Notification preferences", exact: true }).click();
+  await page.getByLabel("Email updates", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  await page.getByRole("navigation", { name: "Mobile portal navigation" }).getByRole("link", { name: "Bookings", exact: true }).click();
+  await page.getByRole("link", { name: "Prepare a call request", exact: true }).click();
+  await page.getByLabel("Preferred date", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.screenshot({ path: "/workspace/scratch/meridian-call-request-offline-mobile.png", fullPage: true });
+});
+
+test("conversation inbox and message history are bounded and keep deleted or internal content private", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/messages`);
+  assert.equal(await page.getByRole("region", { name: "Your conversations" }).getByRole("link").count(), 25);
+  await page.getByRole("navigation", { name: "Conversation pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Your conversations" }).getByRole("link").count(), 3);
+  await page.getByRole("heading", { name: "Website project conversation", exact: true }).click();
+  await page.getByRole("heading", { name: "Latest messages", exact: true }).waitFor();
+  assert.equal(await page.getByRole("region", { name: "Conversation messages" }).getByRole("article").count(), 50);
+  await page.getByText("Latest project reply", { exact: true }).waitFor();
+  await page.getByText("This message was removed.", { exact: true }).waitFor();
+  assert.equal(await page.getByText("Earliest project note", { exact: true }).count(), 0);
+  const html = await page.content();
+  for (const secret of ["DELETED-CONTENT-SECRET", "INTERNAL-MESSAGE-SECRET", "MESSAGE-PARENT-SECRET", "THREAD-ACTOR-SECRET", "THREAD-ROUTING-SECRET"]) assert.equal(html.includes(secret), false);
+  await page.getByRole("navigation", { name: "Message history pages" }).getByRole("link", { name: "Older messages", exact: true }).click();
+  await page.getByRole("heading", { name: "Earlier messages", exact: true }).waitFor();
+  assert.equal(await page.getByRole("region", { name: "Conversation messages" }).getByRole("article").count(), 3);
+  await page.getByText("Earliest project note", { exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Message Meridian", { exact: true }).count(), 0);
+  await page.goto(`${origin}/portal/messages/00000000-0000-4000-8000-000000001701`);
+  await page.getByText("Replies are not available for this conversation.", { exact: false }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Send message", exact: true }).count(), 0);
+});
+
+test("conversation membership, organization and history failures never expose private threads or empty success", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  for (const suffix of [1702,1703,1704,1705]) {
+    await page.goto(`${origin}/portal/messages/00000000-0000-4000-8000-${String(suffix).padStart(12, "0")}`);
+    assert.equal(await page.getByRole("button", { name: "Send message", exact: true }).count(), 0);
+    const html = await page.content();
+    for (const secret of ["REVOKED-ORG-THREAD-SECRET", "INTERNAL-THREAD-SECRET", "LEFT-THREAD-SECRET", "FOREIGN-PROJECT-THREAD-SECRET"]) assert.equal(html.includes(secret), false);
+  }
+  for (const suffix of [1799,1798,1797]) {
+    await page.goto(`${origin}/portal/messages/00000000-0000-4000-8000-${String(suffix).padStart(12, "0")}`);
+    await page.getByRole("alert").filter({ hasText: "Conversation unavailable" }).waitFor();
+    assert.equal((await page.content()).includes("FOREIGN-MESSAGE-SECRET"), false);
+    assert.equal(await page.getByRole("button", { name: "Send message", exact: true }).count(), 0);
+  }
+  await page.goto(`${origin}/portal/messages?page=3`);
+  await page.getByRole("alert").filter({ hasText: "Conversations unavailable" }).waitFor();
+  assert.equal(await page.getByText("No conversations on this page", { exact: true }).count(), 0);
+  const other = await authenticatedPage(t, "00000000-0000-4000-8000-000000000004");
+  await other.goto(`${origin}/portal/messages`);
+  await other.getByRole("alert").filter({ hasText: "Conversations unavailable" }).waitFor();
+});
+
+test("existing reply integration preserves failed drafts, suppresses duplicate clicks and acknowledges only the save response", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.route("**/auth/v1/user", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "00000000-0000-4000-8000-000000000002", role: "authenticated", aud: "authenticated", email: "client@example.invalid", app_metadata: {}, user_metadata: {} }) }));
+  const posts = []; let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route("**/rest/v1/messages*", async route => {
+    posts.push(route.request().postDataJSON());
+    if (posts.length === 1) { await gate; return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "42501", message: "PRIVATE-PROVIDER-ERROR" }) }); }
+    return route.fulfill({ status: 201, contentType: "application/json", body: "" });
+  });
+  await page.goto(`${origin}/portal/messages/00000000-0000-4000-8000-000000001700`);
+  await page.getByLabel("Message Meridian", { exact: true }).fill(" Please clarify the handover date. ");
+  const submitted = page.waitForRequest(request => request.method() === "POST" && new URL(request.url()).pathname === "/rest/v1/messages");
+  await page.getByLabel("Message Meridian", { exact: true }).evaluate(textarea => { textarea.form.requestSubmit(); textarea.form.requestSubmit(); });
+  await submitted;
+  assert.equal(await page.getByRole("button", { name: "Sending…", exact: true }).isDisabled(), true);
+  assert.equal(posts.length, 1);
+  release();
+  await page.getByRole("alert").filter({ hasText: "draft is still here" }).waitFor();
+  assert.equal(await page.getByLabel("Message Meridian", { exact: true }).inputValue(), " Please clarify the handover date. ");
+  assert.equal((await page.content()).includes("PRIVATE-PROVIDER-ERROR"), false);
+  const refreshed = page.waitForResponse(response => new URL(response.url()).pathname.endsWith("/portal/messages/00000000-0000-4000-8000-000000001700") && response.request().method() === "GET");
+  await page.getByRole("button", { name: "Refresh conversation", exact: true }).click();
+  await refreshed;
+  assert.equal(await page.getByLabel("Message Meridian", { exact: true }).inputValue(), " Please clarify the handover date. ");
+  assert.equal(posts.length, 1);
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "message was saved" }).waitFor();
+  assert.equal(await page.getByLabel("Message Meridian", { exact: true }).inputValue(), "");
+  assert.deepEqual(posts, Array.from({ length: 2 }, () => ({ conversation_id: "00000000-0000-4000-8000-000000001700", sender_id: "00000000-0000-4000-8000-000000000002", body: "Please clarify the handover date.", message_type: "message" })));
+});
+
+test("notification list, unread filter and details preserve read state and only link to safe Portal destinations", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
+  page.on("request", request => { if (["POST","PATCH","DELETE","PUT"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/portal/notifications`);
+  assert.equal(await page.getByRole("region", { name: "Account updates" }).getByRole("link").count(), 25);
+  await page.getByRole("navigation", { name: "Notification pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Account updates" }).getByRole("link").count(), 3);
+  for (const secret of ["FOREIGN-NOTIFICATION-SECRET","DISMISSED-NOTIFICATION-SECRET","NOTIFICATION-ENTITY-SECRET"]) assert.equal((await page.content()).includes(secret), false);
+  await page.getByRole("heading", { name: "Project update", exact: true }).click();
+  assert.equal(await page.getByRole("link", { name: "Open related workspace", exact: true }).getAttribute("href"), "/portal/projects/00000000-0000-4000-8000-000000000950");
+  assert.equal(await page.getByRole("button", { name: "Mark as read", exact: true }).isDisabled(), true);
+  await page.screenshot({ path: "/workspace/scratch/meridian-notification-offline-desktop.png", fullPage: true });
+  await page.goto(`${origin}/portal/notifications/00000000-0000-4000-8000-000000001801`);
+  await page.getByText("Urgent · Unread", { exact: false }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "Open related workspace", exact: true }).count(), 0);
+  assert.equal((await page.content()).includes("javascript:alert"), false);
+  await page.goto(`${origin}/portal/notifications?view=unread`);
+  await page.getByRole("navigation", { name: "Notification pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/view=unread&page=2/);
+  assert.equal(await page.getByRole("region", { name: "Account updates" }).getByRole("link").count(), 2);
+  assert.equal(await page.getByRole("heading", { name: "Project update", exact: true }).count(), 0);
+  assert.deepEqual(writes, []);
+});
+
+test("failed or foreign notification reads do not masquerade as a caught-up inbox", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/notifications?page=3`);
+  await page.getByRole("alert").filter({ hasText: "Notifications unavailable" }).waitFor();
+  assert.equal(await page.getByText("No updates on this page", { exact: true }).count(), 0);
+  for (const suffix of [1899,1898]) {
+    await page.goto(`${origin}/portal/notifications/00000000-0000-4000-8000-${String(suffix).padStart(12, "0")}`);
+    await page.getByRole("alert").filter({ hasText: "Notification unavailable" }).waitFor();
+    assert.equal((await page.content()).includes("FOREIGN-UPDATE-SECRET"), false);
+    assert.equal((await page.content()).includes("DISMISSED-UPDATE-SECRET"), false);
+  }
+});
+
+test("mobile communication and notification navigation remains usable without horizontal overflow", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${origin}/portal/messages/00000000-0000-4000-8000-000000001700?page=2`);
+  await page.getByRole("heading", { name: "Earlier messages", exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.screenshot({ path: "/workspace/scratch/meridian-thread-offline-mobile.png", fullPage: true });
+  await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  await page.getByRole("navigation", { name: "Mobile portal navigation" }).getByRole("link", { name: "Notifications", exact: false }).click();
+  await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+});
+
+test("payment history stays invoice-authorized, paginated and exact without exposing provider metadata", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/payments`);
+  await page.getByRole("region", { name: "Billing history by invoice" }).getByRole("heading", { name: "OFFLINE-INV-850", exact: true }).click();
+  await page.getByRole("heading", { name: "Recorded payments", exact: true }).waitFor();
+  await page.getByText("Recorded successful", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Payment confirmed", exact: true }).count(), 0);
+  await page.goto(`${origin}/portal/payments/invoice/00000000-0000-4000-8000-000000000855`);
+  assert.equal(await page.getByText(/9,007,199,254,740,993\.01/).count(), 2);
+  await page.getByText("Voided", { exact: true }).waitFor();
+  await page.goto(`${origin}/portal/payments?page=2`);
+  await page.getByRole("heading", { name: "OFFLINE-INV-853", exact: true }).waitFor();
+  await page.goto(`${origin}/portal/payments?page=3`);
+  await page.getByRole("alert").filter({ hasText: "Payment history unavailable" }).waitFor();
+  assert.equal(await page.getByText("No invoice history on this page", { exact: true }).count(), 0);
+});
+
+test("payment return checks validate ownership and invoice membership without treating a URL as provider confirmation", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
+  page.on("request", request => { if (["POST","PUT","PATCH","DELETE"].includes(request.method())) writes.push(request.url()); });
+  for (const [reference,status] of [["offline-ok",200],["offline-foreign",503],["offline-no-invoice",503],["offline-unmatched",503],["offline-denied",503],["offline-unknown",404]]) {
+    const result = await page.request.get(`${origin}/api/client/payment-status?reference=${reference}`);
+    assert.equal(result.status(), status);
+    if (status === 200) { assert.match(result.headers()["cache-control"], /no-store/); assert.deepEqual(await result.json(), { status: "successful", invoiceId: "00000000-0000-4000-8000-000000000850" }); }
+  }
+  assert.equal((await page.request.get(`${origin}/api/client/payment-status?reference=a&reference=b`)).status(), 400);
+  await page.goto(`${origin}/portal/payments?reference=offline-ok`);
+  await page.getByRole("heading", { name: "Recorded successful", exact: true }).waitFor();
+  assert.equal((await page.content()).includes("PAYMENT-METADATA-SECRET"), false);
+  let checks = 0;
+  await page.route("**/api/client/payment-status?reference=offline-unknown", route => { checks++; return route.fulfill({ status: checks === 1 ? 503 : 200, contentType: "application/json", body: JSON.stringify(checks === 1 ? { error: "Unavailable" } : { status: "successful", invoiceId: "00000000-0000-4000-8000-000000000850" }) }); });
+  await page.goto(`${origin}/portal/payments?reference=offline-unknown`);
+  await page.getByRole("heading", { name: "Payment status unavailable", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Check again", exact: true }).click();
+  await page.getByRole("heading", { name: "Recorded successful", exact: true }).waitFor();
+  assert.equal(checks, 2); assert.deepEqual(writes, []);
+});
+
+test("referrals are account-owned and paginated without invented currency or referred-client access", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/referrals`);
+  assert.equal(await page.getByRole("region", { name: "Your referral records" }).getByRole("link").count(), 25);
+  await page.getByRole("navigation", { name: "Referral pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Your referral records" }).getByRole("link").count(), 3);
+  await page.goto(`${origin}/portal/referrals/00000000-0000-4000-8000-000000002800`);
+  await page.getByText("Payout recorded", { exact: true }).waitFor();
+  const html = await page.content();
+  for (const secret of ["9007199254740993.01", "REFERRAL-INTERNAL-SECRET", "FOREIGN-REFERRAL-SECRET"]) assert.equal(html.includes(secret), false);
+  assert.equal(await page.locator('a[href="/portal/projects/00000000-0000-4000-8000-000000000965"]').count(), 0);
+  await page.goto(`${origin}/portal/referrals/00000000-0000-4000-8000-000000002899`);
+  await page.getByRole("alert").filter({ hasText: "Referral unavailable" }).waitFor();
+  await page.goto(`${origin}/portal/referrals?page=3`);
+  await page.getByRole("alert").filter({ hasText: "Referrals unavailable" }).waitFor();
+});
+
+test("meeting details expose only scoped records, safe joins and approved client minutes while isolating minute failures", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/meetings`);
+  assert.equal(await page.getByRole("region", { name: "Your meetings" }).getByRole("link").count(), 25);
+  await page.getByRole("navigation", { name: "Meeting pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Your meetings" }).getByRole("link").count(), 3);
+  await page.goto(`${origin}/portal/meetings/00000000-0000-4000-8000-000000002700`);
+  await page.getByText("Approved client summary", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "Join meeting", exact: true }).getAttribute("href"), "https://meet.example.invalid/client-review");
+  for (const secret of ["MEETING-INTERNAL-SECRET","MEETING-ACTOR-SECRET","MINUTES-DISCUSSION-SECRET","MINUTES-ACTOR-SECRET","DRAFT-MINUTES-SECRET"]) assert.equal((await page.content()).includes(secret), false);
+  await page.goto(`${origin}/portal/meetings/00000000-0000-4000-8000-000000002705`);
+  assert.equal(await page.getByRole("link", { name: "Join meeting", exact: true }).count(), 0);
+  for (const suffix of [2797,2796]) {
+    await page.goto(`${origin}/portal/meetings/00000000-0000-4000-8000-${String(suffix).padStart(12,"0")}`);
+    await page.getByRole("heading", { name: "Meeting details", exact: true }).waitFor();
+    await page.getByRole("alert").filter({ hasText: "minutes could not be loaded" }).waitFor();
+    assert.equal((await page.content()).includes("PRIVATE-MINUTES-SECRET"), false);
+  }
+  for (const suffix of [2799,2798]) {
+    await page.goto(`${origin}/portal/meetings/00000000-0000-4000-8000-${String(suffix).padStart(12,"0")}`);
+    await page.getByRole("alert").filter({ hasText: "Meeting unavailable" }).waitFor();
+  }
+  await page.goto(`${origin}/portal/meetings?page=3`);
+  await page.getByRole("alert").filter({ hasText: "Meetings unavailable" }).waitFor();
+});
+
+test("dashboard previews and project pages stay bounded and show independent failures instead of false zero metrics", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal`);
+  await page.getByRole("heading", { name: "Recent projects", exact: true }).waitFor();
+  assert.equal(await page.locator('a[href^="/portal/projects/"]').count(), 6);
+  assert.equal(await page.locator('a[href^="/portal/notifications/"]').count(), 5);
+  let html = await page.content();
+  for (const secret of ["FOREIGN PROJECT", "Internal delivery planning notes", "Confirm the kickoff date", "0% average progress"]) assert.equal(html.includes(secret), false);
+  await page.screenshot({ path: "/workspace/scratch/meridian-overview-offline-desktop.png" });
+  await page.goto(`${origin}/portal/projects`);
+  assert.equal(await page.getByRole("region", { name: "Your projects" }).getByRole("link").count(), 25);
+  await page.getByRole("navigation", { name: "Project pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Your projects" }).getByRole("link").count(), 4);
+  await page.goto(`${origin}/portal/projects?page=3`);
+  await page.getByRole("alert").filter({ hasText: "Projects unavailable" }).waitFor();
+  const other = await authenticatedPage(t, "00000000-0000-4000-8000-000000000004");
+  await other.goto(`${origin}/portal`);
+  await other.getByRole("alert").filter({ hasText: "Projects unavailable" }).waitFor();
+  await other.getByText("Unread notifications: Unavailable", { exact: true }).waitFor();
+  await other.getByRole("heading", { name: "Recent account updates", exact: true }).waitFor();
+});
+
+test("mobile meeting and billing workspaces remain connected without horizontal overflow", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${origin}/portal/meetings/00000000-0000-4000-8000-000000002700`);
+  await page.getByRole("heading", { name: "Client minutes", exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.screenshot({ path: "/workspace/scratch/meridian-meeting-offline-mobile.png", fullPage: true });
+  await page.getByRole("button", { name: "Open navigation", exact: true }).click();
+  await page.getByRole("navigation", { name: "Mobile portal navigation" }).getByRole("link", { name: "Payments", exact: true }).click();
+  await page.getByRole("heading", { name: "Payments and receipts", exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+});
+
+test("people and HR records are paginated and preserve separate directory, relationship and HR permissions",async t=>{
+  const page=await authenticatedPage(t);
+  await page.goto(`${origin}/admin/people`);
+  assert.equal(await page.getByRole("region",{name:"People records"}).getByRole("link").count(),25);
+  await page.getByRole("navigation",{name:"People pages"}).getByRole("link",{name:"Next",exact:true}).click();await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region",{name:"People records"}).getByRole("link").count(),3);
+  await page.goto(`${origin}/admin/people/00000000-0000-4000-8000-000000000005`);
+  await page.getByRole("heading",{name:"Identity and working context",exact:true}).waitFor();
+  await page.getByText("contractor",{exact:true}).waitFor();
+  await page.screenshot({path:"/workspace/scratch/meridian-people-offline-desktop.png",fullPage:true});
+  await page.goto(`${origin}/admin/hr`);
+  assert.equal(await page.getByRole("region",{name:"Employee records records"}).getByRole("link").count(),25);
+  await page.goto(`${origin}/admin/hr/employees/00000000-0000-4000-8000-000000003300`);
+  await page.getByRole("heading",{name:"Lifecycle record",exact:true}).waitFor();
+  assert.equal((await page.content()).includes("HR-PAYROLL-SECRET"),false);
+  await page.goto(`${origin}/admin/hr/contractors/00000000-0000-4000-8000-000000003400`);
+  await page.getByText("Project delivery engagement",{exact:true}).waitFor();
+  assert.equal((await page.content()).includes("CONTRACTOR-FINANCE-SECRET"),false);
+  const reader=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");
+  await reader.goto(`${origin}/admin/people/00000000-0000-4000-8000-000000000005`);
+  await reader.getByText("HR records require separate authorization.",{exact:true}).waitFor();
+  await reader.goto(`${origin}/admin/hr`);await reader.getByRole("heading",{name:"Permission required",exact:true}).waitFor();
+});
+
+test("resource preparation and version acknowledgement review make no writes or fake publication claims",async t=>{
+  const page=await authenticatedPage(t),writes=[];page.on("request",request=>{if(["POST","PATCH","PUT","DELETE"].includes(request.method()))writes.push(request.url());});
+  await page.goto(`${origin}/admin/resources/new`);
+  await page.getByLabel("Title",{exact:true}).fill("Delivery operating guide");
+  await page.getByLabel("Resource content",{exact:true}).fill("short");
+  await page.getByLabel("Version note",{exact:true}).fill("Initial release");
+  await page.getByRole("button",{name:"Review resource",exact:true}).click();
+  await page.getByRole("alert").filter({hasText:"20–20,000"}).waitFor();
+  await page.getByLabel("Resource content",{exact:true}).fill("Review the delivery checklist before each handover.");
+  await page.getByRole("button",{name:"Review resource",exact:true}).click();
+  await page.getByRole("status").filter({hasText:"has not been saved, published"}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Save draft",exact:true}).isDisabled(),true);
+  assert.equal(await page.getByRole("button",{name:"Publish resource",exact:true}).isDisabled(),true);
+  await page.getByRole("button",{name:"Edit preparation",exact:true}).click();
+  assert.equal(await page.getByLabel("Title",{exact:true}).inputValue(),"Delivery operating guide");
+  const reader=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");reader.on("request",request=>{if(["POST","PATCH","PUT","DELETE"].includes(request.method()))writes.push(request.url());});
+  await reader.goto(`${origin}/admin/resources/00000000-0000-4000-8000-000000003500`);
+  await reader.getByText("No acknowledgement was returned for your account and this exact version.",{exact:true}).waitFor();
+  assert.equal(await reader.getByRole("button",{name:"Review acknowledgement",exact:true}).isDisabled(),true);
+  await reader.getByLabel(/I have reviewed the current published resource, version 2/).check();
+  await reader.getByRole("button",{name:"Review acknowledgement",exact:true}).click();
+  await reader.getByRole("status").filter({hasText:"No acknowledgement has been recorded"}).waitFor();
+  assert.equal(await reader.getByRole("button",{name:"Record acknowledgement",exact:true}).isDisabled(),true);
+  await reader.goto(`${origin}/admin/resources/00000000-0000-4000-8000-000000003501`);
+  await reader.getByText("Your acknowledgement of version 1 was recorded",{exact:false}).waitFor();
+  assert.equal(await reader.getByRole("button",{name:"Review acknowledgement",exact:true}).count(),0);
+  assert.deepEqual(writes,[]);
+});
+
+test("resource audience and department checks distinguish contractors from staff despite the same canonical role",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");
+  await page.goto(`${origin}/admin/resources`);
+  assert.equal(await page.getByRole("region",{name:"Resource Center records"}).getByRole("link").count(),25);
+  const html=await page.content();for(const secret of ["FOUNDER-RESOURCE-SECRET","DRAFT-RESOURCE-SECRET","OTHER-DEPARTMENT-RESOURCE-SECRET","UNMAPPED-AUDIENCE-RESOURCE-SECRET"])assert.equal(html.includes(secret),false);
+  await page.getByRole("navigation",{name:"Resource Center pages"}).getByRole("link",{name:"Next",exact:true}).click();await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region",{name:"Resource Center records"}).getByRole("link").count(),3);
+  await page.goto(`${origin}/admin/resources/new`);await page.getByRole("heading",{name:"Permission required",exact:true}).waitFor();
+  const contractor=await authenticatedPage(t,"00000000-0000-4000-8000-000000000005");
+  await contractor.goto(`${origin}/admin/resources`);
+  assert.equal(await contractor.getByRole("region",{name:"Resource Center records"}).getByRole("link").count(),1);
+  await contractor.getByRole("heading",{name:"Shared contractor playbook",exact:true}).click();
+  await contractor.getByText("Shared staff and contractor guidance.",{exact:true}).waitFor();
+  await contractor.goto(`${origin}/admin/resources/00000000-0000-4000-8000-000000003500`);
+  assert.equal((await contractor.content()).includes("Staff-only operating instructions."),false);
+  await contractor.goto(`${origin}/admin/communications/00000000-0000-4000-8000-000000003600`);
+  await contractor.getByRole("alert").filter({hasText:"Conversation unavailable"}).waitFor();
+  assert.equal((await contractor.content()).includes("Delivery team latest note"),false);
+  const expired=await authenticatedPage(t,"00000000-0000-4000-8000-000000000007");
+  await expired.goto(`${origin}/admin/resources/00000000-0000-4000-8000-000000003501`);
+  await expired.getByRole("alert").filter({hasText:"Resource unavailable"}).waitFor();
+  assert.equal((await expired.content()).includes("Shared staff and contractor guidance."),false);
+});
+
+test("internal conversation and channel views require current participation and keep their identities separate",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");
+  await page.goto(`${origin}/admin/communications`);
+  assert.equal(await page.getByRole("region",{name:"Your conversations records"}).getByRole("link").count(),25);
+  await page.goto(`${origin}/admin/communications/00000000-0000-4000-8000-000000003600`);
+  assert.equal(await page.getByRole("region",{name:"Internal message history"}).getByRole("article").count(),50);
+  await page.getByText("Delivery team latest note",{exact:true}).waitFor();
+  assert.equal((await page.content()).includes("INTERNAL-DELETED-SECRET"),false);
+  assert.equal(await page.getByRole("button",{name:"Send message",exact:true}).isDisabled(),true);
+  await page.getByRole("navigation",{name:"Internal history pages"}).getByRole("link",{name:"Older messages",exact:true}).click();
+  await page.getByText("Internal earliest note",{exact:true}).waitFor();
+  assert.equal(await page.getByRole("region",{name:"Internal message history"}).getByRole("article").count(),2);
+  for(const suffix of [3601,3602]){await page.goto(`${origin}/admin/communications/00000000-0000-4000-8000-${String(suffix).padStart(12,"0")}`);for(const secret of ["PRIVATE-DM-SECRET","LEFT-OPERATIONS-THREAD-SECRET"])assert.equal((await page.content()).includes(secret),false);}
+  await page.goto(`${origin}/admin/communications/channels`);
+  assert.equal(await page.getByRole("region",{name:"Your channels records"}).getByRole("link").count(),25);
+  await page.goto(`${origin}/admin/communications/channels/00000000-0000-4000-8000-000000003800`);
+  await page.getByText("Channel identity is separate from conversation identity.",{exact:false}).waitFor();
+  assert.equal(await page.getByRole("region",{name:"Internal message history"}).count(),0);
+  await page.goto(`${origin}/admin/communications/channels/00000000-0000-4000-8000-000000003801`);
+  assert.equal((await page.content()).includes("PRIVATE-CHANNEL-SECRET"),false);
+  await page.goto(`${origin}/admin/communications/channels/00000000-0000-4000-8000-000000003897`);
+  await page.getByRole("heading",{name:"Delivery channel",exact:true}).waitFor();
+  await page.goto(`${origin}/admin/communications/00000000-0000-4000-8000-000000003695`);
+  await page.getByRole("heading",{name:"Delivery team conversation",exact:true}).waitFor();
+});
+
+test("internal failures stay explicit and unexpected private resource/channel/message rows are never rendered",async t=>{
+  const admin=await authenticatedPage(t);await admin.goto(`${origin}/admin/people?page=3`);await admin.getByRole("alert").filter({hasText:"People unavailable"}).waitFor();
+  await admin.goto(`${origin}/admin/hr?page=3`);await admin.getByRole("alert").filter({hasText:"Employee records unavailable"}).waitFor();
+  const reader=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");
+  for(const suffix of [3598,3599]){await reader.goto(`${origin}/admin/resources/00000000-0000-4000-8000-${String(suffix).padStart(12,"0")}`);await reader.getByRole("alert").filter({hasText:"Resource unavailable"}).waitFor();assert.equal((await reader.content()).includes("FOUNDER-RESOURCE-SECRET"),false);}
+  await reader.goto(`${origin}/admin/resources/00000000-0000-4000-8000-000000003502`);await reader.getByRole("alert").filter({hasText:"Acknowledgement status unavailable"}).waitFor();
+  assert.equal(await reader.getByRole("button",{name:"Review acknowledgement",exact:true}).count(),0);
+  await reader.goto(`${origin}/admin/communications/00000000-0000-4000-8000-000000003699`);await reader.getByRole("alert").filter({hasText:"Conversation unavailable"}).waitFor();
+  for(const suffix of [3698,3697]){await reader.goto(`${origin}/admin/communications/00000000-0000-4000-8000-${String(suffix).padStart(12,"0")}`);await reader.getByRole("alert").filter({hasText:"Messages unavailable"}).waitFor();assert.equal((await reader.content()).includes("FOREIGN-INTERNAL-MESSAGE-SECRET"),false);}
+  await reader.goto(`${origin}/admin/communications/channels/00000000-0000-4000-8000-000000003899`);await reader.getByRole("alert").filter({hasText:"Channel unavailable"}).waitFor();assert.equal((await reader.content()).includes("PRIVATE-CHANNEL-SECRET"),false);
+  await reader.goto(`${origin}/admin/communications/channels/00000000-0000-4000-8000-000000003898`);await reader.getByRole("alert").filter({hasText:"Channel unavailable"}).waitFor();
+  await reader.goto(`${origin}/admin/communications/00000000-0000-4000-8000-000000003696`);await reader.getByRole("alert").filter({hasText:"Conversation unavailable"}).waitFor();
+});
+
+test("a client cannot enter internal people, HR, resource or communication workspaces",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  for(const path of ["/admin/people","/admin/people/00000000-0000-4000-8000-000000000003","/admin/hr","/admin/hr/contractors","/admin/resources","/admin/resources/new","/admin/resources/00000000-0000-4000-8000-000000003500","/admin/communications","/admin/communications/channels"]){await page.goto(`${origin}${path}`);await page.getByRole("heading",{name:"Permission required",exact:true}).waitFor();assert.equal((await page.content()).includes("Staff-only operating instructions."),false);}
+});
+
+test("mobile internal navigation and current resource review remain usable without horizontal overflow",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");await page.setViewportSize({width:390,height:844});
+  await page.goto(`${origin}/admin/people`);await page.getByText("Admin navigation",{exact:true}).click();
+  await page.getByRole("navigation",{name:"Knowledge",exact:true}).getByRole("link",{name:"Resource Center",exact:true}).click();
+  await page.getByRole("heading",{name:"Resource Center",exact:true}).waitFor();
+  await page.goto(`${origin}/admin/resources/00000000-0000-4000-8000-000000003500`);
+  await page.getByRole("heading",{name:"Current resource version",exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.screenshot({path:"/workspace/scratch/meridian-resource-offline-mobile.png",fullPage:true});
+  await page.getByRole("navigation",{name:"Internal workspaces",exact:true}).getByRole("link",{name:"Communication",exact:true}).click();
+  await page.getByRole("heading",{name:"Your conversations",exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+});

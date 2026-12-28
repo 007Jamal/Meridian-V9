@@ -1,17 +1,7 @@
-import { createClient } from "@/lib/supabase/server";
+import { requireAdminAccess } from "@/lib/admin-core";
 
 export async function requireFinanceAccess() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { supabase, user: null, profile: null, allowed: false };
-
-  const { data: profile } = await supabase.from("profiles").select("full_name,email,role").eq("id", user.id).maybeSingle();
-  const [{ data: rolePermission }, { data: grant }] = await Promise.all([
-    supabase.from("role_permissions").select("permission_key").eq("role_key", profile?.role ?? "").eq("permission_key", "finance.manage").maybeSingle(),
-    supabase.from("permission_grants").select("id").eq("user_id", user.id).eq("permission_key", "finance.manage").eq("scope_type", "global").is("revoked_at", null).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).maybeSingle(),
-  ]);
-
-  return { supabase, user, profile, allowed: Boolean(rolePermission || grant) };
+  return requireAdminAccess("finance.manage");
 }
 
 export async function getAdminInvoices() {

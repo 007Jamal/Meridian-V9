@@ -1,0 +1,271 @@
+{
+  "checked_at": "2026-12-26T19:39:08.401Z",
+  "anonymous": [
+    {
+      "table": "profiles",
+      "http": 401,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "profiles"
+      },
+      "table_grant_denied": true
+    },
+    {
+      "table": "projects",
+      "http": 401,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "projects"
+      },
+      "table_grant_denied": true
+    },
+    {
+      "table": "proposals",
+      "http": 401,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "proposals"
+      },
+      "table_grant_denied": true
+    },
+    {
+      "table": "agreements",
+      "http": 401,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "agreements"
+      },
+      "table_grant_denied": true
+    },
+    {
+      "table": "invoices",
+      "http": 401,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "invoices"
+      },
+      "table_grant_denied": true
+    },
+    {
+      "table": "permission_grants",
+      "http": 401,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "permission_grants"
+      },
+      "table_grant_denied": true
+    },
+    {
+      "table": "client_organizations",
+      "http": 401,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "client_organizations"
+      },
+      "table_grant_denied": true
+    }
+  ],
+  "fixtures": [
+    {
+      "account": 1,
+      "created": true,
+      "authenticated": true,
+      "profile_created": true,
+      "active_client_profile": true,
+      "self_profile": {
+        "http": 200,
+        "code": null,
+        "visible": true
+      }
+    },
+    {
+      "account": 2,
+      "created": true,
+      "authenticated": true,
+      "profile_created": true,
+      "active_client_profile": true,
+      "self_profile": {
+        "http": 200,
+        "code": null,
+        "visible": true
+      }
+    }
+  ],
+  "writes": [
+    {
+      "operation": "client_own_profile",
+      "http": 204,
+      "code": null,
+      "changed": true,
+      "name_changed": true,
+      "username_changed": true
+    },
+    {
+      "operation": "client_other_profile",
+      "http": 204,
+      "code": null,
+      "changed": false
+    },
+    {
+      "operation": "service_profile",
+      "http": 403,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "profiles"
+      },
+      "changed": false
+    },
+    {
+      "operation": "client_protected_fields",
+      "http": 403,
+      "code": "42501",
+      "diagnostic": {
+        "kind": "object_privilege_denied",
+        "object_type": "table",
+        "object_name": "profiles"
+      },
+      "changed": false
+    }
+  ],
+  "cross_client": [
+    {
+      "table": "profiles",
+      "positive_control": true,
+      "http": 200,
+      "code": null,
+      "denied": true
+    },
+    {
+      "table": "projects",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "proposals",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "agreements",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "invoices",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "permission_grants",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "client_organizations",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    }
+  ],
+  "business_access": [
+    {
+      "table": "projects",
+      "positive_control_available": false,
+      "client_read": {
+        "http": 200,
+        "code": null,
+        "returned_any_id": false
+      },
+      "client_zero_row_update": {
+        "http": 204,
+        "code": null
+      },
+      "service_zero_row_update": {
+        "http": 403,
+        "code": "42501",
+        "diagnostic": {
+          "kind": "object_privilege_denied",
+          "object_type": "table",
+          "object_name": "projects"
+        }
+      }
+    },
+    {
+      "table": "invoices",
+      "positive_control_available": false,
+      "client_read": {
+        "http": 403,
+        "code": "42501",
+        "diagnostic": {
+          "kind": "object_privilege_denied",
+          "object_type": "table",
+          "object_name": "invoices"
+        },
+        "returned_any_id": false
+      },
+      "client_zero_row_update": {
+        "http": 403,
+        "code": "42501",
+        "diagnostic": {
+          "kind": "object_privilege_denied",
+          "object_type": "table",
+          "object_name": "invoices"
+        }
+      },
+      "service_zero_row_update": {
+        "http": 403,
+        "code": "42501",
+        "diagnostic": {
+          "kind": "object_privilege_denied",
+          "object_type": "table",
+          "object_name": "invoices"
+        }
+      }
+    }
+  ],
+  "cleanup": [
+    {
+      "account": 1,
+      "removed": true,
+      "profile_removed": true
+    },
+    {
+      "account": 2,
+      "removed": true,
+      "profile_removed": true
+    }
+  ],
+  "limitations": [
+    "Cloud SQL/TCP access is unavailable. INSERT/DELETE grants, other RLS policy definitions, organization membership/revocation and client-owned commercial actions are not established by these checks.",
+    "Project/invoice UPDATE probes use id IS NULL and establish only privilege/error behavior, not row-level ownership or successful business writes. No project or invoice fixture is created."
+  ],
+  "profile_update_verified": true,
+  "verification_status": "partial"
+}

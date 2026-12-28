@@ -4,20 +4,21 @@ import { getPortalInvoice } from "@/lib/portal-data";
 import StatusBadge from "@/components/portal/StatusBadge";
 import DocumentOpenButton from "@/components/portal/DocumentOpenButton";
 import PayInvoiceButton from "@/components/portal/PayInvoiceButton";
-
-function money(amount: number | null, currency: string | null) {
-  if (amount == null) return "—";
-  return new Intl.NumberFormat("en-NG", { style: "currency", currency: currency || "NGN", maximumFractionDigits: 2 }).format(Number(amount));
-}
+import { isUuid } from "@/lib/client-commercial-policy";
+import { formatInvoiceMoney as money } from "@/lib/client-invoice-policy";
 
 export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const data = await getPortalInvoice(id);
-  if (!data) { notFound(); return null; }
-  const { invoice, items, payments, receipts, project, milestones } = data;
-  const paid = payments.filter((p) => p.status === "successful").reduce((sum, p) => sum + Number(p.amount || 0), 0);
-  const total = Number(invoice.total_amount ?? invoice.amount ?? 0);
-  const remaining = Math.max(total - paid, 0);
+  if (!isUuid(id)) notFound();
+  const result = await getPortalInvoice(id);
+  if (!result.ok) {
+    if (result.status === 404) notFound();
+    return <section className="rounded-2xl border border-line bg-white p-6"><h1 className="font-serif text-3xl">Invoice unavailable</h1><p role="alert" className="mt-3 text-sm text-gray">We could not load the complete billing details. Please try again later or contact Meridian.</p><Link href="/portal/invoices" className="mt-5 inline-block text-sm font-semibold text-accent">Back to invoices</Link></section>;
+  }
+  const { invoice, items, payments, receipts, project, milestones, paid_total, balance_due } = result.data;
+  const paid = Number(paid_total);
+  const total = invoice.total_amount ?? invoice.amount;
+  const remaining = Number(balance_due);
 
   return <div className="space-y-6">
     <Link href="/portal/invoices" className="text-xs font-semibold text-accent hover:underline">Back to invoices</Link>
@@ -29,15 +30,15 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
       {remaining > 0 && ["issued", "partially_paid", "overdue", "pending"].includes(String(invoice.status).toLowerCase()) ? <div className="mt-6 rounded-2xl border border-line bg-pale p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div><p className="text-sm font-semibold text-navy">Balance due</p><p className="mt-1 text-xs text-gray">Payments are verified by Meridian after Paystack confirms the transaction.</p></div>
-          {invoice.payment_mode !== "milestone" ? <PayInvoiceButton invoiceId={invoice.id} amount={remaining} /> : null}
+          {invoice.payment_mode !== "milestone" ? <PayInvoiceButton invoiceId={invoice.id} amount={balance_due} /> : null}
         </div>
-        {invoice.payment_mode === "milestone" ? <div className="mt-4 grid gap-3">{milestones.map((milestone: any) => { const amount = Number(milestone.payment_amount ?? 0); if (!amount || String(milestone.payment_status).toLowerCase() === "paid") return null; return <div key={milestone.id} className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-semibold text-navy">{milestone.client_facing_title || milestone.title}</p><p className="mt-1 text-xs text-gray">{money(amount, invoice.currency)} due{milestone.payment_due_date ? ` by ${new Date(`${milestone.payment_due_date}T00:00:00`).toLocaleDateString("en-GB")}` : ""}</p></div><PayInvoiceButton invoiceId={invoice.id} amount={amount} milestoneId={milestone.id} label="Pay milestone" /></div>; })}</div> : null}
+        {invoice.payment_mode === "milestone" ? <div className="mt-4 grid gap-3">{milestones.map(milestone => { const amount = milestone.payment_amount; if (!amount || Number(amount)<=0 || milestone.payment_status.toLowerCase()==="paid") return null; return <div key={milestone.id} className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-semibold text-navy">{milestone.title}</p><p className="mt-1 text-xs text-gray">{money(amount, invoice.currency)} due{milestone.payment_due_date ? ` by ${new Date(`${milestone.payment_due_date}T00:00:00`).toLocaleDateString("en-GB")}` : ""}</p></div><PayInvoiceButton invoiceId={invoice.id} amount={amount} milestoneId={milestone.id} label="Pay milestone" /></div>; })}</div> : null}
       </div> : null}
 
       <div className="mt-7 grid gap-5 border-t border-line pt-6 sm:grid-cols-3">
         <div><p className="text-[11px] font-semibold uppercase tracking-wide text-gray">Billed to</p><p className="mt-1 text-sm font-semibold text-navy">{invoice.billing_name}</p>{invoice.billing_email ? <p className="mt-1 text-xs text-gray">{invoice.billing_email}</p> : null}{invoice.billing_address ? <p className="mt-1 text-xs text-gray">{invoice.billing_address}</p> : null}</div>
         <div><p className="text-[11px] font-semibold uppercase tracking-wide text-gray">Payment</p><p className="mt-1 text-sm font-semibold text-navy">{invoice.payment_mode === "milestone" ? "By milestone" : "Full payment"}</p>{invoice.due_date ? <p className="mt-1 text-xs text-gray">Due {new Date(`${invoice.due_date}T00:00:00`).toLocaleDateString("en-GB")}</p> : null}</div>
-        <div><p className="text-[11px] font-semibold uppercase tracking-wide text-gray">Balance</p><p className="mt-1 text-sm font-semibold text-navy">{money(remaining, invoice.currency)}</p>{paid > 0 ? <p className="mt-1 text-xs text-gray">{money(paid, invoice.currency)} received</p> : null}</div>
+        <div><p className="text-[11px] font-semibold uppercase tracking-wide text-gray">Balance</p><p className="mt-1 text-sm font-semibold text-navy">{money(balance_due, invoice.currency)}</p>{paid > 0 ? <p className="mt-1 text-xs text-gray">{money(paid_total, invoice.currency)} received</p> : null}</div>
       </div>
     </section>
 

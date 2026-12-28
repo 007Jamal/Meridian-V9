@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireAdminAccess } from "@/lib/admin-core";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user, allowed } = await requireAdminAccess("bookings.manage");
   if (!user) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!allowed) return NextResponse.json({ error: "Meeting management permission required." }, { status: 403 });
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   if (!body?.meetingId) return NextResponse.json({ error: "Missing meetingId." }, { status: 400 });
   const { data: meeting } = await supabase.from("project_meetings").select("id,title,starts_at,meeting_url,created_by").eq("id", String(body.meetingId)).maybeSingle();

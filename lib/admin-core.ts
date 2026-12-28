@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { authorizeGlobalPermission, permissionRoleKeys, type PermissionGrant } from "./access-policy";
 
 export async function requireAdminAccess(permissionKey = "admin.view") {
   const supabase = await createClient();
@@ -7,22 +8,23 @@ export async function requireAdminAccess(permissionKey = "admin.view") {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id,full_name,email,role,department_id,employment_status")
+    .select("id,full_name,email,role,department_id,relationship_type,employment_status,suspended_at")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (!profile) return { supabase, user, profile: null, allowed: false };
-  if (profile.employment_status && profile.employment_status !== "active") return { supabase, user, profile, allowed: false };
-
-  if (profile.role === "founder") return { supabase, user, profile, allowed: true };
-  if (permissionKey === "admin.view" && profile.role === "ceo") return { supabase, user, profile, allowed: true };
-
-  const [roleResult, grantResult] = await Promise.all([
-    supabase.from("role_permissions").select("permission_key").eq("role_key", profile.role ?? "").eq("permission_key", permissionKey).maybeSingle(),
-    supabase.from("permission_grants").select("id").eq("user_id", user.id).eq("permission_key", permissionKey).eq("scope_type", "global").is("revoked_at", null).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).maybeSingle(),
-  ]);
-
-  return { supabase, user, profile, allowed: Boolean(roleResult.data || grantResult.data) };
+  const allowed = await authorizeGlobalPermission(profile, permissionKey, async () => {
+    const [roleResult, grantResult] = await Promise.all([
+      supabase.from("role_permissions").select("permission_key").in("role_key", permissionRoleKeys(profile?.role)).eq("permission_key", permissionKey).limit(1),
+      supabase.from("permission_grants").select("permission_key,scope_type,starts_at,expires_at,revoked_at,grant_type").eq("user_id", user.id).eq("permission_key", permissionKey).eq("scope_type", "global").is("revoked_at", null),
+    ]);
+    // An unavailable grant source must not silently erase a valid role grant,
+    // and an unavailable role source must not invent role authority.
+    return {
+      roleAllowed: !roleResult.error && Boolean(roleResult.data?.length),
+      grants: grantResult.error ? [] : (grantResult.data ?? []) as PermissionGrant[],
+    };
+  });
+  return { supabase, user, profile, allowed };
 }
 
 export async function getAdminOverview() {

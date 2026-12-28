@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {portalOwnerFilter,portalOwnsRecord,projectEnquiry,projectSupportCase,projectReviewContext,publicOrganization,prepareClientRequest,prepareDeliveryResponse,portalPage} from "../lib/portal-workspace-policy.ts";
+const user="00000000-0000-4000-8000-000000000002",org="00000000-0000-4000-8000-000000001100";
+const scope={userId:user,organizations:[org]};
+test("client ownership requires the authenticated subject or current organization membership, never an email match",()=>{
+  assert.equal(portalOwnsRecord({submitted_by_profile_id:user,organization_id:null},scope,"submitted_by_profile_id"),true);
+  assert.equal(portalOwnsRecord({submitted_by_profile_id:null,email:"same@example.invalid"},scope,"submitted_by_profile_id"),false);
+  assert.equal(portalOwnsRecord({client_id:"other",organization_id:org},scope,"client_id"),true);
+  assert.equal(portalOwnsRecord({client_id:user,organization_id:org},{...scope,organizations:[]},"client_id"),false);
+  assert.throws(()=>portalOwnerFilter({...scope,userId:"bad)"},"client_id"));
+  assert.throws(()=>portalOwnerFilter(scope,"client_id.eq.bad"));
+});
+test("client projections remove internal workflow, routing, actor and triage fields",()=>{
+  const privateFields={internal_explanation:"SECRET",internal_notes:"SECRET",reviewed_by:"SECRET",priority:"SECRET",conversation_id:"SECRET",reason_code:"SECRET",submitter_ip:"SECRET"};
+  const enquiry=projectEnquiry({id:user,status:"route_finance_manager",service_interest:"Website",...privateFields});
+  const support=projectSupportCase({id:user,title:"Support",status:"open",...privateFields});
+  assert.equal(enquiry.status,"Update pending");assert.equal(JSON.stringify({enquiry,support}).includes("SECRET"),false);
+  assert.equal(projectEnquiry({id:user,status:"new"}).status,"Received");
+});
+test("organization links exclude executable schemes and credential-bearing URLs",()=>{
+  for(const website_url of ["javascript:alert(1)","data:text/html,hi","https://user:password@example.invalid"]){assert.equal(publicOrganization({id:org,name:"Company",website_url}).website,null);}
+  assert.equal(publicOrganization({id:org,website_url:"https://example.invalid"}).website,"https://example.invalid/");
+});
+test("enquiry preparation validates consent and support preparation does not invent routing fields",()=>{
+  const fields={subject:"Website project",message:"We need a new booking website.",business:"Company",budget:"Discuss",timeline:"Next quarter",consent:false};
+  assert.equal(prepareClientRequest("enquiry",fields).ok,false);
+  const ready=prepareClientRequest("enquiry",{...fields,consent:true});assert.equal(ready.ok,true);assert.equal(Object.hasOwn(ready.draft,"submitted_by_profile_id"),false);
+  assert.equal(prepareClientRequest("support",fields).ok,true);
+  assert.equal(prepareClientRequest("support",{...fields,message:"Short"}).ok,false);
+});
+test("delivery review opens only at the review stage and approval preparation requires confirmation",()=>{
+  assert.equal(projectReviewContext({id:user,status:"Ready for Client Review",internal_status_explanation:"SECRET"}).canReview,true);
+  for(const status of ["planning","completed","payment_issue",null])assert.equal(projectReviewContext({id:user,status}).canReview,false);
+  assert.equal(prepareDeliveryResponse({decision:"approve_delivery",note:"",confirmed:false}).ok,false);
+  assert.equal(prepareDeliveryResponse({decision:"approve_delivery",note:"",confirmed:true}).ok,true);
+  assert.equal(prepareDeliveryResponse({decision:"request_changes",note:"short",confirmed:false}).ok,false);
+  assert.equal(prepareDeliveryResponse({decision:"complete_project",note:"",confirmed:true}).ok,false);
+});
+test("portal pages are bounded and malformed pagination cannot change resource scope",()=>{
+  for(const page of ["0","-2","Infinity","2.5",["1","2"]])assert.equal(portalPage(page),1);
+  assert.equal(portalPage("99999"),10000);
+});

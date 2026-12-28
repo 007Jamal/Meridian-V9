@@ -1,3 +1,5 @@
+-- REVIEW COPY: imported from V9; not an approved executable migration.
+-- See supabase/MIGRATION_REVIEW.md before any database application.
 -- ============================================================================
 -- 0001_client_first_foundation.sql
 -- ============================================================================

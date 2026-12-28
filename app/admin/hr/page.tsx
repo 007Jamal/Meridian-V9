@@ -1,10 +1,5 @@
-import { redirect } from "next/navigation";
-import AdminTablePage from "@/components/admin/AdminTablePage";
-import { requireAdminAccess } from "@/lib/admin-core";
-
-export default async function Page() {
-  const { supabase, allowed } = await requireAdminAccess("hr.view");
-  if (!allowed) redirect("/login?next=/admin/hr");
-  const { data } = await supabase.from("employee_records").select("id,profile_id,employee_number,job_title,employment_status,start_date,end_date").limit(100);
-  return <AdminTablePage title="HR" eyebrow="People" description="Manage hr within the Meridian operating system." rows={data ?? []} columns={[{ key: "id", label: "Id" }, { key: "profile_id", label: "Profile Id" }, { key: "employee_number", label: "Employee Number" }, { key: "job_title", label: "Job Title" }, { key: "employment_status", label: "Employment Status" }, { key: "start_date", label: "Start Date" }, { key: "end_date", label: "End Date" }]} />;
-}
+import Link from "next/link";
+import { loadEmployment } from "@/lib/admin-operations-data";
+import { operationsPage } from "@/lib/admin-operations-policy";
+import OperationsList from "@/components/admin/OperationsList";
+export default async function HRPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=operationsPage((await searchParams).page),result=await loadEmployment("employees",page);return <OperationsList title="Employee records" description="Review employment records independently from account roles. Recruitment, onboarding, training, leave and offboarding remain separate lifecycle workflows." base="/admin/hr/employees" page={page} denied={!result.ok&&result.status===403} error={!result.ok&&result.status!==403} hasMore={result.ok&&result.hasMore} rows={result.ok?result.rows.map(record=>({id:record.id,title:record.number||record.title,summary:record.title,meta:record.status})):[]}><nav aria-label="HR record types" className="flex flex-wrap gap-4 text-sm font-semibold text-accent"><Link href="/admin/hr">Employees</Link><Link href="/admin/hr/contractors">Contractor engagements</Link></nav></OperationsList>;}

@@ -1,48 +1,58 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getClientOrganizationIds, getPortalAccess } from "@/lib/portal-access";
+import { commercialOwnerFilter, commercialRpcError, isCommercialKind, isUuid, parseCommercialResponse } from "@/lib/client-commercial-policy";
+import { getCommercialReview } from "@/lib/client-commercial-data";
+import { jsonObject } from "@/lib/request-utils";
+import { prepareRecordWrite } from "@/lib/workflow-policy";
 
 export const runtime = "nodejs";
-const ACTIONS: Record<string, { table: string; statuses: string[] }> = {
-  accept_proposal: { table: "proposals", statuses: ["accepted"] },
-  request_proposal_changes: { table: "proposals", statuses: ["changes_requested"] },
-  decline_proposal: { table: "proposals", statuses: ["declined"] },
-  accept_agreement: { table: "agreements", statuses: ["accepted"] },
-  request_agreement_revision: { table: "agreements", statuses: ["questions", "revision"] },
-  decline_agreement: { table: "agreements", statuses: ["declined"] },
-};
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const kind = url.searchParams.get("kind");
+  const id = url.searchParams.get("id");
+  if (!isCommercialKind(kind) || !isUuid(id)) return NextResponse.json({ error: "A valid document is required." }, { status: 400 });
+  const result = await getCommercialReview(kind, id);
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json({ data: result.data });
+}
 
 export async function POST(request: Request) {
-  const body = await request.json();
-  const requestedAction = String(body?.action || "");
-  if (requestedAction === "submit_change_request") {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-    const projectId = String(body?.projectId || "");
-    const title = typeof body?.title === "string" ? body.title.trim().slice(0, 200) : "";
-    const description = typeof body?.description === "string" ? body.description.trim().slice(0, 8000) : "";
-    if (!projectId || !title || !description) return NextResponse.json({ error: "projectId, title and description are required." }, { status: 400 });
-    const { data: project } = await supabase.from("projects").select("id,client_id").eq("id", projectId).maybeSingle();
-    if (!project || project.client_id !== user.id) return NextResponse.json({ error: "Project not found." }, { status: 404 });
-    const { data, error } = await supabase.from("change_requests").insert({ project_id: projectId, requested_by: user.id, title, description, reason: typeof body?.reason === "string" ? body.reason.trim().slice(0, 2000) : null, status: "submitted" }).select("*").single();
-    if (error) return NextResponse.json({ error: "Unable to submit change request." }, { status: 400 });
-    return NextResponse.json({ data }, { status: 201 });
+  const body = jsonObject(await request.json().catch(() => null));
+  if (!body) return NextResponse.json({ error: "An object request is required." }, { status: 400 });
+  const { supabase, user, allowed } = await getPortalAccess();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  if (!allowed) return NextResponse.json({ error: "Account access is unavailable." }, { status: 403 });
+
+  if (body.action === "submit_change_request") {
+    const projectId = body.projectId;
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const description = typeof body.description === "string" ? body.description.trim() : "";
+    const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+    if (!isUuid(projectId) || !title || title.length > 200 || !description || description.length > 8000 || reason.length > 2000) return NextResponse.json({ error: "Provide a project, title and description within the form limits." }, { status: 400 });
+    try {
+      const organizations = await getClientOrganizationIds(user.id);
+      const { data: project, error: readError } = await supabase.from("projects").select("id").eq("id", projectId).or(commercialOwnerFilter(user.id, organizations)).maybeSingle();
+      if (readError) return NextResponse.json({ error: "Project access could not be verified." }, { status: 503 });
+      if (!project) return NextResponse.json({ error: "Project not found." }, { status: 404 });
+      const payload = prepareRecordWrite("change_requests", { project_id: projectId, title, description, reason: reason || null }, "create", user.id);
+      const { data, error } = await supabase.from("change_requests").insert(payload).select("id,title,status,created_at").single();
+      if (error) return NextResponse.json({ error: "Unable to submit change request." }, { status: 400 });
+      return NextResponse.json({ data }, { status: 201 });
+    } catch { return NextResponse.json({ error: "Project access could not be verified." }, { status: 503 }); }
   }
 
-  const action = ACTIONS[requestedAction];
-  const id = String(body?.id || "");
-  if (!action || !id) return NextResponse.json({ error: "Valid action and id are required." }, { status: 400 });
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const { data: record } = await supabase.from(action.table).select("id,client_id,status").eq("id", id).maybeSingle();
-  if (!record || record.client_id !== user.id) return NextResponse.json({ error: "Record not found." }, { status: 404 });
-  const next = String(body.status || action.statuses[0]);
-  if (!action.statuses.includes(next)) return NextResponse.json({ error: "Invalid client action." }, { status: 400 });
-  const extra: Record<string, unknown> = body.note ? { client_response_note: String(body.note).slice(0, 4000) } : {};
-  if (action.table === "agreements" && next === "accepted") { extra.accepted_by = user.id; extra.accepted_at = new Date().toISOString(); }
-  if (action.table === "agreements" && next === "declined") extra.declined_at = new Date().toISOString();
-  const { data, error } = await supabase.from(action.table).update({ status: next, ...extra }).eq("id", id).eq("client_id", user.id).select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  const parsed = parseCommercialResponse(body);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const value = parsed.data;
+  const { data, error } = await supabase.rpc("meridian_client_commercial", {
+    p_kind: value.kind, p_id: value.id, p_action: value.action, p_version: value.version,
+    p_note: value.note, p_accept: value.accept,
+  });
+  if (error) {
+    const failure = commercialRpcError(error.code);
+    return NextResponse.json({ error: failure.error }, { status: failure.status });
+  }
+  if (!data) return NextResponse.json({ error: "No response confirmation was received. Reload the document before trying again." }, { status: 503 });
   return NextResponse.json({ data });
 }

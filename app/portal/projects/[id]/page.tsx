@@ -3,6 +3,7 @@ import Link from "next/link";
 import StatusBadge from "@/components/portal/StatusBadge";
 import { ArrowLeftIcon, CheckIcon, FileIcon, MessageIcon } from "@/components/portal/icons";
 import { getPortalProject } from "@/lib/portal-data";
+import {isUuid} from "@/lib/client-commercial-policy";
 
 function isComplete(status: string) {
   return ["completed", "done"].includes(status.toLowerCase());
@@ -10,6 +11,7 @@ function isComplete(status: string) {
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if(!isUuid(id))notFound();
   const project = await getPortalProject(id);
   if (!project) { notFound(); return null; }
 
@@ -23,6 +25,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       </div>
     </section>
 
+    <nav aria-label="Project next steps" className="flex flex-wrap gap-3 text-sm font-semibold text-accent"><Link href={`/portal/projects/${id}/review`} className="rounded-xl border border-line bg-white px-4 py-3">Review delivery</Link><Link href={`/portal/support/new?project=${id}`} className="rounded-xl border border-line bg-white px-4 py-3">Prepare a project question</Link></nav>
     <section className="rounded-[24px] border border-line bg-white p-5 sm:p-7"><div className="mb-6"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Delivery</p><h2 className="mt-1 font-serif text-2xl text-navy">Milestones & tasks</h2><p className="mt-2 text-sm leading-6 text-gray">Milestones show the major phases of your project. Tasks underneath show the work currently visible to you.</p></div>
       {project.milestones.length ? <div className="space-y-4">{project.milestones.map((milestone) => <article key={milestone.id} className="rounded-2xl border border-line p-4 sm:p-5"><div className="flex items-start gap-3"><span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full ${isComplete(milestone.status) ? "bg-[#eaf7f0] text-[#16734a]" : "bg-pale text-accent"}`}>{isComplete(milestone.status) ? <CheckIcon size={15}/> : <span className="text-xs font-semibold">{milestone.orderIndex + 1}</span>}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-navy">{milestone.title}</h3><StatusBadge status={milestone.status}/></div>{milestone.description ? <p className="mt-1 text-xs leading-5 text-gray">{milestone.description}</p> : null}{milestone.dueDate ? <p className="mt-2 text-[11px] text-gray">Due {new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(`${milestone.dueDate}T00:00:00`))}</p> : null}
           {milestone.tasks.length ? <div className="mt-4 space-y-2">{milestone.tasks.map((task) => <div key={task.id} className="flex items-start gap-3 rounded-xl bg-[#fafbfd] px-3 py-3"><span className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border ${isComplete(task.status) ? "border-accent bg-accent" : "border-line bg-white"}`} /> <div className="min-w-0 flex-1"><p className={`text-xs font-medium ${isComplete(task.status) ? "text-gray line-through" : "text-navy"}`}>{task.title}</p>{task.description ? <p className="mt-1 text-[11px] leading-5 text-gray">{task.description}</p> : null}</div></div>)}</div> : <p className="mt-4 text-xs text-gray">Tasks will appear here as Meridian adds work to this milestone.</p>}

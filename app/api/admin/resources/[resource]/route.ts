@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
+import { parseRecordWrite } from "@/lib/workflow-policy";
+import { updateBusinessRecord } from "@/lib/record-writer";
 import { getResource, requireResource } from "@/lib/admin-api";
 import { parseLimit, parseOffset } from "@/lib/admin-query";
 
 export const runtime = "nodejs";
-
-function cleanPayload(value: unknown) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const result = { ...(value as Record<string, unknown>) };
-  delete result.id; delete result.created_at; delete result.updated_at;
-  return result;
-}
 
 export async function GET(request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
@@ -31,9 +26,9 @@ export async function POST(request: Request, context: { params: Promise<{ resour
   if (!config?.writable) return NextResponse.json({ error: "Resource is not writable." }, { status: 403 });
   const auth = await requireResource(resource, true);
   if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const payload = cleanPayload(await request.json());
-  if (!payload) return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
-  const { data, error } = await auth.supabase.from(config.table).insert(payload).select("*").single();
+  const parsed = parseRecordWrite(config.table, await request.json().catch(() => null), "create", auth.user!.id);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const { data, error } = await auth.supabase.from(config.table).insert(parsed.payload).select("*").single();
   if (error) return NextResponse.json({ error: "Unable to create resource." }, { status: 400 });
   return NextResponse.json({ data }, { status: 201 });
 }
@@ -47,11 +42,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ resou
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "Missing id." }, { status: 400 });
-  const payload = cleanPayload(await request.json());
-  if (!payload) return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
-  const { data, error } = await auth.supabase.from(config.table).update(payload).eq("id", id).select("*").single();
-  if (error) return NextResponse.json({ error: "Unable to update resource." }, { status: 400 });
-  return NextResponse.json({ data });
+  const parsed = parseRecordWrite(config.table, await request.json().catch(() => null), "update", auth.user!.id);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const result = await updateBusinessRecord(auth.supabase, config.table, id, parsed.payload);
+  return NextResponse.json(result.body, { status: result.status });
 }
 
 export async function DELETE(request: Request, context: { params: Promise<{ resource: string }> }) {

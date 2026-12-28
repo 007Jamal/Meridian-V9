@@ -1,10 +1,11 @@
 # Meridian Solutions — Data Model & Schema Specification
 
 > **Status:** design authority for the revised *client-first* model.
-> **Important:** this repository contains **no SQL migrations**. The live schema exists only in
-> Supabase project `aveyovkshhduzpimsgam`. Everything marked *Discovered* below was inferred from
-> the TypeScript data layer, not from introspection. Run `supabase/introspection.sql` and reconcile
-> before applying any migration.
+> **Reconciled status:** the user selected the four-role model below. Imported SQL is retained as
+> review candidates under `supabase/candidates/v9/`, not approved executable migrations. The live
+> API baseline in `supabase/baseline/` establishes 88 entities and 18 RPC signatures; policy and
+> function source remains incomplete. Earlier *Discovered* entries below were inferred from the
+> data layer and must be reconciled against that evidence. See `supabase/MIGRATION_REVIEW.md`.
 
 ---
 
@@ -271,12 +272,13 @@ a client must not read `visibility = 'internal'` tasks/documents; a client must 
 
 ## 10. Reconciliation with the live database
 
-Because there are no migrations in the repo, the following is the required order of operations.
+No executable reconciliation migration has been approved yet. Use this order of operations.
 
 1. Run `supabase/introspection.sql` in the Supabase SQL editor and save the output.
 2. Diff it against §3–§9. Produce a mapping table of *existing table → target table*.
-3. Apply `supabase/migrations/0001_client_first_foundation.sql` (additive; creates only what is
-   missing).
+3. Review `supabase/candidates/v9/0001_client_first_foundation.sql` against the actual baseline,
+   resolve the findings in `supabase/MIGRATION_REVIEW.md`, test new/existing-table behavior and
+   scope rules, then promote reviewed additive SQL to the executable migration directory.
 4. Apply data backfills (role mapping, `clients` rows from `client_id`/`client_organization_id`).
 5. Only then add FKs / tighten NOT NULLs / drop legacy columns.
 
@@ -289,6 +291,6 @@ Because there are no migrations in the repo, the following is the required order
 | 0003 enforce | FKs, NOT NULL, CHECK constraints, RLS on existing tables | with care |
 | 0004 cleanup | drop legacy columns once nothing reads them | no |
 
-> `0001` is intentionally non-destructive. It does **not** rename `profiles.role`, does **not**
-> drop `client_organization_id`, and does **not** alter existing tables. Those are later phases
-> that require the introspection output.
+> The imported `0001` does not rename `profiles.role` or drop `client_organization_id`, but it
+> **does** alter an existing `clients` table and replace a live helper. Its initial guarantee
+> must not be treated as verification. Resolve the migration review before applying it.

@@ -1,3 +1,5 @@
+-- REVIEW COPY: imported from V9; not an approved executable migration.
+-- See supabase/MIGRATION_REVIEW.md before any database application.
 -- ============================================================================
 -- 0000_restore_standard_grants.sql
 -- ============================================================================

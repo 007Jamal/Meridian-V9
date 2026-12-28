@@ -1,0 +1,17 @@
+{
+  "evidence": "User-supplied SQL Editor result. Metadata only; function bodies and other table policies remain unverified.",
+  "helpers": [
+    {"proname":"has_permission","arguments":"p_permission text","owner":"postgres","security_definer":true,"has_explicit_search_path":true},
+    {"proname":"is_admin","arguments":"","owner":"postgres","security_definer":true,"has_explicit_search_path":true},
+    {"proname":"is_ceo","arguments":"","owner":"postgres","security_definer":true,"has_explicit_search_path":true},
+    {"proname":"is_client","arguments":"","owner":"postgres","security_definer":true,"has_explicit_search_path":true},
+    {"proname":"is_contractor","arguments":"","owner":"postgres","security_definer":true,"has_explicit_search_path":true},
+    {"proname":"is_founder","arguments":"","owner":"postgres","security_definer":true,"has_explicit_search_path":true},
+    {"proname":"is_lead","arguments":"","owner":"postgres","security_definer":true,"has_explicit_search_path":true},
+    {"proname":"is_staff","arguments":"","owner":"postgres","security_definer":true,"has_explicit_search_path":true}
+  ],
+  "policies": [
+    {"policyname":"profiles_self_or_authorized","cmd":"SELECT","roles":["authenticated"],"permissive":"PERMISSIVE","qual":"((id = ( SELECT auth.uid() AS uid)) OR is_founder() OR has_permission('staff.view'::text))","with_check":null},
+    {"policyname":"profiles_self_update","cmd":"UPDATE","roles":["authenticated"],"permissive":"PERMISSIVE","qual":"((id = ( SELECT auth.uid() AS uid)) OR is_founder())","with_check":"(((id = ( SELECT auth.uid() AS uid)) AND (role = ( SELECT p.role\n   FROM profiles p\n  WHERE (p.id = ( SELECT auth.uid() AS uid))))) OR is_founder())"}
+  ]
+}

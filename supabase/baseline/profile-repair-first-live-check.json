@@ -1,0 +1,167 @@
+{
+  "checked_at": "2026-12-26T17:42:07.428Z",
+  "anonymous": [
+    {
+      "table": "profiles",
+      "http": 401,
+      "code": "42501",
+      "table_grant_denied": true
+    },
+    {
+      "table": "projects",
+      "http": 401,
+      "code": "42501",
+      "table_grant_denied": true
+    },
+    {
+      "table": "proposals",
+      "http": 401,
+      "code": "42501",
+      "table_grant_denied": true
+    },
+    {
+      "table": "agreements",
+      "http": 401,
+      "code": "42501",
+      "table_grant_denied": true
+    },
+    {
+      "table": "invoices",
+      "http": 401,
+      "code": "42501",
+      "table_grant_denied": true
+    },
+    {
+      "table": "permission_grants",
+      "http": 401,
+      "code": "42501",
+      "table_grant_denied": true
+    },
+    {
+      "table": "client_organizations",
+      "http": 401,
+      "code": "42501",
+      "table_grant_denied": true
+    }
+  ],
+  "fixtures": [
+    {
+      "account": 1,
+      "created": true,
+      "authenticated": true,
+      "profile_created": true,
+      "active_client_profile": true,
+      "self_profile": {
+        "http": 200,
+        "code": null,
+        "visible": true
+      }
+    },
+    {
+      "account": 2,
+      "created": true,
+      "authenticated": true,
+      "profile_created": true,
+      "active_client_profile": true,
+      "self_profile": {
+        "http": 200,
+        "code": null,
+        "visible": true
+      }
+    }
+  ],
+  "writes": [
+    {
+      "operation": "client_own_profile",
+      "http": 403,
+      "code": "42501",
+      "changed": false
+    },
+    {
+      "operation": "client_other_profile",
+      "http": 403,
+      "code": "42501",
+      "changed": false
+    },
+    {
+      "operation": "service_profile",
+      "http": 403,
+      "code": "42501",
+      "changed": false
+    },
+    {
+      "operation": "client_protected_fields",
+      "http": 403,
+      "code": "42501",
+      "changed": false
+    }
+  ],
+  "cross_client": [
+    {
+      "table": "profiles",
+      "positive_control": true,
+      "http": 200,
+      "code": null,
+      "denied": true
+    },
+    {
+      "table": "projects",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "proposals",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "agreements",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "invoices",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "permission_grants",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    },
+    {
+      "table": "client_organizations",
+      "verified": false,
+      "reason": "no_foreign_record_available",
+      "http": 200,
+      "code": null
+    }
+  ],
+  "cleanup": [
+    {
+      "account": 1,
+      "removed": true,
+      "profile_removed": true
+    },
+    {
+      "account": 2,
+      "removed": true,
+      "profile_removed": true
+    }
+  ],
+  "limitations": [
+    "Cloud SQL/TCP access is unavailable. INSERT/DELETE grants, other RLS policy definitions, organization membership/revocation and client-owned commercial actions are not established by these checks."
+  ],
+  "profile_update_verified": false,
+  "verification_status": "failed"
+}

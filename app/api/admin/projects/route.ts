@@ -1,4 +1,7 @@
 import { NextResponse } from "next/server";
+import { parseRecordWrite } from "@/lib/workflow-policy";
+import { updateBusinessRecord } from "@/lib/record-writer";
+import { jsonObject } from "@/lib/request-utils";
 import { requireAdminAccess } from "@/lib/admin-core";
 import { parseLimit, parseOffset, safeSearch } from "@/lib/admin-query";
 
@@ -19,27 +22,29 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const { supabase, allowed } = await requireAdminAccess("projects.create");
-  if (!allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const body = await request.json();
+  const { supabase, user, allowed } = await requireAdminAccess("projects.create");
+  if (!allowed || !user) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  const body = jsonObject(await request.json().catch(() => null));
+  if (!body) return NextResponse.json({ error: "An object request is required." }, { status: 400 });
   if (!body?.client_id || !body?.title) return NextResponse.json({ error: "client_id and title are required." }, { status: 400 });
-  const payload = { ...body };
-  delete payload.id;
-  delete payload.created_at;
+  const parsed = parseRecordWrite("projects", body, "create", user.id);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const payload = parsed.payload;
   const { data, error } = await supabase.from("projects").insert(payload).select("*").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ data }, { status: 201 });
 }
 
 export async function PATCH(request: Request) {
-  const { supabase, allowed } = await requireAdminAccess("projects.edit");
-  if (!allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const body = await request.json();
-  if (!body?.id) return NextResponse.json({ error: "Project id is required." }, { status: 400 });
-  const { id, ...changes } = body;
-  delete changes.client_id;
-  delete changes.created_at;
-  const { data, error } = await supabase.from("projects").update(changes).eq("id", id).select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ data });
+  const { supabase, user, allowed } = await requireAdminAccess("projects.edit");
+  if (!allowed || !user) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  const body = jsonObject(await request.json().catch(() => null));
+  if (!body) return NextResponse.json({ error: "An object request is required." }, { status: 400 });
+  if (typeof body.id !== "string" || !body.id) return NextResponse.json({ error: "Project id is required." }, { status: 400 });
+  const { id, ...fields } = body;
+  const parsed = parseRecordWrite("projects", fields, "update", user.id);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const changes = parsed.payload;
+  const result = await updateBusinessRecord(supabase, "projects", id, changes);
+  return NextResponse.json(result.body, { status: result.status });
 }

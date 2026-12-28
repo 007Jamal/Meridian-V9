@@ -1,6 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireAdminAccess } from "@/lib/admin-core";
 
 export const runtime = "nodejs";
 const CONFIG: Record<string, { table: string; publishStates: string[] }> = {
@@ -14,17 +14,9 @@ const CONFIG: Record<string, { table: string; publishStates: string[] }> = {
 };
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user, allowed } = await requireAdminAccess("content.publish");
   if (!user) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-  const { data: profile } = await supabase.from("profiles").select("role,employment_status").eq("id", user.id).maybeSingle();
-  if (!profile || profile.employment_status !== "active") return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const elevated = profile.role === "founder" || profile.role === "ceo";
-  if (!elevated) {
-    const { data: permission } = await supabase.from("role_permissions").select("permission_key").eq("role_key", profile.role).eq("permission_key", "content.publish").maybeSingle();
-    const { data: grant } = await supabase.from("permission_grants").select("id").eq("user_id", user.id).eq("permission_key", "content.publish").eq("scope_type", "global").is("revoked_at", null).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).maybeSingle();
-    if (!permission && !grant) return NextResponse.json({ error: "Publishing permission required." }, { status: 403 });
-  }
+  if (!allowed) return NextResponse.json({ error: "Publishing permission required." }, { status: 403 });
   const body = await request.json().catch(() => null) as { resource?: string; id?: string; status?: string } | null;
   const config = body?.resource ? CONFIG[body.resource] : null;
   if (!config || !body?.id || !body.status || !config.publishStates.includes(body.status)) return NextResponse.json({ error: "Invalid publishing request." }, { status: 400 });

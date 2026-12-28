@@ -7,6 +7,165 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 19 — Internal operations structure
+
+### BUILD-006 — Connect people, HR, knowledge and participant-only communication workspaces
+
+- **Before:** People/HR show bounded raw tables without record journeys or query failures; Resources is unbounded with no reader/author/version acknowledgement surface. There is no internal conversation/channel workspace. Directory, HR, resource audience and private membership rules must remain distinct.
+- **Plan:** add paginated permission-gated people and HR/contractor list/details; add resource audience checks, current-version reading, local author preparation/review and acknowledgement preparation without writes. Add a communication hub, current-member conversation/history and channel context without inventing channel-to-message relationships. Retain canonical roles, legacy compatibility and independent relationship/department/assignment concepts. Test permissions, private records, failures, no fake mutations and mobile navigation using isolated fixtures. Keep SQL, live operations and the saved goal unchanged.
+- **Result:** `VERIFIED` for this structural increment. Added bounded directory, employee/engagement details, separate permission boundaries, resource audience/current-version reading, local draft/acknowledgement review and current-participant conversation/history/channel views. Resource access preserves working relationship, department, publication and creator boundaries; contractor shared resources additionally require an active own engagement within its date bounds. Internal communication requires verified internal working context and actual participation, with current project membership or independently authorized global project viewing for linked projects, and matching departments for linked channels. Contractor project communication remains closed until its dedicated engagement/assignment scope is reconciled. New preparation, acknowledgement, lifecycle and internal send actions make no writes. Corrected textarea label associations after validation. All 102 unit tests, TypeScript and the final production build pass. The complete 57-case offline browser regression passed; the final project/department guard build then passed eight focused internal/project-team checks. Coverage includes canonical role versus relationship separation, HR denial, bounded lists/history, current/expired engagements, staff/contractor/department resource boundaries, old versus current acknowledgement evidence, no fake saves/publications/acks, private/left participation, stale project/department scope, unexpected private rows, failures and mobile access. Desktop/mobile captures were inspected and test-owned servers stopped. No SQL change, live verification account or real HR/resource/acknowledgement/communication/provider operation ran. Full lifecycle/governance, scoped exceptions, contractor project communication, publication/version transactions, larger scopes, direct API/RLS/storage enforcement and real delivery acceptance remain open. The saved goal is unchanged.
+
+---
+
+## Phase 18 — Remaining Client Portal overview and record structure
+
+### BUILD-005 — Connect billing history, referral and meeting details with honest overview states
+
+- **Before:** payment/referral/meeting failures can look empty; payment return status bypasses the invoice read gateway and overclaims provider evidence. Referrals assume NGN despite having no currency field. Meeting links/minutes and project summaries need explicit application scope. Dashboard metrics are inferred from unbounded reads and silently replace unavailable evidence with zero.
+- **Plan:** reuse the authorized invoice read API for payment/receipt history, bound and scope payment-reference return reads/polling without invoking a provider, and show recorded status rather than settlement proof. Add bounded own-referral and scoped meeting list/details, safe join links and client-approved minutes. Replace unbounded project summaries and speculative dashboard metrics with bounded scoped previews, independent failure states and connected next steps. Preserve existing records, invoice/payment initiation, Admin meeting work and approved scope. Test with offline fixtures; defer SQL, live verification and all real financial/provider actions.
+- **Result:** `VERIFIED` for this structural increment. Added invoice-authorized payment/receipt history with exact decimal display and receipt validity states; active-account/reference/invoice-bound return reads and private/no-store status polling; bounded own referral list/details without an invented currency or referred-project access; scoped meeting list/details, safe joins and approved client minutes with independent failures; and bounded dashboard/project previews with explicit unavailable counts and genuine notification updates. Removed the unused unbounded identity/project/meeting readers and stopped inferring aggregate metrics or zero progress from missing evidence. Existing invoice payment initiation, authorized file access and Admin meeting behavior remain connected. All 95 unit tests, 50 offline browser tests, TypeScript and the final production build pass. Browser coverage verifies large decimal precision, voided receipt state, denied/foreign/inconsistent payment returns, read-only polling recovery, own-referral paging/privacy, meeting scope/time zones/private minutes, independent dashboard failures, scoped project pagination, signed-out/API boundaries and mobile navigation/overflow. Desktop/mobile captures were inspected and test-owned servers stopped. No SQL change, live verification account, real payment/referral/meeting mutation or provider transaction ran. Full settlement/refund/adjustment acceptance, non-invoice/organization return mappings, referral currency/payout evidence, attendee-only meeting mappings, larger scopes and deployed RLS/storage remain open. The saved goal is unchanged.
+
+---
+
+## Phase 17 — Client communication and notification structure
+
+### BUILD-004 — Bound conversations and connect notification review safely
+
+- **Before:** message lists load all accessible conversations and their complete histories; failures look empty or missing. The thread page has no explicit current-membership/client-context checks or closed-state composer gate. Notification links accept arbitrary stored destinations, and updates lack detail/filter/pagination states. Composer errors can expose raw provider text and discard the page through a full reload.
+- **Plan:** add request-bound bounded conversation/thread and notification reads, current conversation membership plus organization/project checks, client-safe projections and private message-type handling. Keep notifications distinct from conversations, constrain action links to known Portal routes, and show stored read state without fabricating read/dismissal changes. Retain the existing message insert integration with validation, duplicate-click protection, draft-preserving generic errors and accurate acknowledgement. Test only with isolated responses; do not run SQL or live message/notification operations, and keep the saved goal unchanged.
+- **Result:** `VERIFIED` for this structural increment. Added bounded conversation inboxes and latest/earlier history, explicit current-membership and client project/organization checks, private message-type exclusion and deleted-body masking. Closed/unknown states and earlier pages do not offer sending. Notification lists/details now provide recipient-only all/unread pages, stored read state and safe Portal links without read/dismissal writes. Removed the old unbounded readers. The existing reply insert path keeps trimmed/limited content, blocks duplicate clicks, preserves failed drafts, hides raw provider errors, offers a draft-preserving route refresh and acknowledges saves without claiming delivery/read status. All 89 unit tests, 44 offline browser tests, TypeScript and the final production build pass. Coverage includes scoped pagination/history, removed/internal/foreign content, revoked/left memberships, query failures, reply request/acknowledgement and refresh recovery, safe notification destinations, no notification writes, signed-out denials and mobile layout/navigation. Corrected the offline fixture's repeated-ID filter handling before the final pass. Desktop/mobile captures were inspected and test-owned servers stopped. No SQL change, live verification account, real message/notification write or provider transaction ran. Deployed classification mappings and RLS/write rules, larger scopes, durable idempotency, attachments/mentions/realtime, audit/outbox and real delivery acceptance remain open. The saved goal is unchanged.
+
+---
+
+## Phase 16 — Account, booking and document structure
+
+### BUILD-003 — Add account-setting preparation and connected booking/document workspaces
+
+- **Before:** profile details have no edit/preferences surface; bookings/documents are unbounded list-only reads that collapse query failures into empty states. Bookings lack explicit account filters and documents rely on visibility alone at the application layer.
+- **Plan:** build bounded account-owned booking and account/active-organization/project-scoped document lists/details with safe projections and explicit failures. Keep guest booking ownership separate from email matches, and retain authorized file opening while handling failures. Add profile/preferences and consultation preparation with validation, review/edit and disabled save/send controls; never imply a reservation, profile update or persisted preference. Test with isolated provider responses, including foreign/malformed records, mobile use and no writes. Keep SQL/live checks deferred and the saved goal unchanged.
+- **Result:** `VERIFIED` for this structural increment. Added current-profile and notification-preference preparation/review, bounded account-only booking lists/details, time-zone-aware call preparation, and explicitly scoped current-document lists/details. Removed the old unbounded booking/document readers. Missing preferences remain distinct from failed reads; no default, profile edit, delivery preference, booking, payment or legal response is fabricated. Save/send stay disabled and new preparation forms emit no writes. Document projections omit storage/media/actor metadata, organization membership cannot be bypassed through a direct owner or project, and unexpected foreign/private rows fail closed. Existing file opening retains the authorization gateway with timeout/transport/JSON/unsafe-link recovery and a new-tab fallback. Corrected select label associations and UTC date rendering for offset timestamps. All 83 unit tests, 38 isolated-provider browser tests, TypeScript and the final production build pass. Browser checks cover prepared edits/reload, missing/unavailable preferences, no-write call requests, pagination, guest/foreign data denial, invalid attached times, document privacy, file recovery and mobile reachability/overflow. Offline desktop/mobile captures were inspected and test-owned servers stopped. No SQL change, live verification account or external provider transaction ran. Scoped RLS/storage acceptance, durable settings, reservations/rescheduling, payment and exact version-sharing/history remain in the integration backlog. The saved goal is unchanged.
+
+---
+
+## Phase 15 — Client Portal structure
+
+### BUILD-002 — Connect client enquiries, organizations, support and delivery review
+
+- **Before:** the Portal has no dedicated enquiry, organization or support workspace, and project completion has no client review surface. Existing project task rendering also treats missing visibility as visible.
+- **Plan:** add bounded request-bound client lists/details and review-only preparation forms, explicit individual/active-organization scope checks, safe client projections and delivery-review states. Keep guest enquiries separate from accounts and never infer ownership from matching email. Extend navigation and mobile access, and exclude internal explanations, routing, priorities and staff notes. New forms must not submit, approve, send email or report a saved state. Test with the isolated provider; keep SQL/live checks deferred and preserve the saved goal.
+- **Result:** `VERIFIED` for this structural increment. Added bounded enquiry/support lists and safe client details, active-membership organization views, request preparation/review and stage-gated delivery-response preparation. Explicit account/organization filters and returned-row checks reject foreign records without email-based access; internal notes, staff routing and triage stay out of client DTOs. Task reads are project-bound and absent/unknown visibility stays private. New forms retain edits in memory, emit no submission and cannot record consent, approval or completion. Portal navigation includes these workspaces, mobile logout and Escape/focus return. All 78 unit tests, 31 isolated-provider browser tests, TypeScript and the production build pass. Desktop/mobile offline captures were inspected and test-owned servers stopped. No SQL, live Supabase fixture, email, payment or external provider operation ran in this pass. Live RLS/membership revocation, durable submissions, versioned consent, delivery evidence and completion transactions remain open. The saved goal is unchanged.
+
+---
+
+## Phase 14 — User-directed structure-first application work
+
+### BUILD-001 — Prioritize connected screens and workflow structure
+
+- **Instruction:** the user reports applying the invoice API SQL and explicitly asks to focus on application structure, deferring further SQL wiring. This changes implementation order, not the approved architecture-led scope or four-role model. Do not change the saved goal.
+- **Plan:** add a connected commercial workspace, agreement preparation/review, activation-readiness review and an Admin project detail workspace. Preserve authorization and honest loading/empty/unavailable states. New preparation/review interactions must not fabricate persistence, legal acceptance, payment success or activation. Use isolated browser fixtures to verify navigation and forms; defer live Supabase checks, schema changes and SQL requests.
+- **Result:** `VERIFIED` for this structural increment. Added the commercial lifecycle hub; agreement list/detail and source-linked preparation/review; activation list/detail/readiness; a bounded Admin project list and detail workspace with overview/delivery/team/updates/documents sections; lifecycle navigation through billing; and collapsed mobile Admin navigation. Local preparation emits no write request and explicitly remains unsaved; save/issue/revision/activation actions are disabled. Unknown financial clearance never becomes a completed prerequisite. All 72 unit tests, 25 browser tests, TypeScript and the production build pass. Browser coverage includes cross-screen links, list pages, edit/review retention, no fake saves, activation gating, project section failures, signed-out/Client denials and mobile reachability/overflow. Offline desktop/mobile captures were inspected. No new SQL, live Supabase verification fixture or provider operation was performed. Invoice API installation remains user-reported, with live verification deliberately deferred. The saved goal is unchanged; full persistence, permissions/RLS/provider acceptance and the rest of the application remain in the blueprint.
+
+---
+
+## Phase 13 — Issued invoice access through a bounded read API
+
+### DB-010 — Recover invoice policy evidence and add a client read gateway
+
+- **Before:** the user supplied all seven deployed project/invoice policies. Invoice SELECT permits its `client_id` or `finance.manage`, without issued/account-state/organization-membership conditions; live Client SELECT remains denied by table privileges. Project access additionally delegates to unrecovered membership helpers. Broad table grants would expose the invoice policy's draft/organization gaps and do not solve access to related billing tables.
+- **Plan:** preserve the supplied evidence, table grants, all existing policies and finance writes. Add one narrowly scoped, owner-executed read-only RPC for bounded invoice lists/details, checking active profiles, issued status and individual ownership or active organization membership. Project billing contact alone must not bypass removed organization membership. Return explicit client-facing projections and exact decimal balances, with no arbitrary SQL/owner parameters. Connect portal reads to the RPC and reject unavailable/malformed responses without a direct-table fallback. Test real PostgreSQL isolation/ACL/precision cases before handing off SQL.
+- **Result:** `VERIFIED` locally / `NEEDS-DB` live. Preserved the exact seven supplied policies. Prepared `003_client_invoice_read_api.sql` with required-column/numeric/owner/function-identity preconditions and explicit authenticated-only RPC execution. Seventeen new real PostgreSQL cases pass, alongside the 38 maintained database checks; all 69 unit and 20 browser checks, TypeScript and production build pass. Tests confirm active/issued individual and organization reads, hidden foreign/draft/missing records, revoked/inactive denial, protected projections, exact balances, bounded history/pages, no existing data/grant/policy/helper changes, no anonymous/service execution or invoice writes, and repeat-install safety. Portal reads are RPC-only, validate DTOs and preserve decimal strings through display/payment-request serialization. The offline payment-request test stops before provider invocation. The live verifier is prepared for empty-client/missing-ID smoke checks after SQL Editor installation. No live SQL, financial fixture, payment/provider operation or saved-goal change was made. Full deployed ownership fixtures, legacy project helper/RLS/column review and finance/provider acceptance remain open.
+
+---
+
+## Phase 12 — Project/invoice access and connected enquiry workflow
+
+### DB-009 — Establish project and invoice access from live evidence
+
+- **Plan:** repeat disposable-client checks and inspect project/invoice reads for the signed-in Client and backend roles. Probe UPDATE only with the impossible `id IS NULL` filter on non-null primary keys, so no business record can change. Keep actual row ownership tests separate from table privilege checks; empty tables are not proof of tenant isolation. Do not create financial records or grant speculative privileges. Remove all test-owned accounts and preserve remaining gaps explicitly.
+- **Result:** `PARTIAL` / `NEEDS-DB`. The fresh live run confirmed Client project SELECT 200/empty and a title UPDATE with the impossible primary-key filter 204; this is not an actual-row ownership/write test. Client invoice SELECT/description UPDATE returned 403/42501 for `invoices`. Backend UPDATE is denied on both tables. No project/invoice row was available as a positive control. Both disposable accounts/profiles were removed; profile checks still pass. Prepared a single-result read-only catalog inventory for deployed grants, column privileges, policies, helper metadata and trigger identities. The inventory executes in the PostgreSQL fixture, and all 38 database checks pass. Deployed inventory output and representative ownership/organization/visibility fixtures are still required before access signoff or a safe invoice grant repair. No live SQL/grants or business records were changed.
+
+### FIX-023 — Connect enquiry review to proposal drafting
+
+- **Before:** `/admin/inquiries` displays at most 100 raw rows without pagination, explicit errors or a detail workflow. Proposals have a confirmed `inquiry_id` foreign key but draft creation does not connect it to an enquiry.
+- **Plan:** build bounded searchable enquiry lists, an authorized detail view and a contextual proposal entry point. Retain explicit recipient selection, validate the source enquiry on the server, preserve its ID as immutable draft provenance and keep guest/account/enquiry identities separate. Do not invent enquiry transition enums or claim complete commercial activation.
+- **Result:** `VERIFIED` in application checks. Added bounded/paginated enquiry searches and detail/review/contact/consent context. A source enquiry seeds proposal terms while leaving the recipient unselected; the server verifies source access again before saving `inquiry_id`. Ordinary edits reject provenance changes and saved drafts link back to review. The authenticated offline browser flow covers guest enquiry → explicit recipient → persisted draft → source/related-proposal navigation, errors, missing sources and Client denial. All 62 unit tests, 19 browser tests, TypeScript and the production build pass. Live staff CRM writes, database provenance enforcement, review transitions, audit/outbox atomicity and the remainder of W03 stay open. No live business data or schema changed.
+
+### FIX-024 — Distinguish unavailable billing data from empty invoices
+
+- **Before:** confirmed live Client invoice SELECT denial was silently rendered as “No invoices yet”; invoice-detail query errors became 404 and child-query failures could be mistaken for no recorded payments.
+- **Plan:** return explicit read outcomes, show a useful billing error instead of an empty list/404, and withhold balances/payment controls if dependent invoice data cannot be loaded. Verify those failure paths with an authenticated offline provider.
+- **Result:** `VERIFIED` in application checks. Invoice list and detail now render explicit unavailable states for query errors. A failed items/payments/receipts/project/milestone query prevents rendering a partial balance or payment controls; genuine missing records retain 404 behavior. Authenticated offline browser checks cover denied list/detail reads and a readable invoice with denied payment reads. All 19 browser checks pass, together with 62 unit tests, TypeScript and the production build. This fixes error handling, not the live invoice grant or full finance workflow.
+
+---
+
+## Phase 11 — Evidence-based profile update repair
+
+### DB-008 — Verify the live repair and recover only contact-field UPDATE privileges
+
+- **Before:** the user reported successful SQL Editor execution of DB-007. Two live disposable-account checks no longer returned `42P17`, but own-name writes failed with HTTP 403 / `42501`. Bounded diagnostics identify `permission denied for table profiles`, including on protected-field attempts; that does not yet prove the field guard executes. All four test accounts and profiles were removed. Known other-client profiles remain unreadable and anonymous reads of seven private tables remain denied.
+- **Plan:** reproduce missing UPDATE privileges in isolated PostgreSQL, then test an authenticated-only column grant for `full_name` and `username`. Preserve RLS, protected-column denials, unrelated grants and service-role SELECT-only access. Prepare the smallest SQL Editor follow-up with repair preconditions; do not claim successful live writes until the user applies it and the disposable-account verification passes.
+- **Recheck plan:** the user reports that the follow-up grant succeeded in SQL Editor. Re-run the disposable-account checks, now confirming both full name and username are persisted, other-client profile reads/writes stay denied and protected status cannot change. Confirm cleanup before recording success.
+- **Diagnostics:** added a strict classifier that records only fixed categories and bounded SQL object identifiers; arbitrary error text and response bodies are discarded. All 59 unit tests pass. The pre-grant failed report is preserved as `supabase/baseline/profile-contact-grant-before.json`.
+- **Result:** `VERIFIED` for this profile fix, locally and live. All 21 focused PostgreSQL tests pass, including the reproduced missing-privilege denial, contact-only edits, protected-column denial, other-client write denial, server timestamps, idempotency and refusal when a guard or policy differs. The user reports applying `supabase/repairs/002_profile_contact_update_grant.sql`. The fresh live check at `2026-12-26T19:01:26.724Z` persisted both full name and username (HTTP 204), confirmed another known-existing test profile remained hidden and unmodified, and rejected protected self-deactivation (403/42501). Anonymous reads of seven private tables remain denied; service-role UPDATE remains denied. Both new test accounts and their profiles were removed; no cleanup journals remain. The sanitized report now has `profile_update_verified: true` and overall `verification_status: partial` because other business/organization boundaries still need fixtures and baseline recovery. All 59 unit tests pass on this recheck. Existing customer records, financial operations and emails were untouched.
+
+### DB-007 — Remove the recursive check without allowing account-field forgery
+
+- **Evidence:** the user supplied the actual profile policy inventory. `profiles_self_update` has a `WITH CHECK` subquery selecting `profiles.role` from `profiles`. The SELECT policy and all eight listed role/permission helpers are separately known; the helpers are postgres-owned SECURITY DEFINER functions with explicit search paths.
+- **Plan:** reproduce the exact policy failure in isolated PostgreSQL. Change only the known UPDATE policy's check, retaining its row ownership and existing SELECT policy. Protect ordinary authenticated updates with OLD/NEW comparisons so only names/usernames can change; guard role, relationship, employment, suspension, email, IDs and other fields. Preserve existing backend/owner authority and table grants. Refuse application if the observed policy or repair object identities have changed.
+- **Live verification plan:** the user reports successful SQL Editor application and explicitly requests verification. Re-run the HTTPS checks with two disposable active Client accounts, verify own-name updates, other-client read/write denial and protected-field rejection, then remove and confirm removal of both fixtures. Leave existing customer records and all live SQL/grants unchanged.
+- **Result:** `VERIFIED` locally. The actual supplied policy reproduces `42P17`; the targeted repair passed 18 focused PostgreSQL cases, 35 combined database tests and 56 unit tests before DB-008. Tests confirm safe edits, protected account fields, cross-client/staff boundaries, active-account checks, metadata spoofing resistance, later-trigger protection, server timestamps, no data/grant/helper/SELECT-policy changes, repeat application and policy-drift refusal. The user subsequently reported successful SQL Editor application. The first live recheck revealed a separate missing contact UPDATE privilege. DB-008 records the tested narrow grant, user application and successful live profile verification.
+
+---
+
+## Phase 10 — Supplied SQL connection and runtime access diagnosis
+
+### DB-006 — Database URL received; Cloud TCP access unavailable
+
+- **Evidence:** `DATABASE_URL` is ready in the running environment, parses as a PostgreSQL Session pooler URI on port 5432, matches the configured project's username and contains no password placeholder. No URI or credential value was logged.
+- **Connection checks:** direct resolution failed with `EAI_AGAIN`; the inherited proxy denied the database CONNECT with HTTP 403. The live proxy policy explicitly reports TCP disabled and no granted TCP endpoints; the startup policy reports no configured VPN. Authentication and SQL execution were not reached, so the password is not yet verified.
+- **Action:** preserve the supplied binding, record the network limitation and use the authorized SQL Editor metadata route. Do not bypass the TCP policy, disable TLS, reset the password again or substitute an API key. Consolidate the profile policy inventory to one read-only JSON result for easier export.
+- **Result:** SQL access `BLOCKED` by runtime capability; authentication remains untested and no live SQL ran. The single-result policy inventory passed against isolated PostgreSQL, with all 17 database checks passing. Application work can continue independently.
+
+---
+
+## Phase 9 — User-directed goal restoration
+
+### GOAL-001 — Restore architecture authority and record approved amendments
+
+- **Instruction:** the user explicitly requested restoring the original goal and adding the approved changes, while following the uploaded architecture.
+- **Change:** restored an architecture-led saved objective covering the original full application scope. The approved amendments are V9 as the working base, the four canonical roles with legacy/relationship/scope compatibility, and preservation/reconciliation of useful work and fix-log evidence. Added the exact saved wording to `docs/PROJECT_GOAL.md` and linked it from the blueprint.
+- **Result:** the goal service confirmed `active`. No application behavior, database settings or records changed in this step. Future saved-goal edits require explicit user instruction.
+
+---
+
+## Phase 8 — V9 workspace reconciliation
+
+### FIX-020 — Preserve V9 fixes and independently developed application work
+
+- **Before:** V9 `fe07fbf` descends from the original workspace base `53cc6b7`, but lacks independently developed recovery/invite/password flows, centralized authorization, proposal screens, the client commercial candidate and regression suites. Five tracked paths overlap.
+- **Plan:** use V9 on local branch `work/reconcile-v9`; retain its environment resolver, response-bound auth cookies, scoped proxy, admin authentication backstop, 404 boundaries and development CSP fixes. Reconcile overlapping auth/config paths explicitly. Keep the original checkout intact.
+- **Result:** `VERIFIED` locally. V9 fixes and independently developed work are reconciled. Callback cookies, bare provider redirects, recovery/invite handling and proposal behavior pass browser checks. The original checkout is intact. No live migration or permission changes were applied.
+
+### FIX-021 — Adopt the user-confirmed four-role model compatibly
+
+- **Before:** V9 specifies `super_admin/admin/staff/client` while live checks recognize legacy names. The user explicitly selected V9's four-role model during reconciliation.
+- **Plan:** canonical roles with legacy aliases, account-state/grant validity checks and consistent server authorization. Preserve existing users and records; schema/backfill decisions require the actual baseline.
+- **Result:** `VERIFIED` in application tests. Canonical roles and legacy aliases pass account-state, authority and grant-boundary tests. Unknown roles fail closed. Database role/default-policy reconciliation remains `NEEDS-DB`.
+
+### DB-005 — Review imported migrations before deployment
+
+- **Finding:** `0000_restore_standard_grants.sql` grants ALL privileges on all public tables, routines and sequences to anon/authenticated/service_role, including future objects. `0001_client_first_foundation.sql` replaces `is_staff()` and can alter an existing `clients` table despite its introductory guarantee. Neither proves that the recursive profile-update policy is repaired.
+- **Change:** preserved upstream SQL as review copies under `supabase/candidates/v9/`, outside executable migrations. Added `supabase/MIGRATION_REVIEW.md`, including the staff-scope conflict, helper replacement, existing-table behavior and ownership mapping requirements. No live SQL was applied.
+- **Status:** `NEEDS-DB`.
+
+### FIX-022 — Wait for the final PostgreSQL test server
+
+- **Before:** the first V9 database run failed in setup with `database system is shutting down`: `pg_isready` had accepted the image's temporary initialization socket before the final server started.
+- **Plan:** probe TCP loopback inside the isolated container. The temporary initialization server listens only on its Unix socket, so the probe waits for final startup.
+- **Result:** `VERIFIED`: all 17 PostgreSQL checks pass after the readiness correction. The consolidated workspace also passes 51 unit and 15 browser tests plus TypeScript/build. Temporary test processes and containers were cleaned up.
+
+---
+
 ## Repository state at handoff (audit baseline)
 
 Verified by inspection on this checkout:

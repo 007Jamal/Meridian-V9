@@ -1,0 +1,85 @@
+type Row = Record<string, unknown>;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function row(value: unknown): Row { if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid operations record"); return value as Row; }
+function text(value: unknown) { return typeof value === "string" ? value : null; }
+function id(value: unknown) { if (typeof value !== "string" || !uuid.test(value)) throw new Error("Invalid operations reference"); return value; }
+export function operationsPage(value: string | string[] | undefined) { const n = typeof value === "string" ? Number(value) : 1; return Number.isSafeInteger(n) && n > 0 ? Math.min(n,10000) : 1; }
+export function personRecord(value: unknown) {
+  const record = row(value);
+  return { id: id(record.id), name: text(record.full_name) || "Unnamed account", email: text(record.email), role: text(record.role), relationship: text(record.relationship_type), departmentId: record.department_id == null ? null : id(record.department_id), activity: text(record.employment_status), suspended: Boolean(record.suspended_at) };
+}
+export function employmentRecord(value: unknown, kind: "employees" | "contractors") {
+  const record = row(value);
+  return { id: id(record.id), profileId: id(kind === "employees" ? record.profile_id : record.contractor_id), title: kind === "employees" ? text(record.job_title) || "Employee record" : "Contractor engagement", number: kind === "employees" ? text(record.employee_number) : null, status: text(kind === "employees" ? record.employment_status : record.status) || "Not recorded", startsAt: text(record.start_date), endsAt: text(record.end_date), scope: kind === "contractors" ? text(record.scope_summary) : null };
+}
+export function ownMembershipIds(value: unknown[], actorId: string, key: "conversation_id" | "channel_id") {
+  id(actorId); const ids = value.map(value => { const record = row(value); if (record.profile_id !== actorId || record.left_at !== null) throw new Error("Current membership required"); return id(record[key]); });
+  if (new Set(ids).size !== ids.length) throw new Error("Ambiguous membership"); return ids;
+}
+export function internalConversation(value: unknown, members: string[]) {
+  const record = row(value), reference = id(record.id);
+  if (!members.includes(reference)) throw new Error("Participant required");
+  return { id: reference, title: text(record.title) || "Conversation", status: text(record.status) || "Not recorded", updatedAt: text(record.updated_at) };
+}
+export function internalChannel(value: unknown, members: string[]) {
+  const record = row(value), reference = id(record.id);
+  if (!members.includes(reference) || typeof record.is_private !== "boolean" || typeof record.is_archived !== "boolean") throw new Error("Channel membership required");
+  return { id: reference, name: text(record.name) || "Channel", type: text(record.channel_type) || "Not recorded", private: record.is_private, archived: record.is_archived };
+}
+export function communicationScopeAllows(value:unknown,kind:"conversations"|"channels",departmentId:string|null,projects:string[],globalProjects:boolean,superAdmin:boolean){
+  const record=row(value);if(!Object.hasOwn(record,"project_id"))return false;
+  if(record.project_id!==null&&(typeof record.project_id!=="string"||!uuid.test(record.project_id)||(!globalProjects&&!superAdmin&&!projects.includes(record.project_id))))return false;
+  if(kind==="channels"){
+    if(!Object.hasOwn(record,"department_id"))return false;
+    if(record.department_id!==null&&(typeof record.department_id!=="string"||!uuid.test(record.department_id)||(!superAdmin&&record.department_id!==departmentId)))return false;
+  }
+  return true;
+}
+export type ResourceActor = { id: string; departmentId: string | null; relationship: string | null; superAdmin: boolean; manage: boolean; engagementCurrent: boolean };
+export function hasCurrentEngagement(values:unknown[],actorId:string,now=new Date()){
+  id(actorId);const today=now.toISOString().slice(0,10);
+  return values.map(value=>{
+    const record=row(value);id(record.id);if(record.contractor_id!==actorId)throw new Error("Foreign engagement");
+    for(const key of ["start_date","end_date"]){const date=record[key];if(date!==null&&(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date))throw new Error("Invalid engagement dates");}
+    return record.status==="active"&&(record.start_date===null||String(record.start_date)<=today)&&(record.end_date===null||String(record.end_date)>=today);
+  }).some(Boolean);
+}
+export function internalWorkingRelationship(value:unknown){return ["employee","staff","internal"].includes(String(value));}
+function employee(actor: ResourceActor) { return internalWorkingRelationship(actor.relationship); }
+export function resourceAudienceFilter(actor: ResourceActor) {
+  id(actor.id); if (actor.departmentId) id(actor.departmentId);
+  if (actor.superAdmin) return null;
+  const audiences = employee(actor) ? ["staff", "all_staff", "staff_and_contractors"] : actor.relationship === "contractor" && actor.engagementCurrent ? ["staff_and_contractors"] : [];
+  if (!audiences.length) throw new Error("Audience cannot be verified");
+  const audience = [`audience.in.(${audiences.join(",")})`, ...(employee(actor) && actor.departmentId ? [`and(audience.eq.department,department_id.eq.${actor.departmentId})`] : [])];
+  const status = actor.manage ? `or(status.eq.published,and(status.eq.draft,created_by.eq.${actor.id}))` : "status.eq.published";
+  const department = employee(actor) && actor.departmentId ? `or(department_id.is.null,department_id.eq.${actor.departmentId})` : "department_id.is.null";
+  return `and(or(${audience.join(",")}),${status},${department})`;
+}
+export function resourceVisible(value: unknown, actor: ResourceActor) {
+  const record = row(value);
+  if (actor.superAdmin) return true;
+  if (!["audience", "department_id", "status", "created_by"].every(key => Object.hasOwn(record,key))) return false;
+  if (record.department_id !== null && (!employee(actor) || record.department_id !== actor.departmentId)) return false;
+  const audience = (employee(actor) && ["staff","all_staff"].includes(String(record.audience))) || (record.audience === "staff_and_contractors" && (employee(actor) || (actor.relationship === "contractor"&&actor.engagementCurrent))) || (record.audience === "department" && employee(actor) && actor.departmentId !== null && record.department_id === actor.departmentId);
+  return audience && (record.status === "published" || (record.status === "draft" && actor.manage && record.created_by === actor.id));
+}
+export function resourceRecord(value: unknown, actor: ResourceActor) {
+  const record = row(value);
+  if (!resourceVisible(record, actor) || !Number.isSafeInteger(record.version_number) || Number(record.version_number) < 1 || typeof record.requires_acknowledgement !== "boolean") throw new Error("Resource unavailable");
+  let external: string | null = null;
+  try { const url = new URL(String(record.external_url)); if (url.protocol === "https:" && !url.username && !url.password) external = url.href; } catch {}
+  return { id: id(record.id), title: text(record.title) || "Resource", type: text(record.resource_type), category: text(record.category), summary: text(record.summary), content: text(record.content), audience: text(record.audience), status: text(record.status), version: Number(record.version_number), requiresAcknowledgement: record.requires_acknowledgement, publishedAt: text(record.published_at), external };
+}
+export function ownAcknowledgement(value: unknown, actorId: string, resourceId: string, version: number) {
+  const record = row(value);
+  if (record.profile_id !== actorId || record.resource_id !== resourceId || record.version_number !== version || typeof record.acknowledged_at !== "string" || !Number.isFinite(Date.parse(record.acknowledged_at))) throw new Error("Invalid acknowledgement");
+  return { at: record.acknowledged_at };
+}
+export function prepareResource(input: { title: string; summary: string; content: string; type: string; audience: string; change: string; acknowledgement: boolean }) {
+  const title=input.title.trim(), summary=input.summary.trim(), content=input.content.trim(), change=input.change.trim();
+  if (title.length < 3 || title.length > 160 || summary.length > 1000) return { ok: false as const, error: "Use a title of 3–160 characters and a summary of at most 1,000 characters." };
+  if (content.length < 20 || content.length > 20000 || change.length < 5 || change.length > 1000) return { ok: false as const, error: "Use 20–20,000 characters for the resource and 5–1,000 for its version note." };
+  if (!["guide","policy","checklist","training","template"].includes(input.type) || !["staff","staff_and_contractors","department"].includes(input.audience)) return { ok: false as const, error: "Choose a resource type and an explicit audience." };
+  return { ok: true as const, draft: { title, summary, content, change, type: input.type, audience: input.audience, acknowledgement: input.acknowledgement } };
+}
