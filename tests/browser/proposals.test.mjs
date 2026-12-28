@@ -148,6 +148,45 @@ test("public Privacy and Terms pages state review status and do not claim finali
   }
 });
 
+test("cookie preferences are versioned, reopenable and explicit that analytics is not connected", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/terms`);
+  const region = page.getByRole("region", { name: "Cookie preferences", exact: true });
+  await region.waitFor();
+  await region.getByText("No analytics provider is currently connected.", { exact: false }).waitFor();
+  await region.getByRole("button", { name: "Manage", exact: true }).click();
+  const analytics = page.getByLabel("Allow future analytics cookies", { exact: true });
+  await analytics.check();
+  await region.getByRole("button", { name: "Save preferences", exact: true }).click();
+  assert.equal(await region.count(), 0);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("meridian_cookie_preferences")));
+  assert.deepEqual({ schemaVersion: stored.schemaVersion, essential: stored.essential, analytics: stored.analytics }, { schemaVersion: 1, essential: true, analytics: true });
+  await page.reload();
+  assert.equal(await page.getByRole("region", { name: "Cookie preferences", exact: true }).count(), 0);
+  await page.getByRole("button", { name: "Cookie preferences", exact: true }).click();
+  const reopened = page.getByRole("region", { name: "Cookie preferences", exact: true });
+  await reopened.waitFor();
+  await reopened.getByLabel("Allow future analytics cookies", { exact: true }).waitFor();
+  assert.equal(await reopened.getByLabel("Allow future analytics cookies", { exact: true }).isChecked(), true);
+  await reopened.getByRole("button", { name: "Decline analytics", exact: true }).click();
+  assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem("meridian_cookie_preferences")))).analytics, false);
+});
+
+test("cookie preferences reject old unversioned choices and report storage failure", async t => {
+  const page = await authenticatedPage(t);
+  await page.addInitScript(() => {
+    localStorage.setItem("meridian_cookie_preferences", JSON.stringify({ essential: true, analytics: true, date: "2026-02-01T00:00:00Z" }));
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key, value) { if (key === "meridian_cookie_preferences") throw new Error("blocked"); return set.call(this, key, value); };
+  });
+  await page.goto(`${origin}/terms`);
+  const region = page.getByRole("region", { name: "Cookie preferences", exact: true });
+  await region.waitFor();
+  await region.getByRole("button", { name: "Decline analytics", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "could not be saved" }).waitFor();
+  assert.equal(await region.count(), 1);
+});
+
 test("public Blog and Portfolio show unavailable states instead of false empty content", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/blog`);

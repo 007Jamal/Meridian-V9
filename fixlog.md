@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 117 — Make cookie preferences revisable and truthful
+
+### BUILD-104 — Version local preferences and reopen settings from the footer
+
+- **Before:** the banner stored unversioned preferences under a legacy key, accepted settings could not be reopened from the site, storage errors were swallowed, and the copy implied analytics collection despite no analytics provider or script being connected. This local browser setting was not linked to the architecture's exact-version legal acceptance records.
+- **Plan:** validate a versioned local preference shape, invalidate older malformed/unversioned choices, add a footer entry point, report storage failures without dismissing the panel, and state plainly that analytics is not active. Preserve the distinction between cookie preference and legal document acceptance.
+- **Result:** `VERIFIED` locally. Cookie preferences now use schema version 1 and an updated timestamp, can be reopened from the public footer, retain saved category selection, and remain open with a visible error if local storage fails. The banner says no analytics provider is connected and explains that the preference is not a legal acceptance record. Production build, unit and focused browser checks pass. No analytics script, legal acceptance, privacy document or server-side record was added; exact-version legal consent remains an integration requirement.
+
 ## Phase 116 — Preserve referral record evidence integrity
 
 ### BUILD-103 — Distinguish missing referral dates from malformed records
