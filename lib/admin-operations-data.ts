@@ -2,7 +2,7 @@ import { cache } from "react";
 import { requireAdminAccess } from "@/lib/admin-core";
 import { applicationRole } from "@/lib/access-policy";
 import { clientMessage } from "@/lib/portal-communication-policy";
-import { auditRecord, communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, leaveRecord, notificationRecord, ownAcknowledgement, ownMembershipIds, permissionCatalogRecord, permissionGrantRecord, permissionRequestRecord, personRecord, resourceAudienceFilter, resourceRecord, supportCaseRecord, type ResourceActor } from "@/lib/admin-operations-policy";
+import { auditRecord, communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, leaveRecord, notificationRecord, ownAcknowledgement, ownMembershipIds, permissionCatalogRecord, permissionGrantRecord, permissionRequestRecord, personRecord, recruitmentApplicantRecord, recruitmentOpeningRecord, resourceAudienceFilter, resourceRecord, supportCaseRecord, type ResourceActor } from "@/lib/admin-operations-policy";
 
 export const operationsAccess = cache(async (permission: string) => requireAdminAccess(permission));
 export async function loadSupportCases(page=1,id?:string){
@@ -49,6 +49,15 @@ export const loadLeaveRecords=cache(async(page=1,id?:string)=>{
     if(directory.allowed&&rows.length){const profileIds=[...new Set(rows.map(record=>record.profileId))],profiles=await access.supabase.from("profiles").select("id,full_name").in("id",profileIds).limit(26);if(profiles.error||(profiles.data?.length??0)>25||profiles.data?.some(profile=>!profileIds.includes(profile.id)||typeof profile.full_name!=="string"))throw new Error("Leave identity unavailable");for(const profile of profiles.data??[])names.set(profile.id,profile.full_name.trim()||"Unnamed account");}
     return {ok:true as const,rows:rows.slice(0,25).map(record=>({...record,personName:names.get(record.profileId)??null})),hasMore:rows.length>25};
   }catch{return {ok:false as const,status:503};}
+});
+export const loadRecruitmentOpenings=cache(async(page=1,id?:string)=>{
+  const access=await operationsAccess("hr.view");if(!access.allowed)return {ok:false as const,status:403};
+  try{let query=access.supabase.from("recruitment_openings").select("id,title,status,employment_type,department_id,description,created_at").order("created_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);if(id)query=query.eq("id",id);const result=await query;if(result.error||(id&&(result.data?.length??0)>1)||(id&&result.data?.some(value=>value.id!==id)))throw new Error("Recruitment unavailable");const rows=(result.data??[]).map(value=>recruitmentOpeningRecord(value));if(id&&!rows.length)return {ok:false as const,status:404};return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};}catch{return {ok:false as const,status:503};}
+});
+export const loadRecruitmentApplicants=cache(async(openingId:string,page=1)=>{
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(openingId))return {ok:false as const,status:404};
+  const access=await operationsAccess("hr.manage");if(!access.allowed)return {ok:false as const,status:403};
+  try{const result=await access.supabase.from("recruitment_applicants").select("id,opening_id,name,email,stage,created_at").eq("opening_id",openingId).order("created_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);if(result.error)throw new Error("Applicants unavailable");const rows=(result.data??[]).map(value=>recruitmentApplicantRecord(value,openingId));return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};}catch{return {ok:false as const,status:503};}
 });
 const resourceAccess=cache(async()=>{
   const [access,manage]=await Promise.all([operationsAccess("resources.view"),operationsAccess("resources.manage")]);

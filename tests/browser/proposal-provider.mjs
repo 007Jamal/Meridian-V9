@@ -21,6 +21,8 @@ const expiredContractor={...contractorReader,id:ref(7),full_name:"Expired Contra
 const people=[founder,client,clientWithoutPreferences,operationsReader,contractorReader,expiredContractor,...Array.from({length:22},(_,index)=>({...operationsReader,id:ref(3200+index),full_name:`Directory person ${String(index+1).padStart(2,"0")}`}))];
 const employees=Array.from({length:28},(_,index)=>({id:ref(3300+index),profile_id:ref(3),employee_number:`EMP-${String(index+1).padStart(3,"0")}`,job_title:"Delivery specialist",employment_status:index===27?"pending":"active",start_date:"2026-01-01",end_date:null,created_at:timestamp,private_compensation:"HR-PAYROLL-SECRET"}));
 const leaveRecords=[{id:ref(4600),profile_id:ref(3),leave_type:"annual",start_date:"2026-06-10",end_date:"2026-06-12",status:"pending",created_at:timestamp,reason:"LEAVE-PRIVATE-REASON-SECRET"},{id:ref(4601),profile_id:ref(3),leave_type:"medical",start_date:"2026-05-01",end_date:"2026-05-02",status:"approved",created_at:timestamp,reason:"MEDICAL-PRIVATE-REASON-SECRET"}];
+const recruitmentOpenings=[{id:ref(4700),title:"Delivery coordinator",status:"open",employment_type:"Full-time",department_id:ref(3100),description:"Coordinate client delivery reviews and internal handoffs.",created_at:timestamp,created_by:founderId,updated_at:timestamp}];
+const recruitmentApplicants=[{id:ref(4710),opening_id:ref(4700),name:"Ruth Candidate",email:"ruth@example.invalid",stage:"screening",phone:"APPLICANT-PHONE-SECRET",notes:"APPLICANT-NOTES-SECRET",resume_media_file_id:ref(4711),created_at:timestamp,updated_at:timestamp}];
 const currentEngagementStart=new Date(Date.now()-90*86400000).toISOString().slice(0,10), currentEngagementEnd=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
 const engagements=Array.from({length:28},(_,index)=>({id:ref(3400+index),contractor_id:ref(5),status:"active",scope_summary:"Project delivery engagement",start_date:currentEngagementStart,end_date:currentEngagementEnd,created_at:timestamp,agreed_amount:"CONTRACTOR-FINANCE-SECRET",agreement_document_id:"CONTRACTOR-FILE-SECRET"}));
 engagements.push({id:ref(3490),contractor_id:ref(7),status:"active",scope_summary:"Ended engagement",start_date:new Date(Date.now()-180*86400000).toISOString().slice(0,10),end_date:new Date(Date.now()-90*86400000).toISOString().slice(0,10),created_at:timestamp});
@@ -192,7 +194,7 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/role_permissions")return response(communicationPage([
     ...["staff.view","communication.view","resources.view","finance.view"].map(permission_key=>({role_key:"staff",permission_key})),
-    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"content.view"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},{role_key:"super_admin",permission_key:"finance.manage"},
+    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"content.view"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"hr.manage"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},{role_key:"super_admin",permission_key:"finance.manage"},
   ],url.searchParams));
   if(url.pathname==="/rest/v1/blog_posts"){
     if(url.searchParams.has("status")||url.searchParams.get("offset")==="50")return response({message:"Offline published blog unavailable"},503);
@@ -245,6 +247,8 @@ globalThis.fetch = async (input, init) => {
     return response(communicationPage(url.pathname.endsWith("employee_records")?employees:engagements,url.searchParams));
   }
   if(url.pathname==="/rest/v1/leave_records")return response(communicationPage(leaveRecords,url.searchParams));
+  if(url.pathname==="/rest/v1/recruitment_openings")return response(communicationPage(recruitmentOpenings,url.searchParams));
+  if(url.pathname==="/rest/v1/recruitment_applicants")return response(communicationPage(recruitmentApplicants,url.searchParams));
   if(url.pathname==="/rest/v1/resources"){
     if(url.searchParams.get("offset")==="50"||url.searchParams.get("id")==="eq."+ref(3598))return response({message:"Offline resource unavailable"},503);
     if(url.searchParams.get("id")==="eq."+ref(3599))return response([{...resources[4],id:ref(3599)}]);

@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 146 — Add permission-separated recruitment review
+
+### BUILD-130 — Review hiring openings and safely scoped applicant fields
+
+- **Before:** recruitment tables existed in the recovered schema and generic HR API, but no Admin recruitment register or opening detail was present. The generic API selects all columns, including applicant contact, notes and resume references.
+- **Plan:** add bounded opening list/detail reads under `hr.view`; expose only applicant name/email/stage under `hr.manage`, scoped to the exact opening ID. Omit phone, resume and notes; provide no publish, stage or hiring-decision controls. Validate opening/applicant records and add offline access/privacy coverage; do not invoke generic writes or change SQL.
+- **Result:** `VERIFIED` locally. Recruitment screens use bounded schema-derived projections, separate opening (`hr.view`) and candidate (`hr.manage`) permissions, exact opening scoping and no mutation controls. The policy test validates the opening/candidate projection and omits phone, resume and notes; the focused browser regression verifies candidate isolation, client denial and no writes. All 213 unit tests, TypeScript, production build and focused browser test pass. No candidate decision or opening state changed; hiring lifecycle, deployed RLS and applicant storage enforcement remain open.
+
 ## Phase 145 — Add a safe leave register
 
 ### BUILD-129 — Review leave dates without exposing HR reasons or changing decisions

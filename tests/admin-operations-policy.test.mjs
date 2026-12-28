@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {personRecord,employmentRecord,leaveRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord} from "../lib/admin-operations-policy.ts";
+import {personRecord,employmentRecord,leaveRecord,recruitmentOpeningRecord,recruitmentApplicantRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord} from "../lib/admin-operations-policy.ts";
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 const employee={id:id(3),departmentId:id(3100),relationship:"employee",superAdmin:false,manage:false,engagementCurrent:false};
 const resource={id:id(3500),title:"Guide",audience:"staff",department_id:null,status:"published",created_by:id(1),version_number:2,requires_acknowledgement:true,content:"Approved content"};
@@ -30,6 +30,14 @@ test("leave projections validate dates and omit private reasons and approver ide
   assert.deepEqual(record,{id:id(4600),profileId:id(3),leaveType:"annual",startDate:"2026-06-10",endDate:"2026-06-12",status:"pending",createdAt:"2026-01-01T00:00:00Z"});
   assert.equal(JSON.stringify(record).includes("PRIVATE"),false);
   for(const change of [{profile_id:"bad"},{leave_type:"x".repeat(81)},{start_date:"2026-02-30"},{end_date:"2026-06-01"},{status:""},{created_at:"not-a-date"}])assert.throws(()=>leaveRecord({id:id(4600),profile_id:id(3),leave_type:"annual",start_date:"2026-06-10",end_date:"2026-06-12",status:"pending",created_at:"2026-01-01T00:00:00Z",...change}));
+});
+test("recruitment projections validate opening and applicant scope while omitting extra candidate fields",()=>{
+  const opening=recruitmentOpeningRecord({id:id(4700),title:"Delivery coordinator",status:"open",employment_type:"Full-time",department_id:id(3100),description:"Coordinate delivery reviews.",created_at:"2026-01-01T00:00:00Z",created_by:id(1)});
+  assert.equal(opening.title,"Delivery coordinator");assert.equal(opening.departmentId,id(3100));assert.equal(JSON.stringify(opening).includes(id(1)),false);
+  const applicant=recruitmentApplicantRecord({id:id(4710),opening_id:id(4700),name:"Ruth Candidate",email:"ruth@example.invalid",stage:"screening",created_at:"2026-01-01T00:00:00Z",phone:"PRIVATE",notes:"PRIVATE",resume_media_file_id:id(4711)},id(4700));
+  assert.deepEqual(applicant,{id:id(4710),openingId:id(4700),name:"Ruth Candidate",email:"ruth@example.invalid",stage:"screening",createdAt:"2026-01-01T00:00:00Z"});
+  for(const fields of [{opening_id:id(4701)},{name:""},{email:"invalid"},{stage:""},{name:"x".repeat(201)}])assert.throws(()=>recruitmentApplicantRecord({id:id(4710),opening_id:id(4700),name:"Ruth Candidate",email:"ruth@example.invalid",stage:"screening",...fields},id(4700)));
+  for(const fields of [{title:""},{status:""},{department_id:"bad"},{description:"x".repeat(5001)}])assert.throws(()=>recruitmentOpeningRecord({id:id(4700),title:"Delivery coordinator",status:"open",...fields}));
 });
 test("internal membership is current and actor-bound even when a global communication permission exists",()=>{
   const member={conversation_id:id(3600),profile_id:id(3),left_at:null};

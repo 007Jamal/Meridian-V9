@@ -41,6 +41,16 @@ export function leaveRecord(value: unknown) {
   if (!leaveType || !status || startDate > endDate) throw new Error("Leave record unavailable");
   return { id: id(record.id), profileId: id(record.profile_id), leaveType, startDate, endDate, status, createdAt: optionalTimestamp(record.created_at) };
 }
+export function recruitmentOpeningRecord(value: unknown) {
+  const record = row(value), title = boundedText(record.title, 160, true)!.trim(), status = boundedText(record.status, 80, true)!.trim();
+  if (!title || !status) throw new Error("Recruitment opening unavailable");
+  return { id: id(record.id), title, status, employmentType: boundedText(record.employment_type, 80), departmentId: optionalId(record.department_id), description: boundedText(record.description, 5000), createdAt: optionalTimestamp(record.created_at) };
+}
+export function recruitmentApplicantRecord(value: unknown, openingId: string) {
+  id(openingId); const record = row(value), name = boundedText(record.name, 200, true)!.trim(), email = boundedText(record.email, 254, true)!.trim(), stage = boundedText(record.stage, 80, true)!.trim();
+  if (record.opening_id !== openingId || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !stage) throw new Error("Recruitment applicant unavailable");
+  return { id: id(record.id), openingId, name, email, stage, createdAt: optionalTimestamp(record.created_at) };
+}
 export function ownMembershipIds(value: unknown[], actorId: string, key: "conversation_id" | "channel_id") {
   id(actorId); const ids = value.map(value => { const record = row(value); if (record.profile_id !== actorId || record.left_at !== null) throw new Error("Current membership required"); return id(record[key]); });
   if (new Set(ids).size !== ids.length) throw new Error("Ambiguous membership"); return ids;
