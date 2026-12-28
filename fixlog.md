@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 87 — Reconcile the dependency lockfile finding
+
+### BUILD-074 — Close the stale Next.js installation gap
+
+- **Before:** the implementation blueprint reported that the package manifest pinned Next.js 16.3.8 while the lockfile contained 16.2.10, and described the README install instructions as unsynchronized.
+- **Plan:** compare the current manifest and lockfile directly, inspect the README setup directions, and confirm recent CI performs a clean `npm ci --include=optional` install.
+- **Result:** `VERIFIED`. Both files pin Next.js 16.3.8, README specifies Node 22/npm 10.9.2 and the optional-dependency clean install, and the latest GitHub Actions run passes `npm ci --include=optional --no-audit --no-fund`. No dependency files needed changing. Keep this closed unless a later manifest update changes the dependency graph.
+
 ## Phase 86 — Match HR review context to recorded status
 
 ### BUILD-073 — Avoid onboarding review for active records
