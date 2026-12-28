@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 120 — Make legal draft review explicit for administrators
+
+### BUILD-107 — Surface the supplied indemnification text without activating it
+
+- **Before:** the public Terms draft named indemnification as a topic but did not expose the supplied clause or give an internal reviewer a clear checklist. The source document itself identifies the text as a template requiring customization and qualified legal review; jurisdiction, dates and contacts still contain placeholders.
+- **Plan:** add a `settings.manage`-gated, read-only Admin legal review page with the exact source indemnification draft, Terms and Privacy review checkpoints, and a visible unapproved status. Keep public copy draft-only and add an offline browser assertion that no write occurs.
+- **Result:** `VERIFIED` locally. `/admin/legal` displays the source clause and outstanding Terms/Privacy checks inside an explicit internal-only, unapproved state. It has no publish or acceptance control. `settings.manage` gates access; the Governance navigation links to the page and the blueprint records its limited status. All 187 unit tests, TypeScript and production build pass, and a focused browser test confirms the clause is visible with no mutation request. The full 100-test browser suite passed immediately before this page was added. No legal text was approved, published or accepted, and no database write was added.
+
 ## Phase 119 — Review invoice and milestone payment amounts safely
 
 ### BUILD-106 — Add exact local checkout review with Paystack still unavailable

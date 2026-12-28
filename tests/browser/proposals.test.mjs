@@ -1337,6 +1337,17 @@ test("Admin settings review lists keys without values and reports read failures"
   assert.deepEqual(writes, []);
 });
 
+test("Admin legal review exposes the supplied indemnification draft without publishing or recording acceptance", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/legal`);
+  await page.getByRole("heading", { name: "Legal document review", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Both documents are unapproved drafts", exact: true }).waitFor();
+  await page.getByText(/You agree to indemnify and hold Meridian Solutions harmless/).waitFor();
+  await page.getByText(/not presented as an active promise/).waitFor();
+  assert.deepEqual(writes, []);
+});
+
 test("Admin SEO review shows stored metadata separately from redirect execution", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => {
