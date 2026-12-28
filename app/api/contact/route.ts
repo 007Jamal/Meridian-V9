@@ -1,7 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { hasDraftNoticeAcknowledgement } from "@/lib/contact-notice-policy";
+import { contactInquiryInsert, hasDraftNoticeAcknowledgement } from "@/lib/contact-notice-policy";
 
 const MAX_LENGTHS = {
   name: 120,
@@ -83,20 +83,16 @@ export async function POST(request: Request) {
 
     const { data: inquiry, error } = await supabase
       .from("inquiries")
-      .insert({
+      .insert(contactInquiryInsert({
         name,
         email,
-        business_name: business || null,
-        service_interest: what || null,
-        budget_range: budget || null,
-        timeline: timeline || null,
-        message: more || null,
-        referral_source: hear || null,
-        submitter_ip: ip,
-        status: "new",
-        terms_accepted_at: null,
-        privacy_accepted_at: null,
-      })
+        business,
+        what,
+        budget,
+        timeline,
+        more,
+        hear,
+      }))
       .select("id")
       .single();
 

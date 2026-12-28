@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 123 — Stop persisting raw contact IP addresses
+
+### BUILD-110 — Retain transient anti-abuse use without raw inquiry storage
+
+- **Before:** the public contact handler used an IP address transiently for Turnstile and a hashed rate-limit subject, but also wrote the raw address into `inquiries.submitter_ip`. No retained operational use was located in app code; historical rows and retention policy remain unverified.
+- **Plan:** centralize the contact insert projection, omit `submitter_ip`, preserve the hashed rate-limit call and explicit null legal-acceptance timestamps, and add a pure test for the exact persisted fields. Do not query or update historical records.
+- **Result:** `VERIFIED`. The exact insert projection excludes `submitter_ip`; unit tests (192/192), TypeScript, production build and the focused contact browser flow passed. Turnstile and hashed rate limiting continue to use the address transiently. Historical rows were not inspected or modified.
+
 ## Phase 122 — Make notification dispatch claims and configuration visible
 
 ### BUILD-109 — Guard provider sends and display binding readiness
