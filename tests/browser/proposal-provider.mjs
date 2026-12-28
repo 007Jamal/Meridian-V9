@@ -71,6 +71,7 @@ const adminAuditEvent={id:ref(4101),action:"project.updated",target_table:"proje
 const adminPermission={key:"projects.edit",name:"Edit projects",domain:"projects",description:"Update project delivery details.",is_sensitive:false,internal:"PERMISSION-PRIVATE-SECRET"};
 const adminGrant={id:ref(4102),user_id:clientId,permission_key:"projects.edit",grant_type:"temporary",scope_type:"project",scope_id:ref(950),starts_at:timestamp,expires_at:null,revoked_at:null,reason:"Assigned delivery support.",created_at:timestamp,internal:"GRANT-PRIVATE-SECRET"};
 const financePayment={id:ref(880),amount:"9007199254740993.01",currency:"NGN",status:"success",provider:"paystack",provider_reference:"FINANCE-REFERENCE-SECRET",paid_at:timestamp,created_at:timestamp};
+const adminRefund={id:ref(883),payment_id:financePayment.id,amount:"2500.00",currency:"NGN",status:"pending_approval",reason:"Duplicate charge review",created_at:timestamp,approved_at:null,processed_at:null,requested_by:"REFUND-REQUESTER-SECRET",approved_by:"REFUND-APPROVER-SECRET",provider_reference:"REFUND-PROVIDER-SECRET"};
 const clientNotifications = [notification,
  {...notification,id:ref(1801),title:"Action needed",priority:"urgent",body:"Review your account update.",action_url:"javascript:alert(1)",read_at:null},
  {...notification,id:ref(1802),recipient_id:ref(4),title:"FOREIGN-NOTIFICATION-SECRET",read_at:null},
@@ -393,7 +394,11 @@ globalThis.fetch = async (input, init) => {
     if(url.searchParams.get("invoice_id")==="eq.00000000-0000-4000-8000-000000000800")return response([]);
     return response({code:"42501",message:"permission denied for table payments"},403);
   }
-  if(url.pathname==="/rest/v1/refunds")return response({message:"Offline refund queue unavailable"},503);
+  if(url.pathname==="/rest/v1/refunds"){
+    if(url.searchParams.get("offset")==="25")return response({message:"Offline Admin refunds unavailable"},503);
+    if(url.searchParams.get("select")?.includes("provider_reference"))return response({message:"Offline Finance refund overview unavailable"},503);
+    return response([adminRefund]);
+  }
   if(url.pathname==="/rest/v1/expenses")return response([{id:ref(881),amount:0.1,currency:"NGN",status:"pending",category:"hosting",created_at:timestamp}]);
   if(url.pathname==="/rest/v1/financial_adjustments")return response([{id:ref(882),amount:"12.50",currency:"USD",status:"recorded",adjustment_type:"credit",created_at:timestamp}]);
   if (url.pathname === "/rest/v1/inquiries") {

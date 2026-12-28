@@ -1304,6 +1304,24 @@ test("Admin payment register shows recorded data and processing gaps without set
   assert.equal(await clientPage.getByRole("region", { name: "Payment records" }).count(), 0);
 });
 
+test("Admin refund register shows review context but cannot approve, process or expose provider evidence", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/refunds`);
+  await page.getByRole("heading", { name: "Refund requests", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Refund processing is not connected", exact: true }).waitFor();
+  await page.getByText("NGN 2,500.00", { exact: true }).waitFor();
+  await page.getByText("Duplicate charge review", { exact: true }).waitFor();
+  const html = await page.content();
+  for (const secret of ["REFUND-REQUESTER-SECRET", "REFUND-APPROVER-SECRET", "REFUND-PROVIDER-SECRET"]) assert.equal(html.includes(secret), false);
+  await page.goto(`${origin}/admin/refunds?page=2`);
+  await page.getByRole("alert").filter({ hasText: "this is not an empty queue" }).waitFor();
+  assert.deepEqual(writes, []);
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await clientPage.goto(`${origin}/admin/refunds`);
+  assert.equal(await clientPage.getByRole("region", { name: "Refund request records" }).count(), 0);
+});
+
 test("Admin invoice views preserve decimal strings and distinguish query errors from empty histories", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

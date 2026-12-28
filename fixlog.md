@@ -53,6 +53,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a finance-view-gated, bounded payment register using recovered columns only; preserve exact amount handling, omit provider references/metadata/failure text, show payment-processing gaps, and test denied access, query failures and zero writes offline.
 - **Result:** `VERIFIED` locally. `/admin/payments` requires `finance.view`, bounds reads to 25 rows plus a sentinel, preserves only recovered payment fields, displays exact decimal strings, and omits provider references, metadata and failure text. The page distinguishes unavailable from empty, labels processing and settlement as unverified, and sends no writes. The 145-unit-test suite, production build and focused offline browser regression pass; the browser check covers client denial, privacy projection and query failure. No SQL, provider or payment records changed. Signed webhooks, idempotency, actual settlement, receipts, refunds and reconciliation remain open.
 
+## Phase 94 — Add the Admin refund review register structure
+
+### BUILD-081 — Keep refund evidence separate from refund processing
+
+- **Before:** Admin Finance showed a bounded refund summary but no dedicated refund review route. The recovered schema includes request reason, payment ID, amount/currency, status and approval/processing timestamps. Provider refund and audit guarantees are not verified.
+- **Plan:** add a finance-view-gated bounded read register from those columns; omit provider references and internal reviewer IDs; distinguish unavailable from empty; add offline privacy/no-write/pagination coverage and explicit no-processing guidance.
+- **Result:** `VERIFIED` locally. `/admin/refunds` requires `finance.view`, pages 25 records plus a sentinel, shows exact amount/currency, reason and recorded timestamps, and omits provider references and reviewer IDs. It distinguishes read failure from empty, explicitly disables approval/provider processing, and sends no writes. All 147 unit tests, the production build and the focused offline browser regression pass; the browser check covers client denial, query failure and data privacy. No SQL, approval, refund or provider transaction occurred. Actual approval audit, settlement and reconciliation remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap
