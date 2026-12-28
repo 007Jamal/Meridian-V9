@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 143 — Link HR records to the training register
+
+### FIXLOG-003 — Use the focused training workspace from employee details
+
+- **Before:** employee details linked to the general Resource Center even after the dedicated training register was added.
+- **Plan:** change the HR detail link to the permission-gated training register and add a focused browser assertion. Preserve resource audience checks and avoid implying person-specific assignments or completion.
+- **Result:** `VERIFIED` locally. Employee detail now opens `/admin/training`; the focused HR browser regression asserts the route and passes alongside the training-register regression. The 211 unit tests, TypeScript and production build pass. No HR data or acknowledgement state is changed.
+
 ## Phase 142 — Add a dedicated training register
 
 ### BUILD-127 — Separate training resources from the general knowledge list

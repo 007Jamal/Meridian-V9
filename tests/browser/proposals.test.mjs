@@ -1948,6 +1948,7 @@ test("people and HR records are paginated and preserve separate directory, relat
   assert.equal(await page.getByRole("region",{name:"Employee records records"}).getByRole("link").count(),25);
   await page.goto(`${origin}/admin/hr/employees/00000000-0000-4000-8000-000000003300`);
   await page.getByRole("heading",{name:"Lifecycle record",exact:true}).waitFor();
+  assert.equal(await page.getByRole("link",{name:"Open training resources",exact:true}).getAttribute("href"),"/admin/training");
   assert.equal((await page.content()).includes("HR-PAYROLL-SECRET"),false);
   await page.goto(`${origin}/admin/hr/contractors/00000000-0000-4000-8000-000000003400`);
   await page.getByText("Project delivery engagement",{exact:true}).waitFor();

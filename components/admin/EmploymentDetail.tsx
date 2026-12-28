@@ -29,7 +29,7 @@ export default async function EmploymentDetail({ id, kind }: { id: string; kind:
       <section className="rounded-2xl border border-line bg-white p-5 sm:p-7">
         <h2 className="font-serif text-2xl">Training and resource records</h2>
         <p className="mt-3 text-sm leading-7 text-gray">Review the applicable versioned training or policy resources and their stored acknowledgements. This HR record does not prove that a training item was completed.</p>
-        <Link href="/admin/resources" className="mt-5 inline-flex text-sm font-semibold text-accent">Open training and policy resources</Link>
+        <Link href="/admin/training" className="mt-5 inline-flex text-sm font-semibold text-accent">Open training resources</Link>
       </section>
     </div>
   </AdminShell>;
