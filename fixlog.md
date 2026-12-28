@@ -77,6 +77,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a bounded `finance.view` register for tax identity, code, jurisdiction, raw rate/status and linked IDs; omit monetary values and avoid formatting the rate as a percent; show read failures separately and test privacy/no writes offline.
 - **Result:** `VERIFIED` locally. `/admin/tax` requires `finance.view`, pages bounded tax records, and projects only name/code/jurisdiction/raw safely represented rate/status/dates/linked IDs. Taxable and tax amounts are omitted because currency is absent; raw rates receive no assumed percent unit. The route distinguishes read failure from empty and sends no writes. All 152 unit tests, the production build and focused offline browser regression pass; the browser test verifies amount omission, privacy, failure state, client denial and zero writes. No SQL or tax records changed. Tax rules, calculation, filing, currency source and reporting remain open.
 
+## Phase 97 — Prepare referral program terms without activating a guessed policy
+
+### BUILD-084 — Make missing referral decisions explicit
+
+- **Before:** the Client Portal displayed historical commission records but did not clearly state that sharing is inactive. The architecture does not define eligibility, attribution, reward/currency, payout, exclusions or participant terms.
+- **Plan:** add a `finance.manage`-gated, local-only Admin preparation screen that requires all six business decisions; add Client inactive-state messaging; verify local review, disabled activation, client access denial and zero writes.
+- **Result:** `VERIFIED` locally. `/admin/referrals/program` is gated by `finance.manage` and collects six required business decisions in browser memory only. Its review state clearly says terms are not saved, approved or activated, and the activation button is disabled. The Client Portal now labels referral sharing inactive while preserving the own-record view. All 154 unit tests, production build and two focused offline browser regressions pass; tests cover no writes and Client denial. No SQL, terms, referral code or commission record changed. Approved program terms, attribution, code generation, calculation, payout and provider acceptance remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap

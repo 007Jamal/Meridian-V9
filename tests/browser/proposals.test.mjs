@@ -1452,6 +1452,7 @@ test("payment return checks validate ownership and invoice membership without tr
 test("referrals are account-owned and paginated without invented currency or referred-client access", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/referrals`);
+  await page.getByRole("heading", { name: "Referral sharing is not active", exact: true }).waitFor();
   assert.equal(await page.getByRole("region", { name: "Your referral records" }).getByRole("link").count(), 25);
   await page.getByRole("navigation", { name: "Referral pages" }).getByRole("link", { name: "Next", exact: true }).click();
   await page.waitForURL(/page=2/);
@@ -1465,6 +1466,24 @@ test("referrals are account-owned and paginated without invented currency or ref
   await page.getByRole("alert").filter({ hasText: "Referral unavailable" }).waitFor();
   await page.goto(`${origin}/portal/referrals?page=3`);
   await page.getByRole("alert").filter({ hasText: "Referrals unavailable" }).waitFor();
+});
+
+test("Admin referral program terms stay local until business rules are approved", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/referrals/program`);
+  await page.getByRole("heading", { name: "Referral program preparation", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Program currently inactive", exact: true }).waitFor();
+  const fields = page.getByRole("textbox");
+  assert.equal(await fields.count(), 6);
+  for (let index = 0; index < 6; index++) await fields.nth(index).fill(`Owner supplied approved decision ${index + 1}.`);
+  await page.getByRole("button", { name: "Review program terms", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "not been saved, approved, published or activated" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save and activate unavailable", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await clientPage.goto(`${origin}/admin/referrals/program`);
+  assert.equal(await clientPage.getByRole("heading", { name: "Program currently inactive", exact: true }).count(), 0);
 });
 
 test("Admin referral register enforces finance access, bounds rows and omits unverified payout amounts", async t => {
