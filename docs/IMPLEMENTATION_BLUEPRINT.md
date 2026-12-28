@@ -34,6 +34,8 @@ Admin navigation now links directly to permission requests, the catalog and gran
 
 An incident response preparation workspace now gives Minor/Major/Critical severity guidance and response checkpoints. It clearly says records are not persisted because the recovered schema has no confirmed incident entity. **This increment has not yet been tested or built.** Incident transactions, responder notification, retention, backup inventory and restore drills remain open.
 
+Privacy request preparation now lists common request categories and identity/scope/legal-hold/completion checkpoints without collecting personal details or persisting a request. It exposes the missing schema and retention workflow. **This increment has not yet been tested or built.** Supplied legal content and operational/legal acceptance remain required.
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.

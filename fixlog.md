@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 29 — Privacy request preparation
+
+### BUILD-016 — Add unsaved privacy request workspace
+
+- **Before:** public privacy terms exist as placeholder text, and no privacy request or retention table is present in recovered API metadata.
+- **Plan:** provide a permission-gated preparation guide for common privacy request types and verification/retention checkpoints; collect no personal details and persist nothing.
+- **Result:** `APPLIED`, preparation only. Added an unsaved request guide and disabled submission. No personal information is collected. Tests/build not run. Actual policy text, legal review, request schema, identity proofing, deadlines, legal hold, retention and completion evidence remain open.
+
+---
+
 ## Phase 28 — Incident response preparation
 
 ### BUILD-015 — Add unsaved incident readiness workspace
