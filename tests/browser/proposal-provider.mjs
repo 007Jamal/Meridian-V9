@@ -192,8 +192,14 @@ globalThis.fetch = async (input, init) => {
     ...["staff.view","communication.view","resources.view"].map(permission_key=>({role_key:"staff",permission_key})),
     {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"content.view"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
   ],url.searchParams));
-  if(url.pathname==="/rest/v1/blog_posts")return response({message:"Offline blog sitemap unavailable"},503);
-  if(url.pathname==="/rest/v1/portfolio_projects")return response({message:"Offline portfolio sitemap unavailable"},503);
+  if(url.pathname==="/rest/v1/blog_posts"){
+    if(url.searchParams.has("status")||url.searchParams.get("offset")==="50")return response({message:"Offline published blog unavailable"},503);
+    return response(communicationPage([{id:ref(4400),title:"Planning a useful client portal",slug:"planning-a-useful-client-portal",status:"draft",published_at:null,updated_at:timestamp,body:"BLOG-PRIVATE-BODY-SECRET"}],url.searchParams));
+  }
+  if(url.pathname==="/rest/v1/portfolio_projects"){
+    if(url.searchParams.has("status")||url.searchParams.get("offset")==="50")return response({message:"Offline public portfolio unavailable"},503);
+    return response(communicationPage([{id:ref(4401),title:"Clinic booking concept",slug:"clinic-booking-concept",status:"draft",project_type:"concept",display_order:1,client_name:"PORTFOLIO-PRIVATE-CLIENT-SECRET"}],url.searchParams));
+  }
   if(url.pathname==="/rest/v1/permission_requests"){
     const id=url.searchParams.get("id")?.slice(3);
     const records=[
@@ -215,6 +221,22 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/seo_redirects"){
     return response(communicationPage(url.searchParams.get("offset")==="50"?[]:[{id:ref(4301),source_path:"/legacy-services",destination_path:"/services",status_code:301,is_active:false,reason:"Historical route review",updated_at:timestamp,private_notes:"SEO-REDIRECT-PRIVATE-SECRET"}],url.searchParams));
+  }
+  if(url.pathname==="/rest/v1/faqs"){
+    if(url.searchParams.get("offset")==="50")return response({message:"Offline FAQ register unavailable"},503);
+    return response(communicationPage([{id:ref(4402),question:"How do project reviews work?",category:"Delivery",status:"draft",featured:false,display_order:2,updated_at:timestamp,internal_notes:"FAQ-PRIVATE-SECRET"}],url.searchParams));
+  }
+  if(url.pathname==="/rest/v1/services"){
+    if(url.searchParams.get("offset")==="50")return response({message:"Offline service register unavailable"},503);
+    return response(communicationPage([{id:ref(4403),name:"Custom workflow systems",slug:"custom-workflow-systems",is_active:true,is_coming_soon:false,order_index:1,internal_cost:"SERVICE-PRIVATE-SECRET"}],url.searchParams));
+  }
+  if(url.pathname==="/rest/v1/testimonials"){
+    if(url.searchParams.get("offset")==="50")return response({message:"Offline testimonial register unavailable"},503);
+    return response(communicationPage([{id:ref(4404),client_name:"A client",status:"draft",created_at:timestamp,consent_reference:"TESTIMONIAL-CONSENT-SECRET"}],url.searchParams));
+  }
+  if(url.pathname==="/rest/v1/team_profiles"){
+    if(url.searchParams.get("offset")==="50")return response({message:"Offline team register unavailable"},503);
+    return response(communicationPage([{id:ref(4405),name:"Ada Example",title:"Product Designer",is_published:false,hr_note:"TEAM-HR-PRIVATE-SECRET"}],url.searchParams));
   }
   if(url.pathname==="/rest/v1/employee_records"||url.pathname==="/rest/v1/contractor_engagements"){
     if(url.searchParams.get("offset")==="50")return response({message:"Offline HR unavailable"},503);

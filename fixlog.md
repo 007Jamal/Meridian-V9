@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 79 — Verify Admin CMS register boundaries
+
+### BUILD-066 — Cover bounded content lists and private-field omission
+
+- **Before:** the six FAQ, Blog, Services, Portfolio, Team and Testimonials registers had local preparation screens, but no single browser regression proved that their read-only lists rendered with the private fields omitted or that a failed content query stayed visible.
+- **Plan:** add offline fixtures for each list, include fixture-only private data, verify the expected record and preparation link for each content area, force a second-page FAQ read error, and assert no mutation requests. Keep public publication and consent evidence separate.
+- **Result:** `VERIFIED`, offline coverage only. The six-list regression passes; the Blog/Portfolio/Team/Testimonial/Service/FAQ draft checks and public sitemap failure check pass alongside it. Fixture-only blog bodies, client names, service costs, HR notes, consent references and FAQ notes stay out of rendered lists. No content was saved or published; live RLS, public CMS source mapping, consent, approval and cache behavior remain open.
+
 ## Phase 78 — Verify stored SEO review boundaries
 
 ### BUILD-065 — Cover SEO metadata and redirect states independently

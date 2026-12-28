@@ -1108,6 +1108,31 @@ test("Admin SEO review shows stored metadata separately from redirect execution"
   assert.deepEqual(writes, []);
 });
 
+test("Admin CMS registers stay read only and omit private fixture fields", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  const pages = [
+    ["/admin/faqs", "FAQs", "How do project reviews work?", "Prepare an FAQ draft", "FAQ-PRIVATE-SECRET"],
+    ["/admin/blog", "Blog", "Planning a useful client portal", "Prepare article draft", "BLOG-PRIVATE-BODY-SECRET"],
+    ["/admin/services", "Services", "Custom workflow systems", "Prepare service draft", "SERVICE-PRIVATE-SECRET"],
+    ["/admin/portfolio", "Portfolio", "Clinic booking concept", "Prepare portfolio entry", "PORTFOLIO-PRIVATE-CLIENT-SECRET"],
+    ["/admin/team", "Team", "Ada Example", "Prepare public profile", "TEAM-HR-PRIVATE-SECRET"],
+    ["/admin/testimonials", "Testimonials", "A client", "Prepare testimonial", "TESTIMONIAL-CONSENT-SECRET"],
+  ];
+  for (const [path, heading, record, action, secret] of pages) {
+    await page.goto(`${origin}${path}`);
+    await page.getByRole("heading", { name: heading, exact: true }).waitFor();
+    await page.getByText(record, { exact: true }).waitFor();
+    await page.getByRole("link", { name: action, exact: true }).waitFor();
+    assert.equal((await page.content()).includes(secret), false, `${heading} should not render private fixture data`);
+  }
+  await page.goto(`${origin}/admin/faqs?page=2`);
+  await page.getByRole("alert").filter({ hasText: "Records could not be loaded" }).waitFor();
+  assert.deepEqual(writes, []);
+});
+
 test("employee and contractor lifecycle reviews stay local and preserve their distinct checkpoints", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
