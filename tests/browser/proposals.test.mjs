@@ -901,6 +901,22 @@ test("PM cover plan is limited to current references and cannot change project a
   assert.deepEqual(writes, []);
 });
 
+test("Admin change response preparation keeps client and internal drafts separate without saving", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950?tab=changes`);
+  await page.getByRole("heading", { name: "Add reporting screen", exact: true }).waitFor();
+  assert.equal((await page.content()).includes("CHANGE-PRIVATE-SECRET"), false);
+  assert.equal((await page.content()).includes("9007199254740999.99"), false);
+  await page.getByLabel("Client explanation", { exact: true }).fill("Please share two example report fields so we can review the request.");
+  await page.getByLabel("Internal rationale", { exact: true }).fill("The requested output may change estimated work and needs analysis.");
+  await page.getByLabel("Next action", { exact: true }).fill("Request sample fields from the client.");
+  await page.getByRole("button", { name: "Review response draft", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "No response or delivery decision was saved" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save or send response unavailable", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("new Admin structure does not expose client-accessible records or hide provider failures",async t=>{
   const clientPage=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
   for(const path of ["/admin/commercial","/admin/agreements","/admin/agreements/new","/admin/activations/review?agreement=00000000-0000-4000-8000-000000000900","/admin/projects/00000000-0000-4000-8000-000000000950"]){

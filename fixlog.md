@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 130 — Prepare project change responses locally
+
+### BUILD-117 — Separate client explanation, internal rationale and next action
+
+- **Before:** the Admin project Changes tab only displayed bounded requests and any prior client response. Managers had no structured preparation space for explaining a request and identifying the next step. Direct approval, changed scope/cost/timing or client notification would exceed the approved local-only preparation boundary.
+- **Plan:** offer response preparation against only the current verified project request page; validate request membership and bounded response fields; separate client and internal text; keep save/send and all delivery/financial decisions disabled. Add pure and offline browser coverage and update blueprint/structure docs. Do not change SQL or call providers.
+- **Result:** `VERIFIED` locally. `/admin/projects/[id]?tab=changes` prepares only against the current verified page and stores nothing; the review keeps the client explanation distinct from internal rationale and next action. Policy checks reject foreign request IDs, malformed decisions, incomplete text and duplicate request inputs. The focused offline browser test confirms request-internal notes and cost fields are omitted, save/send is disabled and no writes occur. All 200 unit tests, TypeScript, production build and the focused browser test pass. No SQL, live database, provider or project mutation occurred. Durable decision and communication workflow remains open.
+
 ## Phase 124 — Expand referral term preparation coverage
 
 ### BUILD-111 — Capture each required referral decision separately
