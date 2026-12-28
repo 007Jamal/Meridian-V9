@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AiProviderError, aiContextAllowed, evaluateAiUsage, providerCredentialReady, readBoundedJson, tokenCount, validMessages } from "../lib/ai/provider-core.ts";
+import { AiProviderError, aiContextAllowed, evaluateAiUsage, prepareAiUsagePolicy, providerCredentialReady, readBoundedJson, tokenCount, validMessages } from "../lib/ai/provider-core.ts";
 
 test("AI input validation enforces role, message count, per-message and total bounds", () => {
   assert.equal(validMessages([{ role: "user", content: " hello " }]), true);
@@ -105,4 +105,20 @@ test("internal AI context requires an internal role, explicit permission and mat
   assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "finance", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), false);
   assert.equal(aiContextAllowed("internal", { ...staff, permissions: null }, contextRecord({ visibility: "internal", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), false);
   assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "internal", internalVisible: "true", ownerProfileId: null, departmentId: "dept-a" })), false);
+});
+
+test("AI usage policy preparation normalizes provider currency and converts balance age", () => {
+  assert.deepEqual(prepareAiUsagePolicy({ currency: " ngn ", userDailyTokenLimit: "1000", conversationTokenLimit: "4000", warningBalanceMinor: "5000", criticalBalanceMinor: "1000", balanceMaxAgeMinutes: "15" }), {
+    ok: true,
+    policy: { currency: "NGN", userDailyTokenLimit: 1000, conversationTokenLimit: 4000, warningBalanceMinor: 5000, criticalBalanceMinor: 1000, balanceMaxAgeMs: 900_000 },
+  });
+});
+
+test("AI usage policy preparation rejects invalid currency, fractional limits and reversed thresholds", () => {
+  const valid = { currency: "USD", userDailyTokenLimit: "1000", conversationTokenLimit: "4000", warningBalanceMinor: "5000", criticalBalanceMinor: "1000", balanceMaxAgeMinutes: "15" };
+  assert.equal(prepareAiUsagePolicy({ ...valid, currency: "US" }).ok, false);
+  assert.equal(prepareAiUsagePolicy({ ...valid, userDailyTokenLimit: "1000.5" }).ok, false);
+  assert.equal(prepareAiUsagePolicy({ ...valid, warningBalanceMinor: "" }).ok, false);
+  assert.equal(prepareAiUsagePolicy({ ...valid, warningBalanceMinor: "500", criticalBalanceMinor: "1000" }).ok, false);
+  assert.equal(prepareAiUsagePolicy({ ...valid, balanceMaxAgeMinutes: "999999999999999999" }).ok, false);
 });

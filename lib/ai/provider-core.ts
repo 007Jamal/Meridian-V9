@@ -116,6 +116,32 @@ export function evaluateAiUsage(input: AiUsageGateInput): AiUsageGateDecision {
   return { allowed: true, status: balance.amountMinor <= policy.warningBalanceMinor ? "warning" : "normal" };
 }
 
+export type AiUsagePolicyDraft = {
+  currency: string;
+  userDailyTokenLimit: number;
+  conversationTokenLimit: number;
+  warningBalanceMinor: number;
+  criticalBalanceMinor: number;
+  balanceMaxAgeMs: number;
+};
+
+export function prepareAiUsagePolicy(input: { currency: string; userDailyTokenLimit: string; conversationTokenLimit: string; warningBalanceMinor: string; criticalBalanceMinor: string; balanceMaxAgeMinutes: string }): { ok: true; policy: AiUsagePolicyDraft } | { ok: false; error: string } {
+  const currency = input.currency.trim().toUpperCase();
+  const values = {
+    userDailyTokenLimit: Number(input.userDailyTokenLimit),
+    conversationTokenLimit: Number(input.conversationTokenLimit),
+    warningBalanceMinor: Number(input.warningBalanceMinor),
+    criticalBalanceMinor: Number(input.criticalBalanceMinor),
+    balanceMaxAgeMinutes: Number(input.balanceMaxAgeMinutes),
+  };
+  if (!/^[A-Z]{3}$/.test(currency)) return { ok: false, error: "Enter a three-letter currency code from the provider configuration." };
+  if (!positiveSafeInteger(values.userDailyTokenLimit) || !positiveSafeInteger(values.conversationTokenLimit)) return { ok: false, error: "Daily and conversation token limits must be positive whole numbers." };
+  if (!input.warningBalanceMinor.trim() || !input.criticalBalanceMinor.trim()) return { ok: false, error: "Enter both balance thresholds in provider minor units." };
+  if (!nonnegativeSafeInteger(values.warningBalanceMinor) || !nonnegativeSafeInteger(values.criticalBalanceMinor) || values.warningBalanceMinor < values.criticalBalanceMinor) return { ok: false, error: "Balance thresholds must be non-negative whole minor units, with warning at or above critical." };
+  if (!positiveSafeInteger(values.balanceMaxAgeMinutes) || !Number.isSafeInteger(values.balanceMaxAgeMinutes * 60_000)) return { ok: false, error: "Balance evidence age must be a positive whole number of minutes." };
+  return { ok: true, policy: { currency, userDailyTokenLimit: values.userDailyTokenLimit, conversationTokenLimit: values.conversationTokenLimit, warningBalanceMinor: values.warningBalanceMinor, criticalBalanceMinor: values.criticalBalanceMinor, balanceMaxAgeMs: values.balanceMaxAgeMinutes * 60_000 } };
+}
+
 export type AiContextAudience = "public" | "client" | "internal";
 export type AiContextActor = {
   profileId: string | null;
