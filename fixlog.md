@@ -29,6 +29,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** update the coverage matrix to record the implemented preparation screens and state the remaining gaps precisely: no durable incident register, responder notification, backup inventory, restore execution or measured recovery evidence. Keep all preparation local-only and make no database changes.
 - **Result:** `VERIFIED` by source inspection and focused tests. The coverage row now links the existing screens and accurately records their local-only behavior. Both incident/recovery browser cases and all three recovery policy tests pass. No application behavior or database state changed; durable incident, backup and recovery evidence remains open.
 
+## Phase 127 — Reconcile stale blueprint coverage claims
+
+### BUILD-114 — Match the route and delivery status to V9 source
+
+- **Before:** several blueprint rows and route instructions stated that V9 lacked client/admin commercial screens, password/Google/recovery auth, project detail, a test suite and CI even though source contains those routes and workflows.
+- **Plan:** inspect the referenced routes, auth actions, package scripts, CI workflow and migration inventory; rewrite only claims contradicted by current source and distinguish local/offline coverage from end-to-end or staging acceptance. No application or database changes.
+- **Result:** `VERIFIED` by source inspection. The coverage matrix and route plan now acknowledge existing lifecycle review screens, password/email-link/configured Google sign-in, recovery/invite routes, the project detail workspace, tests and GitHub Actions. They distinguish that source from complete transactional lifecycle, provider configuration acceptance, durable writes, production migration release and staging proof. `git diff --check` passes; no application or database behavior changed.
+
 ## Phase 123 — Stop persisting raw contact IP addresses
 
 ### BUILD-110 — Retain transient anti-abuse use without raw inquiry storage
