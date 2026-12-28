@@ -47,6 +47,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add distinct employee/contractor checklists, keep access, project assignment, training and finance steps separate, and make selected checkpoints explicitly unsaved.
 - **Result:** `APPLIED`, local preparation only. Employee and contractor records now present stage-specific checkpoints and a review step that cannot persist evidence or mutate status/access/assignment. Tests/build not run. HR workflows, due dates, evidence, approvals and enforcement remain open.
 
+## Phase 37 — Notification record detail
+
+### BUILD-024 — Add exact notification review route
+
+- **Before:** the Admin notification list linked each row to `/admin/notifications/[id]`, but that detail route did not exist.
+- **Plan:** add an exact UUID-validated, permission-gated detail read using known notification columns; distinguish recipient read/dismiss state from delivery evidence.
+- **Result:** `APPLIED`, read only. Added exact-record loading and `/admin/notifications/[id]`. It shows content, recipient ID, timestamps and explicitly says provider delivery is unverified. Tests/build not run; notification delivery attempts, provider status and retry operations remain open.
+
 ## Phase 31 — Safe settings review
 
 ### BUILD-018 — Stop rendering raw setting values
