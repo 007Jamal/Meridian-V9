@@ -3,7 +3,19 @@
 Every fix is logged **before** the change (problem + evidence) and **after** the change
 (result + how it was verified). Newest phase first.
 
-Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
+Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
+
+## Current integration gate
+
+Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
+
+## Phase 138 — Reconcile stale database remediation items
+
+### FIXLOG-001 — Retire unsafe grant and role-promotion instructions
+
+- **Before:** the legacy open-item table directed operators to execute the broad `0000_restore_standard_grants.sql` candidate and set an owner profile to the older `founder` role. The migration review documents that the grant candidate exposes all public tables, routines and sequences to `anon`, and the approved role amendment uses `super_admin`.
+- **Plan:** keep the historical IDs for traceability, mark the unsafe actions as superseded, and replace the open list with current evidence requirements. Do not execute SQL, alter roles or claim new live verification.
+- **Result:** `VERIFIED` by repository review. `OPEN-003b` and `OPEN-003c` are marked `STALE—DO NOT RUN`; the remaining items call for current staged evidence before schema changes. Cross-checks against `supabase/MIGRATION_REVIEW.md` and `docs/V9_RECONCILIATION.md` agree. No database or account was changed.
 
 ## Phase 137 — Prepare proposal change responses without reissuing terms
 
@@ -1501,7 +1513,7 @@ These are the "before you write a migration" artifacts requested in the revised 
 
 ## Phase 7 — Database privileges (BLOCKER found by live audit)
 
-### DB-003 — `service_role` and parts of `anon` have no table privileges
+### DB-003 — `service_role` and parts of `anon` have no table privileges (historical candidate; do not execute)
 
 - **Before (verified live, service-role + anon keys):**
   - service_role: **403 permission denied** on `profiles, projects, invoices, notifications,
@@ -1513,19 +1525,24 @@ These are the "before you write a migration" artifacts requested in the revised 
 - **Impact:** service-role routes (contact submissions, notification dispatch, AI settings)
   fail; the public blog renders empty; admin content pages error.
 - **Cause:** objects in `public` were created without Supabase's standard default privileges.
-- **Change:** added `supabase/migrations/0000_restore_standard_grants.sql` — restores standard
-  grants to `anon`/`authenticated`/`service_role` and re-enables EXECUTE on RLS helper
-  functions, with a SECURITY DEFINER audit note.
-- **Result:** `NEEDS-DB` — must be run once in the Supabase SQL editor. This is a **prerequisite
-  for admin access**, because `lib/admin-core.ts` reads `profiles` and `role_permissions`.
+- **Historical change:** added `supabase/migrations/0000_restore_standard_grants.sql`, which
+  grants broad privileges across public tables, routines and sequences.
+- **Superseding result:** `STALE—DO NOT RUN`. Later static review in
+  `supabase/MIGRATION_REVIEW.md` showed this candidate grants `ALL` to `anon`,
+  `authenticated` and `service_role`, including execution of routines whose bodies are
+  unavailable. The earlier service-role 403 observations are historical and do not prove
+  current grants. Recover current object privileges and RLS, then plan narrow grants.
 
-### DB-004 — How to become `founder` / `ceo` (admin)
+### DB-004 — How to become `founder` / `ceo` (legacy instruction; superseded)
 
 - The codebase's admin gate (`lib/admin-core.ts`) checks `profiles.role`:
   `founder` = full access, `ceo` = admin, otherwise `role_permissions` / `permission_grants`.
-- After DB-003, set the role (SQL in `0000_restore_standard_grants.sql`, commented block):
-  `update public.profiles set role = 'founder' where id = (select id from auth.users where email = '…')`.
-- **Result:** `NEEDS-DB` (one-time, user-run).
+- The old one-time SQL suggestion to set `profiles.role = 'founder'` is not approved under
+  the later canonical role amendment. The canonical app roles are `super_admin`, `admin`,
+  `staff` and `client`; protected governance and legacy compatibility still require a
+  verified permission contract.
+- **Superseding result:** `STALE—DO NOT RUN`. This historic entry does not authorize role
+  promotion or self-approved elevation.
 
 ---
 
@@ -1574,21 +1591,23 @@ unverified (needs an inbox).
 
 ---
 
-## Open items (prioritised)
+## Open items (prioritised; live state not rechecked during structure-first work)
+
+`STALE—DO NOT RUN` means the old action is retained only as history; use the replacement requirement in its item. `NEEDS-DB` means current database or staging evidence is required, not that the item is authorized for immediate SQL execution.
 
 | ID | Priority | Item | Status |
 | --- | --- | --- | --- |
-| OPEN-001 | P0 | Successful live magic-link → `/portal` → refresh → sign-out acceptance run | `NEEDS-DB` |
-| OPEN-002 | P0 | Confirm Supabase redirect allow-list contains `https://www.meridiansolutions.agency/auth/callback` **and** `http://localhost:3000/auth/callback` | `NEEDS-DB` |
-| OPEN-003 | P0 | Confirm the live `auth.users` trigger `handle_new_user()` cannot abort signup (the earlier `25P02` / `btrim` class of failure) | `NEEDS-DB` |
-| OPEN-003b | P0 | **Run `supabase/migrations/0000_restore_standard_grants.sql`** (service_role + anon table grants) — currently blocks service-role routes, public blog, and admin access | `NEEDS-DB` |
-| OPEN-003c | P0 | Set `profiles.role = 'founder'` for the owner account to log into `/admin` | `NEEDS-DB` |
-| OPEN-004 | P1 | Reconcile live schema against the revised client-first model (`docs/SCHEMA.md`) and apply `supabase/migrations/` | `NEEDS-DB` |
-| OPEN-005 | P1 | Audit `public.has_permission(text)` (SECURITY DEFINER) and its grants — do not blanket-grant `execute` to `anon` | `NEEDS-DB` |
-| OPEN-006 | P1 | RLS cross-tenant tests (client A cannot read client B) | `NEEDS-DB` |
-| OPEN-007 | P2 | 7 npm advisories from `npm audit` | `OPEN` |
-| OPEN-008 | P2 | Revoke the old broad Resend API key if still active | `OPEN` |
-| OPEN-009 | P2 | Server-side validation layer (Zod) for mutations | `OPEN` |
+| OPEN-001 | P0 | Staging magic-link → `/portal` → refresh → sign-out acceptance run, including exact callback destination | `NEEDS-DB` |
+| OPEN-002 | P0 | Verify the intended Supabase callback allow-list in staging and production configuration | `NEEDS-DB` |
+| OPEN-003 | P0 | Inspect the live `auth.users` trigger definition and verify signup/recovery behavior against the current profile contract | `NEEDS-DB` |
+| OPEN-003b | P0 | Historical broad-grant candidate `supabase/migrations/0000_restore_standard_grants.sql`; recover table/function ownership, grants, definitions and RLS, then design minimum privileges per operation | `STALE—DO NOT RUN` |
+| OPEN-003c | P0 | Historical instruction to assign `profiles.role = 'founder'`; use only the approved `super_admin/admin/staff/client` model and protected, non-self-approved governance after live policy review | `STALE—DO NOT RUN` |
+| OPEN-004 | P1 | Reconcile current live schema and ownership keys against the blueprint; review migration candidates before creating a staged, additive migration plan | `NEEDS-DB` |
+| OPEN-005 | P1 | Recover live `public.has_permission(text)` and helper definitions, ownership, search paths, execute grants and every dependent policy; preserve least privilege | `NEEDS-DB` |
+| OPEN-006 | P1 | Run staged cross-tenant and assignment-scope RLS tests, including revoked relationships and organization membership | `NEEDS-DB` |
+| OPEN-007 | P2 | Recheck current dependency advisories; the old count of seven is historical and has not been refreshed in this pass | `NEEDS-RECHECK` |
+| OPEN-008 | P2 | Confirm whether the historical broad Resend credential is still active; rotate/revoke through secret management if current evidence shows exposure | `NEEDS-OWNER` |
+| OPEN-009 | P2 | Complete server-side validation coverage for remaining mutation routes; use the existing safe parsers where adequate and add a schema library only where it improves coverage | `OPEN` |
 
 ---
 
