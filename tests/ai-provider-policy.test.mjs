@@ -83,6 +83,8 @@ test("public AI may use published public context but no private or unpublished r
   assert.equal(aiContextAllowed("public", contextActor({ profileId: null, role: null }), contextRecord({ visibility: "public", published: true })), true);
   assert.equal(aiContextAllowed("public", contextActor({ profileId: null, role: null }), contextRecord({ visibility: "client", published: true })), false);
   assert.equal(aiContextAllowed("public", contextActor({ profileId: null, role: null }), contextRecord({ visibility: "public", published: false })), false);
+  assert.equal(aiContextAllowed("public", contextActor({ profileId: null, role: null }), contextRecord({ visibility: "public", published: "true" })), false);
+  assert.equal(aiContextAllowed("public", null, contextRecord({ visibility: "public", published: true })), false);
 });
 
 test("client AI context requires client role, client visibility and every recorded owner scope", () => {
@@ -101,4 +103,6 @@ test("internal AI context requires an internal role, explicit permission and mat
   assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "internal", internalVisible: true, ownerProfileId: null, departmentId: "dept-b" })), false);
   assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "hr", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), false);
   assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "finance", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), false);
+  assert.equal(aiContextAllowed("internal", { ...staff, permissions: null }, contextRecord({ visibility: "internal", internalVisible: true, ownerProfileId: null, departmentId: "dept-a" })), false);
+  assert.equal(aiContextAllowed("internal", staff, contextRecord({ visibility: "internal", internalVisible: "true", ownerProfileId: null, departmentId: "dept-a" })), false);
 });

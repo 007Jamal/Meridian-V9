@@ -13,7 +13,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** the AI workstream documented isolation requirements, but there was no reusable policy contract to reject unpublished public content, foreign client records or internal/HR/finance records before context assembly.
 - **Plan:** add a provider-neutral decision function for public, client and internal audiences. Require published public content, explicit client visibility plus every recorded owner/organization/project scope, or internal visibility plus `ai.internal_context` and matching current project/department scope. Exclude HR and finance classifications.
-- **Result:** `APPLIED`, policy contract only. Twelve AI policy cases now cover the audience and scope boundaries within `npm test` (117 total); TypeScript passes and `git diff --check` passes. No context retrieval, database operation or provider request ran. The policy has no API caller; actual source sanitization, current membership evidence, prompt-injection controls and staging isolation acceptance remain open.
+- **Result:** `APPLIED`, policy contract only. Twelve AI policy cases cover audience/scope boundaries and malformed runtime actor/record values within `npm test` (117 total); TypeScript passes and `git diff --check` passes. No context retrieval, database operation or provider request ran. The policy has no API caller; actual source sanitization, current membership evidence, prompt-injection controls and staging isolation acceptance remain open.
 
 ## Phase 50 — Define a fail-closed AI usage gate
 

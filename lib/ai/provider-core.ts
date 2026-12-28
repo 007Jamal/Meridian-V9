@@ -136,7 +136,26 @@ export type AiContextRecord = {
   departmentId: string | null;
 };
 
-export function aiContextAllowed(audience: AiContextAudience, actor: AiContextActor, record: AiContextRecord) {
+function nullableString(value: unknown): value is string | null {
+  return value === null || (typeof value === "string" && value.length > 0);
+}
+
+function stringArray(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === "string" && entry.length > 0);
+}
+
+export function aiContextAllowed(audienceValue: unknown, actorValue: unknown, recordValue: unknown): boolean {
+  if (typeof audienceValue !== "string" || !["public", "client", "internal"].includes(audienceValue)) return false;
+  if (!actorValue || typeof actorValue !== "object" || Array.isArray(actorValue) || !recordValue || typeof recordValue !== "object" || Array.isArray(recordValue)) return false;
+  const actorRecord = actorValue as Record<string, unknown>;
+  const contextRecord = recordValue as Record<string, unknown>;
+  const actorRoles = ["super_admin", "admin", "staff", "client"];
+  const visibilities = ["public", "client", "internal", "hr", "finance", "restricted"];
+  if (!nullableString(actorRecord.profileId) || (actorRecord.role !== null && (typeof actorRecord.role !== "string" || !actorRoles.includes(actorRecord.role))) || !stringArray(actorRecord.permissions) || !stringArray(actorRecord.organizationIds) || !stringArray(actorRecord.projectIds) || !nullableString(actorRecord.departmentId)) return false;
+  if (typeof contextRecord.visibility !== "string" || !visibilities.includes(contextRecord.visibility) || typeof contextRecord.published !== "boolean" || typeof contextRecord.clientVisible !== "boolean" || typeof contextRecord.internalVisible !== "boolean" || !nullableString(contextRecord.ownerProfileId) || !nullableString(contextRecord.organizationId) || !nullableString(contextRecord.projectId) || !nullableString(contextRecord.departmentId)) return false;
+  const audience = audienceValue as AiContextAudience;
+  const actor = actorRecord as unknown as AiContextActor;
+  const record = contextRecord as unknown as AiContextRecord;
   if (record.visibility === "public") return record.published;
   if (audience === "public" || !actor.profileId) return false;
   if (audience === "client") {
