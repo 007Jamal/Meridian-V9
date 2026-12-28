@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 76 — Verify Admin settings value boundary
+
+### BUILD-063 — Check settings list secrecy and read failures
+
+- **Before:** Admin Settings listed setting keys and update times but had no browser regression proving that setting values stayed hidden or that an unavailable later page remained an error instead of empty success.
+- **Plan:** add offline settings fixtures with secret sentinel values, verify the read-only page renders only keys and timestamps, force a second-page provider failure, and assert no mutation requests.
+- **Result:** `VERIFIED`, offline coverage only. The focused browser regression passes for visible key rows, hidden secret sentinels, the bounded page label, explicit read failure and zero writes. All 135 unit tests and TypeScript pass. The app source was unchanged since its verified production build. No live settings permissions, value storage, audit ownership or RLS behavior is claimed.
+
 ## Phase 75 — Verify Admin governance list projections
 
 ### BUILD-062 — Cover bounded notification, audit and permission registers

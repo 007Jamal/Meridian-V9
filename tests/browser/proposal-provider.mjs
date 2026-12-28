@@ -190,7 +190,7 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/role_permissions")return response(communicationPage([
     ...["staff.view","communication.view","resources.view"].map(permission_key=>({role_key:"staff",permission_key})),
-    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
+    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
   ],url.searchParams));
   if(url.pathname==="/rest/v1/blog_posts")return response({message:"Offline blog sitemap unavailable"},503);
   if(url.pathname==="/rest/v1/portfolio_projects")return response({message:"Offline portfolio sitemap unavailable"},503);
@@ -205,6 +205,10 @@ globalThis.fetch = async (input, init) => {
   if(url.pathname==="/rest/v1/permission_grants")return response(communicationPage(url.searchParams.has("id")?(url.searchParams.get("id")==="eq."+adminGrant.id?[adminGrant]:[]):[adminGrant],url.searchParams));
   if(url.pathname==="/rest/v1/permissions")return response(communicationPage(url.searchParams.has("key")?(url.searchParams.get("key")==="eq."+adminPermission.key?[adminPermission]:[]):[adminPermission],url.searchParams));
   if(url.pathname==="/rest/v1/audit_log")return response(communicationPage(url.searchParams.has("id")?(url.searchParams.get("id")==="eq."+adminAuditEvent.id?[adminAuditEvent]:[]):[adminAuditEvent],url.searchParams));
+  if(url.pathname==="/rest/v1/site_settings"){
+    if(url.searchParams.get("offset")==="50")return response({message:"Offline settings unavailable"},503);
+    return response(communicationPage([{key:"ai.provider",updated_at:timestamp,value:"SETTING-VALUE-SECRET"},{key:"mailer.api_key",updated_at:null,value:"MAILER-SECRET-VALUE"}],url.searchParams));
+  }
   if(url.pathname==="/rest/v1/employee_records"||url.pathname==="/rest/v1/contractor_engagements"){
     if(url.searchParams.get("offset")==="50")return response({message:"Offline HR unavailable"},503);
     return response(communicationPage(url.pathname.endsWith("employee_records")?employees:engagements,url.searchParams));

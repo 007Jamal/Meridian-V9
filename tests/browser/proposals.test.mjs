@@ -1056,6 +1056,24 @@ test("Admin governance lists use bounded pages and safe record projections", asy
   assert.deepEqual(writes, []);
 });
 
+test("Admin settings review lists keys without values and reports read failures", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/settings`);
+  await page.getByRole("heading", { name: "Settings", exact: true }).waitFor();
+  await page.getByRole("rowheader", { name: "ai.provider", exact: true }).waitFor();
+  await page.getByRole("rowheader", { name: "mailer.api_key", exact: true }).waitFor();
+  assert.equal((await page.content()).includes("SETTING-VALUE-SECRET"), false);
+  assert.equal((await page.content()).includes("MAILER-SECRET-VALUE"), false);
+  assert.equal(await page.getByRole("navigation", { name: "Settings pages" }).getByText("Page 1 · Up to 50 records").count(), 1);
+  await page.goto(`${origin}/admin/settings?page=2`);
+  await page.getByRole("alert").filter({ hasText: "Records could not be loaded" }).waitFor();
+  assert.equal((await page.content()).includes("SETTING-VALUE-SECRET"), false);
+  assert.deepEqual(writes, []);
+});
+
 test("employee and contractor lifecycle reviews stay local and preserve their distinct checkpoints", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
