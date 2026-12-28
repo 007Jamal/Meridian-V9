@@ -1413,7 +1413,18 @@ test("Admin legal review exposes the supplied indemnification draft without publ
   await page.getByRole("heading", { name: "Both documents are unapproved drafts", exact: true }).waitFor();
   await page.getByText(/You agree to indemnify and hold Meridian Solutions harmless/).waitFor();
   await page.getByText(/not presented as an active promise/).waitFor();
+  await page.getByLabel("Review the indemnity and liability limits together, including scope, exclusions, caps and applicable law.", { exact: true }).selectOption("ready_for_counsel");
+  await page.getByLabel("Review hosting, email, payment, anti-abuse and AI providers, international transfers and any processor terms.", { exact: true }).selectOption("business_detail_needed");
+  await page.getByRole("button", { name: "Review checklist", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "No legal status, publication or acceptance changed" }).waitFor();
+  await page.getByText("Terms · Ready for qualified counsel", { exact: true }).waitFor();
+  await page.getByText("Privacy · Meridian details needed", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Approve or publish unavailable", exact: true }).isDisabled(), true);
   assert.deepEqual(writes, []);
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  const denied = await clientPage.request.get(`${origin}/admin/legal`, { maxRedirects: 0 });
+  assert.equal(denied.status(), 307);
+  assert.equal(new URL(denied.headers().location, origin).pathname, "/login");
 });
 
 test("Admin SEO review shows stored metadata separately from redirect execution", async t => {

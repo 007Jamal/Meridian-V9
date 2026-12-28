@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 134 — Triage legal review items locally
+
+### BUILD-121 — Separate business-detail gaps from counsel review readiness
+
+- **Before:** Admin legal review displayed Terms/Privacy checklists as static text. Reviewers could not distinguish missing Meridian facts from areas ready for counsel, and there was no structured review summary.
+- **Plan:** add local checklist states limited to not reviewed, Meridian details needed and ready for qualified counsel. Include the indemnity/liability checkpoint, validate every checklist item, and keep all labels explicitly short of legal approval, publication or consent. Add pure and offline browser coverage; no SQL or legal text edits.
+- **Result:** `VERIFIED` locally. The `settings.manage`-gated page now classifies each Terms/Privacy checklist item as not reviewed, Meridian details needed or ready for qualified counsel; there is no legal-approval state. The indemnity/liability checkpoint appears in the summary. The focused offline browser test confirms checklist edits remain local, approve/publish is disabled, no writes occur and a client is redirected away. All 204 unit tests, TypeScript, production build and the focused browser check pass. No SQL or production legal content/acceptance records changed. Qualified legal approval, publication and exact-version consent remain open.
+
 ## Phase 133 — Distinguish full and partial refund preparation
 
 ### BUILD-120 — Validate refund request type against exact payment amount
