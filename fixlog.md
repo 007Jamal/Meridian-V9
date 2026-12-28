@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 150 — Normalize client conversation reply status
+
+### BUILD-133 — Align status labels and reply gating
+
+- **Before:** conversation labels recognized exact lowercase status strings, and reply access used a separate exact comparison. A known `open` status with surrounding whitespace or different casing was shown as unknown and could not be replied to.
+- **Plan:** normalize only the recorded status by trimming and lowercasing, use that value for both known labels and the existing open-only reply gate, and verify unknown values remain non-replyable. Do not broaden eligible statuses, change conversation membership, or alter message persistence.
+- **Result:** `VERIFIED` locally. Known labels and open-only reply gating use one normalized status. The focused policy tests cover whitespace/case variants and confirm unknown values remain non-replyable; the conversation-history browser regression, all 215 unit tests, TypeScript and the production build pass. No membership or message write behavior changed, and no live RLS claim is made.
+
 ## Phase 149 — Prepare client follow-ups on open support cases
 
 ### BUILD-132 — Add status-gated client follow-up review

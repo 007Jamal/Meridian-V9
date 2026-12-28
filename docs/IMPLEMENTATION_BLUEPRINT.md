@@ -8,6 +8,8 @@ Payments and referrals remain required architecture workflows. Client payment hi
 
 Client support detail now has a local follow-up review for open, in-progress, waiting-for-client and escalated cases; resolved, closed, cancelled and unknown states fail closed. Send remains disabled and no conversation message, status change or notification is recorded. This closes the case-scoped UI preparation gap while durable support conversation and delivery workflows remain integration work.
 
+Client conversation status labels and the reply gate now share one trimmed, lowercase status value. Only normalized `open` enables the existing reply composer; unknown states remain non-replyable. This is application-level normalization only and does not replace database policy enforcement.
+
 The Admin reconciliation register now lets `finance.manage` users prepare an in-browser investigation plan tied to one of the current bounded records, choosing an evidence area and writing an internal rationale/next step. It deliberately omits event details and exact amount comparisons until their transport is verified; it cannot resolve or settle anything. This preparation is not an investigation record or audit evidence.
 
 The `/portal/projects/[id]/change-request` preparation flow now has focused offline browser coverage. `npm run build`, `npm run typecheck`, `git diff --check` and the new targeted browser case pass. The first full browser run passed 94 of 95 tests and exposed missing explicit accessible names on the impact selects; the focused rerun passed after adding those names. The browser check verifies local review/edit and disabled submission with no write request. It does not establish durable submission, database/RLS behavior or payment/provider acceptance.

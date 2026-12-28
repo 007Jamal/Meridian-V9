@@ -14,10 +14,13 @@ test("conversation membership requires the authenticated profile and an explicit
 test("client threads require project and organization scope and exclude internal conversation types", () => {
   const record = { id: id(1700), conversation_type: "project", project_id: id(950), client_organization_id: null, status: "open", title: "Client thread", priority: "SECRET", created_by: "SECRET" };
   assert.equal(clientConversation(record, scope).canReply, true);
+  assert.equal(clientConversation({ ...record, status: " OPEN " }, scope).canReply, true);
+  assert.equal(clientConversation({ ...record, status: " OPEN " }, scope).status, "Open");
   assert.equal(JSON.stringify(clientConversation(record, scope)).includes("SECRET"), false);
   for (const fields of [{ conversation_type: "internal_dm" }, { project_id: id(965) }, { client_organization_id: id(1101) }, { id: id(1701) }, { project_id: null }]) assert.throws(() => clientConversation({ ...record, ...fields }, scope));
   assert.equal(clientConversation({ ...record, status: "closed" }, scope).canReply, false);
   assert.equal(clientConversation({ ...record, status: "__proto__" }, scope).status, "Update pending");
+  assert.equal(clientConversation({ ...record, status: "__proto__" }, scope).canReply, false);
 });
 test("message projections remove deleted contents and sender identities and reject foreign or internal messages", () => {
   const record = { id: id(2000), conversation_id: id(1700), sender_id: id(1), body: "A client update", message_type: "message", deleted_at: null, edited_at: null, parent_message_id: "SECRET", staff_route: "SECRET" };

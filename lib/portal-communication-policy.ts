@@ -30,8 +30,9 @@ export function clientConversation(value: unknown, scope: ConversationScope) {
   if (record.project_id !== null && !scope.projects.includes(String(record.project_id))) throw new Error("Project access required");
   const projectConversation = ["project", "client_project"].includes(String(record.conversation_type));
   if (projectConversation && record.project_id === null) throw new Error("Missing project");
+  const normalizedStatus = typeof record.status === "string" ? record.status.trim().toLowerCase() : "";
   const statuses: Record<string, string> = { open: "Open", closed: "Closed", resolved: "Resolved", archived: "Archived" };
-  return { id, title: text(record.title) || (projectConversation ? "Project conversation" : "Support conversation"), kind: projectConversation ? "Project" : "Support", status: label(statuses, record.status, "Update pending"), canReply: record.status === "open", updatedAt: text(record.updated_at), projectId: record.project_id as string | null };
+  return { id, title: text(record.title) || (projectConversation ? "Project conversation" : "Support conversation"), kind: projectConversation ? "Project" : "Support", status: label(statuses, normalizedStatus, "Update pending"), canReply: normalizedStatus === "open", updatedAt: text(record.updated_at), projectId: record.project_id as string | null };
 }
 export function clientMessage(value: unknown, conversationId: string, userId: string) {
   const record = row(value);
