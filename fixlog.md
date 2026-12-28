@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 141 — Reconcile the Portal structure notes with the Paystack panel
+
+### FIXLOG-002 — Record the four current payment readiness gates
+
+- **Before:** `docs/PORTAL_STRUCTURE.md` still described Admin Payments as a basic collection of provider readiness flags, which no longer matched the four-step checklist on the route.
+- **Plan:** update the structural evidence to name the server checkout, signed/deduplicated webhook, atomic settlement/receipt, and sandbox/staging gates, while retaining the distinction between credential presence and acceptance.
+- **Result:** `VERIFIED` by source/document comparison. The portal structure note matches `/admin/payments` and the Paystack checklist; no code, secret, SQL or provider operation changed.
+
 ## Phase 140 — Show the Paystack acceptance gates in Admin
 
 ### BUILD-126 — Separate secret presence from payment readiness
