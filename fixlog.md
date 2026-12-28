@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 116 — Preserve referral record evidence integrity
+
+### BUILD-103 — Distinguish missing referral dates from malformed records
+
+- **Before:** Admin referral projections silently truncated long statuses and converted invalid created/paid timestamps to null. Client referral projections exposed date strings without validation. This could make malformed evidence appear as a normal missing date.
+- **Plan:** validate status length and required/optional timestamps for both views, fail the affected register closed on malformed values, and retain privacy omissions for amounts and referred-project identity. Add unit coverage; keep referral terms, attribution and payout inactive.
+- **Result:** `VERIFIED` locally. Admin and Client referral DTOs now require parseable `created_at`, accept `paid_at` only as null or a parseable timestamp, and reject overlong statuses rather than truncating them. Unknown but bounded Admin statuses remain explicit; Client status labels remain mapped. All 183 unit tests, TypeScript, the production build and both focused Client/Admin referral browser checks pass. No currency or referred-project identity is exposed. No referral status, payout, terms, SQL or provider action changed.
+
 ## Phase 115 — Validate permission request review records
 
 ### BUILD-102 — Reject malformed governance references and requested dates
