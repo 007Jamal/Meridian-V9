@@ -1322,6 +1322,29 @@ test("Admin refund register shows review context but cannot approve, process or 
   assert.equal(await clientPage.getByRole("region", { name: "Refund request records" }).count(), 0);
 });
 
+test("Admin expense and adjustment registers preserve evidence boundaries and send no writes", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/expenses`);
+  await page.getByRole("heading", { name: "Expense records", exact: true }).waitFor();
+  await page.getByText("Monthly hosting renewal", { exact: true }).waitFor();
+  await page.getByText("Exact amount unavailable", { exact: true }).waitFor();
+  let html = await page.content();
+  for (const secret of ["EXPENSE-SUBMITTER-SECRET", "EXPENSE-APPROVER-SECRET"]) assert.equal(html.includes(secret), false);
+  await page.goto(`${origin}/admin/expenses?page=2`);
+  await page.getByRole("alert").filter({ hasText: "this is not an empty register" }).waitFor();
+
+  await page.goto(`${origin}/admin/adjustments`);
+  await page.getByRole("heading", { name: "Financial adjustments", exact: true }).waitFor();
+  await page.getByText("Corrected invoice balance", { exact: true }).waitFor();
+  await page.getByText("USD 12.50", { exact: true }).waitFor();
+  html = await page.content();
+  for (const secret of ["ADJUSTMENT-REQUESTER-SECRET", "ADJUSTMENT-APPROVER-SECRET"]) assert.equal(html.includes(secret), false);
+  await page.goto(`${origin}/admin/adjustments?page=2`);
+  await page.getByRole("alert").filter({ hasText: "this is not an empty register" }).waitFor();
+  assert.deepEqual(writes, []);
+});
+
 test("Admin invoice views preserve decimal strings and distinguish query errors from empty histories", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

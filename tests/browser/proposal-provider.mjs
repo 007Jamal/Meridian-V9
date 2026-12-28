@@ -399,8 +399,14 @@ globalThis.fetch = async (input, init) => {
     if(url.searchParams.get("select")?.includes("provider_reference"))return response({message:"Offline Finance refund overview unavailable"},503);
     return response([adminRefund]);
   }
-  if(url.pathname==="/rest/v1/expenses")return response([{id:ref(881),amount:0.1,currency:"NGN",status:"pending",category:"hosting",created_at:timestamp}]);
-  if(url.pathname==="/rest/v1/financial_adjustments")return response([{id:ref(882),amount:"12.50",currency:"USD",status:"recorded",adjustment_type:"credit",created_at:timestamp}]);
+  if(url.pathname==="/rest/v1/expenses"){
+    if(url.searchParams.get("offset")==="25")return response({message:"Offline Admin expenses unavailable"},503);
+    return response([{id:ref(881),amount:0.1,currency:"NGN",status:"pending",category:"hosting",description:"Monthly hosting renewal",incurred_at:"2026-01-01",created_at:timestamp,approved_at:null,department_id:ref(3100),project_id:null,document_id:null,submitted_by:"EXPENSE-SUBMITTER-SECRET",approved_by:"EXPENSE-APPROVER-SECRET"}]);
+  }
+  if(url.pathname==="/rest/v1/financial_adjustments"){
+    if(url.searchParams.get("offset")==="25")return response({message:"Offline Admin adjustments unavailable"},503);
+    return response([{id:ref(882),amount:"12.50",currency:"USD",status:"recorded",adjustment_type:"credit",reason:"Corrected invoice balance",created_at:timestamp,approved_at:null,invoice_id:ref(800),project_id:null,requested_by:"ADJUSTMENT-REQUESTER-SECRET",approved_by:"ADJUSTMENT-APPROVER-SECRET"}]);
+  }
   if (url.pathname === "/rest/v1/inquiries") {
     if ([...url.searchParams.values()].some(value => value.includes("provider-unavailable"))) return response({ message: "Offline enquiry error" }, 503);
     const offset = Number(url.searchParams.get("offset") ?? 0);
