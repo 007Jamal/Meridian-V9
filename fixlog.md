@@ -53,6 +53,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** extract the existing FAQ copy once, reuse its accessible accordion on `/faq`, add canonical page metadata and navigation links, include the route in sitemap and robots, and verify route/crawl discoverability without SQL.
 - **Result:** `VERIFIED`. Production build and TypeScript pass; all 133 unit tests pass; focused browser coverage confirms `/faq` renders the shared questions, has canonical metadata, and appears in the sitemap. The mobile and desktop header/footer use the route. No database or CMS write was added; public FAQ content remains the existing static source.
 
+## Phase 73 — FAQ accordion keyboard and screen-reader semantics
+
+### BUILD-060 — Associate FAQ buttons with controlled answer regions
+
+- **Before:** FAQ questions were clickable buttons without `aria-expanded`, panel associations or headings; collapsed answer text remained in the accessibility tree.
+- **Plan:** add heading structure, per-instance unique IDs, expanded state, labelled answer regions, inert/hidden semantics while collapsed, visible keyboard focus, and browser checks for Enter/Space activation and state relationships.
+- **Result:** `VERIFIED`. Production build, TypeScript and all 133 unit tests pass; focused browser coverage verifies Enter/Space operation, `aria-expanded`, `aria-controls`, matching labelled answer regions and inert/hidden collapsed state. Full screen-reader and WCAG acceptance remains open.
+
 ## Phase 66 — Bound and validate public sitemap content
 
 ### BUILD-053 — Keep published sitemap entries deterministic and URL safe

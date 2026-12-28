@@ -66,6 +66,27 @@ test("public FAQ page is discoverable and uses the shared home questions", async
   assert.match(sitemap, /https:\/\/www\.meridiansolutions\.agency\/faq/);
 });
 
+test("public FAQ accordion exposes keyboard-operable expanded state and labelled answer panels", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/faq`);
+  const question = page.getByRole("button", { name: "How is pricing determined?", exact: true });
+  await question.waitFor();
+  const panelId = await question.getAttribute("aria-controls");
+  assert.ok(panelId);
+  assert.equal(await question.getAttribute("aria-expanded"), "false");
+  const panel = page.locator(`#${panelId}`);
+  assert.equal(await panel.getAttribute("aria-hidden"), "true");
+  assert.equal(await panel.evaluate(element => element.inert), true);
+  await question.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await question.getAttribute("aria-expanded"), "true");
+  assert.equal(await panel.getAttribute("aria-hidden"), "false");
+  assert.equal(await panel.evaluate(element => element.inert), false);
+  assert.equal(await panel.getAttribute("aria-labelledby"), await question.getAttribute("id"));
+  await page.keyboard.press("Space");
+  assert.equal(await question.getAttribute("aria-expanded"), "false");
+});
+
 test("Admin service draft is validated locally and cannot change public content", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];
