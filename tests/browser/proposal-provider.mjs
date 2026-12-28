@@ -190,7 +190,7 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/role_permissions")return response(communicationPage([
     ...["staff.view","communication.view","resources.view"].map(permission_key=>({role_key:"staff",permission_key})),
-    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
+    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"content.view"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
   ],url.searchParams));
   if(url.pathname==="/rest/v1/blog_posts")return response({message:"Offline blog sitemap unavailable"},503);
   if(url.pathname==="/rest/v1/portfolio_projects")return response({message:"Offline portfolio sitemap unavailable"},503);
@@ -208,6 +208,13 @@ globalThis.fetch = async (input, init) => {
   if(url.pathname==="/rest/v1/site_settings"){
     if(url.searchParams.get("offset")==="50")return response({message:"Offline settings unavailable"},503);
     return response(communicationPage([{key:"ai.provider",updated_at:timestamp,value:"SETTING-VALUE-SECRET"},{key:"mailer.api_key",updated_at:null,value:"MAILER-SECRET-VALUE"}],url.searchParams));
+  }
+  if(url.pathname==="/rest/v1/seo_metadata"){
+    if(url.searchParams.get("offset")==="50")return response({message:"Offline SEO metadata unavailable"},503);
+    return response(communicationPage([{id:ref(4300),path:"/services/custom-software-development",entity_type:"service",title:"Custom software development",description:"Software shaped around specific business workflows.",canonical_url:"https://www.meridiansolutions.agency/services/custom-software-development",robots_index:true,robots_follow:true,updated_at:timestamp,private_notes:"SEO-METADATA-PRIVATE-SECRET"}],url.searchParams));
+  }
+  if(url.pathname==="/rest/v1/seo_redirects"){
+    return response(communicationPage(url.searchParams.get("offset")==="50"?[]:[{id:ref(4301),source_path:"/legacy-services",destination_path:"/services",status_code:301,is_active:false,reason:"Historical route review",updated_at:timestamp,private_notes:"SEO-REDIRECT-PRIVATE-SECRET"}],url.searchParams));
   }
   if(url.pathname==="/rest/v1/employee_records"||url.pathname==="/rest/v1/contractor_engagements"){
     if(url.searchParams.get("offset")==="50")return response({message:"Offline HR unavailable"},503);

@@ -1091,6 +1091,23 @@ test("Admin settings review lists keys without values and reports read failures"
   assert.deepEqual(writes, []);
 });
 
+test("Admin SEO review shows stored metadata separately from redirect execution", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/seo`);
+  await page.getByRole("heading", { name: "SEO review", exact: true }).waitFor();
+  await page.getByRole("rowheader", { name: "/services/custom-software-development", exact: true }).waitFor();
+  await page.getByRole("rowheader", { name: "/legacy-services", exact: true }).waitFor();
+  await page.getByText("Redirect execution and dynamic metadata consumption are separate acceptance items.").waitFor();
+  for (const secret of ["SEO-METADATA-PRIVATE-SECRET", "SEO-REDIRECT-PRIVATE-SECRET"]) assert.equal((await page.content()).includes(secret), false);
+  await page.goto(`${origin}/admin/seo?page=2`);
+  await page.getByRole("alert").filter({ hasText: "SEO metadata is unavailable" }).waitFor();
+  await page.getByText("No redirect records were returned for this page.", { exact: true }).waitFor();
+  assert.deepEqual(writes, []);
+});
+
 test("employee and contractor lifecycle reviews stay local and preserve their distinct checkpoints", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

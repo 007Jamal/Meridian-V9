@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 78 — Verify stored SEO review boundaries
+
+### BUILD-065 — Cover SEO metadata and redirect states independently
+
+- **Before:** Admin SEO read-only review displayed metadata and redirect records but had no browser coverage for private-field projection, independent query failures, or its distinction between stored rows and live public routing behavior.
+- **Plan:** add offline records for each list and a metadata-only failure on page two. Verify safe fields, explicit unavailable versus empty states, the redirect-execution boundary and no mutation requests.
+- **Result:** `VERIFIED`, offline coverage only. The focused browser regression passes for both record lists, omission of fixture-only private fields, separate failed metadata and empty redirect states, and zero writes. Metadata consumption, redirect execution, live query authorization and RLS remain unverified.
+
 ## Phase 77 — Verify publication-pending legal routes
 
 ### BUILD-064 — Check Privacy and Terms status copy and canonicals
