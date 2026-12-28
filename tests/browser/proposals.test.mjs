@@ -852,6 +852,29 @@ test("notification list, unread filter and details preserve read state and only 
   assert.deepEqual(writes, []);
 });
 
+test("Admin record details show only safe notification, audit, catalog and grant fields without mutating them", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/notifications/00000000-0000-4000-8000-000000004100`);
+  await page.getByRole("heading", { name: "Admin delivery update", exact: true }).waitFor();
+  await page.getByText(/does not prove email or push delivery/).waitFor();
+  assert.equal((await page.content()).includes("ADMIN-NOTIFICATION-PRIVATE-ENTITY"), false);
+  await page.goto(`${origin}/admin/audit-log/00000000-0000-4000-8000-000000004101`);
+  await page.getByRole("heading", { name: "project.updated", exact: true }).waitFor();
+  await page.getByText(/omits private before\/after payloads/).waitFor();
+  for (const secret of ["AUDIT-BEFORE-SECRET", "AUDIT-AFTER-SECRET", "AUDIT-IP-SECRET", "AUDIT-SESSION-SECRET"]) assert.equal((await page.content()).includes(secret), false);
+  await page.goto(`${origin}/admin/permissions/catalog/projects.edit`);
+  await page.getByRole("heading", { name: "Edit projects", exact: true }).waitFor();
+  await page.getByText(/does not grant access/).waitFor();
+  assert.equal((await page.content()).includes("PERMISSION-PRIVATE-SECRET"), false);
+  await page.goto(`${origin}/admin/permissions/grants/00000000-0000-4000-8000-000000004102`);
+  await page.getByRole("heading", { name: "projects.edit", exact: true }).waitFor();
+  await page.getByText("Recorded; effectiveness unverified", { exact: true }).waitFor();
+  await page.getByText(/Revocation is not available from this review/).waitFor();
+  assert.equal((await page.content()).includes("GRANT-PRIVATE-SECRET"), false);
+  assert.deepEqual(writes, []);
+});
+
 test("failed or foreign notification reads do not masquerade as a caught-up inbox", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/notifications?page=3`);

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 62 — Verify read-only Admin record detail boundaries
+
+### BUILD-049 — Cover notification, audit, permission and grant details
+
+- **Before:** four Admin detail routes projected only selected fields in their server loaders, but had no focused browser regression proving that adjacent private fields stayed hidden or that opening a record never mutated it.
+- **Plan:** add offline records with deliberately sensitive unselected fields, verify the notification delivery disclaimer, audit privacy boundary, permission catalog meaning and unverified grant state, and assert the browser sends no writes.
+- **Result:** `VERIFIED`, review-only. The production build passes and the focused browser test passes for all four record types, omitting each seeded private field and sending no mutation request. No notification delivery, audit access change or grant operation occurred. Live RLS, permission enforcement and durable governance transactions remain open.
+
 ---
 
 ## Phase 61 — Verify Admin support response preparation

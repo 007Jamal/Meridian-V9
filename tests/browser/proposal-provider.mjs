@@ -65,7 +65,11 @@ const channels=[{id:ref(3800),name:"Delivery channel",channel_type:"department",
 const channelMembers=[...channels.filter(value=>value.id!==ref(3801)).map(value=>({channel_id:value.id,profile_id:ref(3),left_at:value.id===ref(3802)?timestamp:null})),{channel_id:ref(3800),profile_id:founderId,left_at:null},{channel_id:ref(3899),profile_id:ref(3),left_at:null}];
 channels.forEach(value=>{value.project_id=null;value.department_id=null;});
 channelMembers.push(...[3897,3898].map(value=>({channel_id:ref(value),profile_id:ref(3),left_at:null})));
-const notification = {id:ref(1800),recipient_id:clientId,title:"Project update",body:"Your delivery plan has been updated.",priority:"important",action_url:`/portal/projects/${ref(950)}?next=https://other.invalid/`,read_at:timestamp,dismissed_at:null,created_at:timestamp,related_entity_id:"NOTIFICATION-ENTITY-SECRET"};
+const notification = {id:ref(1800),recipient_id:clientId,notification_type:"project_update",title:"Project update",body:"Your delivery plan has been updated.",priority:"important",action_url:`/portal/projects/${ref(950)}?next=https://other.invalid/`,read_at:timestamp,dismissed_at:null,created_at:timestamp,related_entity_id:"NOTIFICATION-ENTITY-SECRET"};
+const adminNotification={...notification,id:ref(4100),recipient_id:clientId,title:"Admin delivery update",body:"Recorded update for a project delivery.",related_entity_id:"ADMIN-NOTIFICATION-PRIVATE-ENTITY"};
+const adminAuditEvent={id:ref(4101),action:"project.updated",target_table:"projects",target_id:ref(950),summary:"A project delivery field was updated.",created_at:timestamp,before_state:{secret:"AUDIT-BEFORE-SECRET"},after_state:{secret:"AUDIT-AFTER-SECRET"},ip_address:"AUDIT-IP-SECRET",session_id:"AUDIT-SESSION-SECRET"};
+const adminPermission={key:"projects.edit",name:"Edit projects",domain:"projects",description:"Update project delivery details.",is_sensitive:false,internal:"PERMISSION-PRIVATE-SECRET"};
+const adminGrant={id:ref(4102),user_id:clientId,permission_key:"projects.edit",grant_type:"temporary",scope_type:"project",scope_id:ref(950),starts_at:timestamp,expires_at:null,revoked_at:null,reason:"Assigned delivery support.",created_at:timestamp,internal:"GRANT-PRIVATE-SECRET"};
 const clientNotifications = [notification,
  {...notification,id:ref(1801),title:"Action needed",priority:"urgent",body:"Review your account update.",action_url:"javascript:alert(1)",read_at:null},
  {...notification,id:ref(1802),recipient_id:ref(4),title:"FOREIGN-NOTIFICATION-SECRET",read_at:null},
@@ -185,7 +189,7 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/role_permissions")return response(communicationPage([
     ...["staff.view","communication.view","resources.view"].map(permission_key=>({role_key:"staff",permission_key})),
-    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
+    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},
   ],url.searchParams));
   if(url.pathname==="/rest/v1/permission_requests"){
     const id=url.searchParams.get("id")?.slice(3);
@@ -195,7 +199,9 @@ globalThis.fetch = async (input, init) => {
     ];
     return response(communicationPage(records.filter(record=>!id||record.id===id),url.searchParams));
   }
-  if(url.pathname==="/rest/v1/permission_grants")return response([]);
+  if(url.pathname==="/rest/v1/permission_grants")return response(url.searchParams.get("id")==="eq."+adminGrant.id?[adminGrant]:[]);
+  if(url.pathname==="/rest/v1/permissions")return response(url.searchParams.get("key")==="eq."+adminPermission.key?[adminPermission]:[]);
+  if(url.pathname==="/rest/v1/audit_log")return response(url.searchParams.get("id")==="eq."+adminAuditEvent.id?[adminAuditEvent]:[]);
   if(url.pathname==="/rest/v1/employee_records"||url.pathname==="/rest/v1/contractor_engagements"){
     if(url.searchParams.get("offset")==="50")return response({message:"Offline HR unavailable"},503);
     return response(communicationPage(url.pathname.endsWith("employee_records")?employees:engagements,url.searchParams));
@@ -244,6 +250,7 @@ globalThis.fetch = async (input, init) => {
     if (url.searchParams.get("offset")==="50") return response({message:"Offline notifications unavailable"},503);
     if (url.searchParams.get("id")==="eq."+ref(1899)) return response([{...notification,id:ref(1899),recipient_id:ref(4),body:"FOREIGN-UPDATE-SECRET"}]);
     if (url.searchParams.get("id")==="eq."+ref(1898)) return response([{...notification,id:ref(1898),dismissed_at:timestamp,body:"DISMISSED-UPDATE-SECRET"}]);
+    if (url.searchParams.get("id")==="eq."+adminNotification.id) return response([adminNotification]);
     if (request.method==="HEAD") return new Response(null,{headers:{"content-range":`0-0/${clientNotifications.filter(row=>match(row,url.searchParams)).length}`}});
     return response(communicationPage(clientNotifications,url.searchParams));
   }
