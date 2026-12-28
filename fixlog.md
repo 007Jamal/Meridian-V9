@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 53 — Verify AI policy preparation in the browser
+
+### BUILD-040 — Cover local policy review with an offline browser regression
+
+- **Before:** usage-limit input validation and review had unit coverage, but no browser check proved that an admin could review the form without writing settings or triggering AI. The browser fixture also omitted the distinct client-facing task title required by the project page, leaving one unrelated project review regression failing.
+- **Plan:** exercise valid and invalid threshold ordering in the existing offline admin browser harness, assert that no write request occurs and save remains disabled, and correct only the project-task fixture's missing public title.
+- **Result:** `VERIFIED`, offline UI and fixture coverage. The production build passes. The first full browser run passed 57 of 58 tests; its only failure was the project review fixture missing the required `client_facing_title`. After correcting the fixture while preserving its separate internal title, both the project review test and new AI policy browser test pass together. No database or provider operation ran; settings persistence, usage/balance sources and live AI acceptance remain open.
+
+---
+
 ## Phase 52 — Prepare AI usage policy in Admin
 
 ### BUILD-039 — Add local review for proposed usage limits

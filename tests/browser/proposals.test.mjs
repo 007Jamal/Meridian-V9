@@ -39,6 +39,30 @@ async function authenticatedPage(t, id = "00000000-0000-4000-8000-000000000001")
   return page;
 }
 
+test("AI usage policy preparation validates and reviews locally without sending a mutation", async t => {
+  const page = await authenticatedPage(t);
+  const mutations = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) mutations.push(request.url());
+  });
+  await page.goto(`${origin}/admin/ai`);
+  await page.getByRole("heading", { name: "AI operations preparation", exact: true }).waitFor();
+  await page.getByLabel("Provider balance currency").fill("ngn");
+  await page.getByLabel("Daily token limit per user").fill("5000");
+  await page.getByLabel("Token limit per conversation").fill("2000");
+  await page.getByLabel("Maximum balance evidence age (minutes)").fill("15");
+  await page.getByLabel("Warning balance threshold (minor units)").fill("100");
+  await page.getByLabel("Critical balance cutoff (minor units)").fill("200");
+  await page.getByRole("button", { name: "Review proposed limits" }).click();
+  await page.getByRole("alert").filter({ hasText: "warning at or above critical" }).waitFor();
+  await page.getByLabel("Critical balance cutoff (minor units)").fill("50");
+  await page.getByRole("button", { name: "Review proposed limits" }).click();
+  await page.getByRole("status").filter({ hasText: "no settings changed and no AI request can use this draft" }).waitFor();
+  assert.equal(await page.getByText("NGN", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Save unavailable" }).isDisabled(), true);
+  assert.deepEqual(mutations, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);
