@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 44 — AI provider adapter foundation
+
+### BUILD-031 — Add bounded server-side DeepSeek adapter
+
+- **Before:** AI operations planning existed, but the repository had no provider adapter or chat route.
+- **Plan:** introduce a provider-neutral completion contract and a server-only DeepSeek implementation with bounded input/output, timeout, secret isolation and normalized errors. Do not expose a route or invoke the provider in this increment.
+- **Result:** `APPLIED`, adapter only. Added an injectable `AiProvider` contract and `DeepSeekProvider` targeting the configured DeepSeek endpoint; payload sizes/tokens/timeouts are capped and provider bodies/credentials are not surfaced in errors. No provider request or database operation ran. `git diff --check` passes; tests/build not run. Prompt/context authorization, endpoint, rate limits, usage ledger, escalation and staging acceptance remain open.
+
 ## Phase 43 — FAQ draft preparation
 
 ### BUILD-030 — Add validated FAQ draft review
