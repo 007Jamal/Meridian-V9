@@ -7,13 +7,21 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 47 — Exercise AI provider safety core
+
+### BUILD-034 — Add offline bounds and parsing coverage
+
+- **Before:** the DeepSeek adapter had bounded input and streaming response parsing, but those protections were not directly exercised by the repository's unit suite; the server-only module could not be imported in Node's strip-only test runtime.
+- **Plan:** extract provider-neutral validation, error and bounded JSON parsing into a dependency-free core while keeping network/secret use in the server-only adapter. Test limits using local responses and never contact DeepSeek.
+- **Result:** `APPLIED`, offline safety coverage. The adapter imports the extracted core; five cases cover accepted and rejected message bounds, valid/malformed/oversized responses and safe token counts. `npm test` passes (107 tests), TypeScript passes, and `git diff --check` passes. No provider or database operation ran; production build and live acceptance remain open.
+
 ## Phase 46 — Restore application foundation CI
 
 ### BUILD-033 — Preserve support-case title narrowing in its DTO
 
 - **Before:** GitHub Actions failed the foundation job's TypeScript step in both support list and detail routes because `supportCaseRecord` returned a nullable title even after validating it as a string. The database job passed. Every push to the open pull request triggered another workflow email.
 - **Plan:** preserve the existing runtime validation and express the narrowed title/status/priority types in the safe support-case projection. Keep nullability for optional description/client update fields.
-- **Result:** `APPLIED`, type-contract correction only. The validated required values now remain typed as non-null. `npm test` passes (102 tests), `next typegen` passes, `npm run typecheck -- --incremental false` passes, and `git diff --check` passes. No database or provider operation ran; browser tests/build were not run for this correction. GitHub Actions still needs to confirm the pushed revision.
+- **Result:** `APPLIED`, type-contract correction only. The validated required values now remain typed as non-null. `npm test` passes (102 tests), `next typegen` passes, `npm run typecheck -- --incremental false` passes, and `git diff --check` passes. No database or provider operation ran; browser tests/build were not run for this correction. The pushed correction was confirmed in GitHub Actions: foundation and database jobs both passed.
 
 ## Phase 45 — AI provider response bounds
 
