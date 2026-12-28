@@ -807,17 +807,24 @@ test("client refund preparation is scoped to an invoice payment and cannot submi
   await page.getByRole("link", { name: "Prepare refund request", exact: true }).click();
   await page.getByRole("heading", { name: "Refund request preparation", exact: true }).waitFor();
   await page.getByText("00000000-0000-4000-8000-000000000870", { exact: true }).waitFor();
+  await page.getByLabel("Refund request type", { exact: true }).selectOption("partial");
   await page.getByLabel("Requested amount (NGN)", { exact: true }).fill("0.31");
   await page.getByLabel("Reason for request", { exact: true }).fill("The recorded payment appears to include a duplicate charge.");
   await page.getByRole("button", { name: "Review refund request", exact: true }).click();
   await page.getByRole("alert").filter({ hasText: "cannot exceed this recorded payment" }).waitFor();
-  await page.getByLabel("Requested amount (NGN)", { exact: true }).fill("0.30");
+  await page.getByLabel("Requested amount (NGN)", { exact: true }).fill("0.20");
   await page.getByRole("button", { name: "Review refund request", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "was not saved or sent" }).waitFor();
-  await page.getByText("0.30 NGN", { exact: true }).waitFor();
+  await page.getByText("Partial refund request", { exact: true }).waitFor();
+  await page.getByText("0.20 NGN", { exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Submit refund request unavailable", exact: true }).isDisabled(), true);
   await page.getByRole("button", { name: "Edit request", exact: true }).click();
+  assert.equal(await page.getByLabel("Requested amount (NGN)", { exact: true }).inputValue(), "0.20");
+  await page.getByLabel("Refund request type", { exact: true }).selectOption("full");
   assert.equal(await page.getByLabel("Requested amount (NGN)", { exact: true }).inputValue(), "0.30");
+  await page.getByRole("button", { name: "Review refund request", exact: true }).click();
+  await page.getByText("Full refund request", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Submit refund request unavailable", exact: true }).isDisabled(), true);
   assert.deepEqual(writes, []);
 
   const foreign = await page.request.get(`${origin}/portal/payments/refund-request?invoice=00000000-0000-4000-8000-000000000850&payment=00000000-0000-4000-8000-000000000871`);

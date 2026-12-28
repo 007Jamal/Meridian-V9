@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 133 — Distinguish full and partial refund preparation
+
+### BUILD-120 — Validate refund request type against exact payment amount
+
+- **Before:** the client refund draft accepted any positive request up to the recorded payment amount, leaving full versus partial intent implicit and allowing an amount equal to the whole payment to be called partial.
+- **Plan:** add an explicit full/partial request type. Require full amount equality and partial amount strict inequality using existing decimal-unit comparison. Show the exact recorded amount for full review, preserve the current authorization/payment scope, and keep submit/provider/eligibility checks disabled. Add unit and offline browser coverage; no SQL or provider activity.
+- **Result:** `VERIFIED` locally. Refund preparation now distinguishes full and partial requests and compares amounts with exact decimal units: full must equal the recorded payment, while partial must be strictly lower. The browser preloads the recorded amount for a full request and keeps remaining refundable balance explicitly unverified. The focused Client browser test covers overpayment rejection, partial review, full review, disabled submission, authorized invoice scoping and no writes. All 202 unit tests, TypeScript, production build and the focused browser test pass. No SQL, live database or provider operation occurred; refund eligibility, previous refunds and remaining balance are still unverified.
+
 ## Phase 132 — Separate referral approval metadata
 
 ### BUILD-119 — Validate version, approver route and effective date independently
