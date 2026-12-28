@@ -63,6 +63,30 @@ test("AI usage policy preparation validates and reviews locally without sending 
   assert.deepEqual(mutations, []);
 });
 
+test("permission decisions require the assigned non-requester and stay local until governance writes exist", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/permissions/00000000-0000-4000-8000-000000004200`);
+  await page.getByRole("heading", { name: "Prepare an access decision", exact: true }).waitFor();
+  const reason = page.getByLabel("Decision reason");
+  await reason.fill("Too short");
+  assert.equal(await reason.evaluate(element => element.validity.tooShort), true);
+  await reason.fill("The requested project edit scope is required for the current assignment.");
+  await page.getByRole("radio", { name: /Decline request/ }).check();
+  await page.getByRole("button", { name: "Review proposed decision" }).click();
+  await page.getByRole("status").filter({ hasText: "no decision was recorded and access did not change" }).waitFor();
+  assert.equal(await page.getByText("Decline request", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Record decision unavailable" }).isDisabled(), true);
+  await page.goto(`${origin}/admin/permissions/00000000-0000-4000-8000-000000004201`);
+  await page.getByRole("heading", { name: "Decision preparation unavailable", exact: true }).waitFor();
+  await page.getByText("You cannot review your own permission request.", { exact: false }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Review proposed decision" }).count(), 0);
+  assert.deepEqual(writes, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);

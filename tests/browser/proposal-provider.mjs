@@ -185,8 +185,16 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/role_permissions")return response(communicationPage([
     ...["staff.view","communication.view","resources.view"].map(permission_key=>({role_key:"staff",permission_key})),
-    {role_key:"super_admin",permission_key:"ai.view"},
+    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},
   ],url.searchParams));
+  if(url.pathname==="/rest/v1/permission_requests"){
+    const id=url.searchParams.get("id")?.slice(3);
+    const records=[
+      {id:ref(4200),requester_id:clientId,permission_key:"projects.edit",request_type:"temporary",scope_type:"project",scope_id:ref(950),reason:"Need to update project delivery dates for this assignment.",status:"pending",requested_starts_at:timestamp,requested_expires_at:null,current_approver_id:founderId,resolved_at:null,resolution_note:null},
+      {id:ref(4201),requester_id:founderId,permission_key:"finance.manage",request_type:"temporary",scope_type:"global",scope_id:null,reason:"Need temporary finance access to review a task.",status:"pending",requested_starts_at:timestamp,requested_expires_at:null,current_approver_id:founderId,resolved_at:null,resolution_note:null},
+    ];
+    return response(communicationPage(records.filter(record=>!id||record.id===id),url.searchParams));
+  }
   if(url.pathname==="/rest/v1/permission_grants")return response([]);
   if(url.pathname==="/rest/v1/employee_records"||url.pathname==="/rest/v1/contractor_engagements"){
     if(url.searchParams.get("offset")==="50")return response({message:"Offline HR unavailable"},503);

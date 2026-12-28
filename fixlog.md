@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 54 — Prepare permission decisions with no self-approval
+
+### BUILD-041 — Add an assigned-approver decision review state
+
+- **Before:** permission request detail exposed request and recorded-review context but offered no reviewable decision preparation. A status-only approval or generic mutation would bypass the approval-chain and grant boundaries, so decision controls were disabled.
+- **Plan:** allow only a pending request's current assigned approver, reject requester self-review, require a bounded explanation, and keep the proposed approve/decline decision local with recording disabled. Add offline coverage for both an assigned approver and a self-approval attempt.
+- **Result:** `VERIFIED`, structural review only. The exact-request route passes reviewer/requester/approver context into the preparation component. The offline browser test covers an assigned reviewer preparing a decline with a reason, native minimum-length validation, the disabled record action, no write requests, and a requester barred from reviewing their own access. The production build, TypeScript check and 119 unit tests pass. No decision, grant, audit record or access change is sent or claimed; real approval-chain and grant transactions remain open.
+
+---
+
 ## Phase 53 — Verify AI policy preparation in the browser
 
 ### BUILD-040 — Cover local policy review with an offline browser regression

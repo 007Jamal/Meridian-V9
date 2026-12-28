@@ -30,7 +30,7 @@ The Admin audit log now has deterministic 25-row paging, explicit query failure 
 
 The permission request workspace now uses recovered requester, approver, scope, requested window and resolution columns in a bounded 25-row review. It does not decide requests or create grants. **This increment has not yet been tested or built.** The approval chain, no-self-elevation rule, atomic grant/revoke/expiry, audit and deployed RLS still need transactional integration and acceptance.
 
-Permission requests now have a UUID-validated exact-record detail route with repeated permission checks and separate request versus recorded-review context. Decision controls remain disabled; approval does not imply effective access. **This increment has not yet been tested or built.**
+Permission requests now have a UUID-validated exact-record detail route with repeated permission checks and separate request versus recorded-review context. Assigned approvers can locally prepare an approve/decline recommendation with a required reason; self-review, unassigned requests, non-pending requests and other reviewers are blocked. The review remains in component memory, with decision recording disabled and no grant issued. The production build, TypeScript check, 119 unit tests and focused browser coverage pass. The approval chain, atomic grant/revoke/expiry, audit and deployed RLS still require transactional integration and acceptance.
 
 The permission catalog now has bounded read-only browsing of registered key/name/domain/description/sensitivity metadata. A catalog entry is explicitly not effective access. **This increment has not yet been tested or built.**
 
