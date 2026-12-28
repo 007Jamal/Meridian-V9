@@ -13,6 +13,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** expand the local-only draft to nine distinct decisions, update policy and offline browser coverage, and keep saving, approval, codes, attribution and activation unavailable. Do not change SQL or invent business terms.
 - **Result:** `VERIFIED` locally. The page captures eligibility, settled qualifying event, attribution, self-referral/duplicates, reward/currency, refunds/reversals, payout, disputes/abuse and version/approval/effective date separately. Unit tests (192/192), TypeScript, production build and the focused Admin referral browser flow pass. The browser check confirms all nine draft fields stay local, activation remains disabled and a client is denied. No draft is saved or activated; no SQL or provider call occurred.
 
+## Phase 125 — Show Paystack readiness without implying payment support
+
+### BUILD-112 — Expose safe provider binding and implementation gaps
+
+- **Before:** `/admin/payments` said payment processing was disconnected but did not distinguish whether the server-side Paystack key was configured from the absent initializer, webhook route, durable settlement and sandbox evidence.
+- **Plan:** display only secret-binding presence plus explicit implementation/acceptance states in the finance-gated page. Add a pure presence test and offline browser assertions; never render the credential, call Paystack, enable checkout or write payment records.
+- **Result:** `VERIFIED` locally. `/admin/payments` shows only whether `PAYSTACK_SECRET_KEY` is present (the value stays hidden) and separately labels checkout, signed webhook, atomic settlement/receipt and sandbox acceptance as unavailable or unverified. All 193 unit tests, typecheck, `npm run check:env`, production build and the focused Admin payment browser flow pass. Browser coverage confirms the readiness content, private-field omission, client denial and zero writes. No provider call, payment write or SQL change occurred.
+
 ## Phase 123 — Stop persisting raw contact IP addresses
 
 ### BUILD-110 — Retain transient anti-abuse use without raw inquiry storage

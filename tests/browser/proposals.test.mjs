@@ -1454,6 +1454,11 @@ test("Admin payment register shows recorded data and processing gaps without set
   await page.goto(`${origin}/admin/payments`);
   await page.getByRole("heading", { name: "Payment records", exact: true }).waitFor();
   await page.getByRole("heading", { name: "Payment processing is not connected", exact: true }).waitFor();
+  const readiness = page.getByRole("region", { name: "Payment processing readiness" });
+  await readiness.getByText("Checkout initializer", { exact: true }).waitFor();
+  await readiness.getByText("Signed webhook route", { exact: true }).waitFor();
+  await readiness.getByText("Not implemented", { exact: true }).first().waitFor();
+  assert.equal(await readiness.getByText(/Server credential/).count(), 1);
   await page.getByText("NGN 9,007,199,254,740,993.01", { exact: true }).waitFor();
   await page.getByText("Provider: paystack", { exact: true }).waitFor();
   const html = await page.content();
