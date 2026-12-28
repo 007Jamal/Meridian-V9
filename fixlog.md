@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 27 — Governance navigation
+
+### BUILD-014 — Link permission governance workspaces
+
+- **Before:** Admin navigation linked only to the permission request list; catalog and grant register required manually entering URLs.
+- **Plan:** add direct links within the existing People navigation group and preserve each page's independent server permission check.
+- **Result:** `APPLIED`, navigation only. Added links to permission requests, catalog and grant records. No authority or database behavior changed. Tests/build not run.
+
+---
+
 ## Phase 26 — Permission grant register
 
 ### BUILD-013 — Add bounded read-only grant review
