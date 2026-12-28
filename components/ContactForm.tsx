@@ -14,6 +14,7 @@ export default function ContactForm() {
   const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
   const [stepError, setStepError] = useState("");
   const [submitError, setSubmitError] = useState("");
+  const [inquiryReference, setInquiryReference] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const [consent, setConsent] = useState(false);
   const [form, setForm] = useState({
@@ -48,12 +49,13 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, turnstileToken, consent }),
       });
-      const result = await res.json().catch(() => null) as { error?: unknown } | null;
+      const result = await res.json().catch(() => null) as { error?: unknown; inquiryId?: unknown } | null;
       if (!res.ok) {
         setSubmitError(typeof result?.error === "string" ? result.error : "We could not send your enquiry. Please try again.");
         setStatus("error");
         return;
       }
+      setInquiryReference(typeof result?.inquiryId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(result.inquiryId) ? result.inquiryId : "");
       setStatus("sent");
     } catch {
       setSubmitError("We could not send your enquiry. Check your connection and try again.");
@@ -80,9 +82,10 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="rounded-2xl bg-pale p-10 text-center">
-        <h3 className="mb-2 font-serif text-2xl text-navy">Thanks, that's sent.</h3>
-        <p className="text-sm text-gray">We'll get back to you within 24 hours, Monday to Friday.</p>
+      <div role="status" aria-live="polite" className="rounded-2xl bg-pale p-10 text-center">
+        <h3 className="mb-2 font-serif text-2xl text-navy">Your enquiry was received.</h3>
+        <p className="text-sm text-gray">Your enquiry has been recorded. Keep this reference if you contact us about it.</p>
+        {inquiryReference && <p className="mt-4 break-all text-sm font-semibold text-navy">Reference: {inquiryReference}</p>}
       </div>
     );
   }

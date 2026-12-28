@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 85 — Confirm enquiry receipt accurately
+
+### BUILD-072 — Show the saved enquiry reference without claiming email delivery
+
+- **Before:** after the API returned success for the database insert, the page said the enquiry was “sent” and promised a 24-hour response, although notification email runs separately and can fail without changing the API success response.
+- **Plan:** describe the confirmed persisted state as received, remove the unverified response-time promise, display only a validated returned inquiry UUID as its reference, and add an offline browser check for that state.
+- **Result:** `VERIFIED` for the UI contract. The production build and TypeScript pass; the focused browser check mocks a successful API response and confirms “received,” the matching reference and one submit request. No live enquiry was inserted, and email delivery/retry remains unverified.
+
 ## Phase 84 — Validate public enquiry details before progression
 
 ### BUILD-071 — Catch required contact fields at the correct step
