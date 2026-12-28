@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 31 — Safe settings review
+
+### BUILD-018 — Stop rendering raw setting values
+
+- **Before:** `/admin/settings` selected and rendered unrestricted `site_settings.value` data through a generic table, without explicit load failure handling.
+- **Plan:** preserve `settings.manage`, query only key and update timestamp, order/bound the result, and state that editing remains disconnected.
+- **Result:** `APPLIED`, read-only screen. Raw values are no longer selected or rendered; error state is reflected in page description. Tests/build not run. Per-key ownership, sensitivity, edit validation and audited writes remain open.
+
+---
+
 ## Phase 30 — Recovery preparation
 
 ### BUILD-017 — Add backup and restore readiness guide
