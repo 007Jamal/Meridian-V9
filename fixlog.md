@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 111 — Bound support case projections
+
+### BUILD-098 — Reject malformed links and oversized support text
+
+- **Before:** the Admin support reader limits rows but `supportCaseRecord` passes through unbounded title, status, priority, description and client-message strings. Its optional client, organization and project references are accepted as any string, not validated UUIDs.
+- **Plan:** enforce the existing input limits (160-character title, 5,000-character description and 2,000-character client update), bounded nonblank status/priority, and valid nullable UUID relationships. Add projection regression tests and keep support response writes/notifications disconnected.
+- **Result:** `VERIFIED` locally. `supportCaseRecord` now trims and bounds required title/status/priority text (160/80/40 characters), caps description/client-facing update at the existing 5,000/2,000-character input limits, and validates nullable client/organization/project IDs as UUIDs. Invalid rows fail closed rather than rendering oversized or malformed values. All 177 unit tests, TypeScript, the production build, the focused Admin support response browser case and `git diff --check` pass. Client/internal response separation remains intact; writes, case transitions, audit and notifications remain disconnected.
+
 ## Phase 110 — Validate recovery plan preparation
 
 ### BUILD-097 — Reject blank scope and unknown restore checkpoints

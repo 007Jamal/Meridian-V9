@@ -1,9 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {personRecord,employmentRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage} from "../lib/admin-operations-policy.ts";
+import {personRecord,employmentRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord} from "../lib/admin-operations-policy.ts";
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 const employee={id:id(3),departmentId:id(3100),relationship:"employee",superAdmin:false,manage:false,engagementCurrent:false};
 const resource={id:id(3500),title:"Guide",audience:"staff",department_id:null,status:"published",created_by:id(1),version_number:2,requires_acknowledgement:true,content:"Approved content"};
+test("support case projection bounds text and validates nullable relationship identifiers",()=>{
+  const record=supportCaseRecord({id:id(1300),title:" Delivery question ",status:" open ",priority:"normal",description:"Client request",client_facing_message:"Next update",client_id:id(2),organization_id:null,project_id:id(1301),internal_notes:"PRIVATE"});
+  assert.deepEqual(record,{id:id(1300),title:"Delivery question",status:"open",priority:"normal",createdAt:null,updatedAt:null,description:"Client request",clientMessage:"Next update",projectId:id(1301),organizationId:null,clientId:id(2)});
+  assert.equal(JSON.stringify(record).includes("PRIVATE"),false);
+  for(const fields of [{title:"x".repeat(161)},{status:"x".repeat(81)},{priority:"x".repeat(41)},{description:"x".repeat(5001)},{client_facing_message:"x".repeat(2001)},{client_id:"not-a-uuid"},{project_id:"not-a-uuid"}])assert.throws(()=>supportCaseRecord({id:id(1300),title:"Support",status:"open",priority:"normal",...fields}));
+  assert.throws(()=>supportCaseRecord({id:id(1300),title:"   ",status:"open",priority:"normal"}));
+});
 test("directory and HR projections preserve distinct role/relationship data without compensation or private fields",()=>{
   const person=personRecord({id:id(5),role:"staff",relationship_type:"contractor",employment_status:"active",private:"SECRET"});
   assert.equal(person.role,"staff");assert.equal(person.relationship,"contractor");assert.equal(JSON.stringify(person).includes("SECRET"),false);
