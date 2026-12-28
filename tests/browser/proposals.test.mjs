@@ -755,13 +755,22 @@ test("the invoice read API renders issued details and paginated lists while reje
   assert.match(await page.locator("main").innerText(),/999\.80/);
   const paymentWrites=[];
   page.on("request",request=>{if(new URL(request.url()).pathname.includes("create_client_payment")||new URL(request.url()).pathname.includes("paystack-initialize"))paymentWrites.push(request.url());});
-  const payButton=page.getByRole("button",{name:"Pay now",exact:true});
-  assert.equal(await payButton.isDisabled(),true);
-  await page.getByRole("status").filter({hasText:"Online checkout is unavailable"}).waitFor();
+  const payButton=page.getByRole("button",{name:/Review payment for Invoice OFFLINE-INV-850 balance/});
+  await payButton.click();
+  await page.getByRole("heading",{name:"Review payment",exact:true}).waitFor();
+  await page.getByText("(999.80 NGN)",{exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Continue to Paystack unavailable",exact:true}).isDisabled(),true);
+  await page.getByRole("button",{name:"Back",exact:true}).click();
+  assert.deepEqual(paymentWrites,[]);
+  await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000852`);
+  await page.getByRole("heading",{name:"OFFLINE-INV-852",exact:true}).waitFor();
+  await page.getByRole("button",{name:/Review payment for OFFLINE-INV-852 · Discovery/}).click();
+  await page.getByText("(250.00 NGN)",{exact:true}).waitFor();
+  assert.equal(await page.getByRole("button",{name:"Continue to Paystack unavailable",exact:true}).isDisabled(),true);
   assert.deepEqual(paymentWrites,[]);
   await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000851`);
   await page.getByRole("heading",{name:"Invoice unavailable",exact:true}).waitFor();
-  assert.equal(await page.getByRole("button",{name:/Pay/}).count(),0);
+  assert.equal(await page.getByRole("button",{name:/Review payment/}).count(),0);
 });
 
 test("client refund preparation is scoped to an invoice payment and cannot submit", async t => {

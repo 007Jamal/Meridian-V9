@@ -365,6 +365,7 @@ globalThis.fetch = async (input, init) => {
     }
     if (["00000000-0000-4000-8000-000000000799","00000000-0000-4000-8000-000000000800"].includes(args.p_id)) return response({code:"42501",message:"Offline complete billing data unavailable"},403);
     if (args.p_id === invoiceId) return response(invoiceDetail());
+    if (args.p_id === "00000000-0000-4000-8000-000000000852") { const value=invoiceDetail(); value.invoice.id=args.p_id; value.invoice.invoice_number="OFFLINE-INV-852"; value.invoice.payment_mode="milestone"; value.milestones=[{id:"00000000-0000-4000-8000-000000000853",title:"Discovery",payment_amount:"250.00",payment_status:"pending",payment_due_date:null}]; return response(value); }
     if (args.p_id === ref(855)) { const value=invoiceDetail(); value.invoice.id=ref(855); value.invoice.invoice_number="OFFLINE-INV-855"; value.invoice.amount=value.invoice.total_amount=value.invoice.subtotal=value.paid_total=value.payments[0].amount="9007199254740993.01"; value.balance_due="0.00"; value.receipts=[{id:ref(856),receipt_number:"OFFLINE-VOID-RECEIPT",amount:"9007199254740993.01",currency:"NGN",status:"voided",issued_at:timestamp,document_id:null}]; return response(value); }
     if (args.p_id === "00000000-0000-4000-8000-000000000851") {const value=invoiceDetail();value.invoice.id=args.p_id;value.invoice.status="draft";return response(value);}
     return response({invoice:null});

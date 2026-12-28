@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 119 — Review invoice and milestone payment amounts safely
+
+### BUILD-106 — Add exact local checkout review with Paystack still unavailable
+
+- **Before:** invoice and milestone payment actions were disabled, so clients had no review step for the amount Meridian had recorded. Checkout, `create_client_payment`, Paystack initialization, signed webhook routing, atomic settlement and deployed provider behavior remain unavailable for verification.
+- **Plan:** show a local review using only the authorized invoice balance or recorded milestone amount, preserve exact decimal text and currency, validate the review input, and keep the provider continuation disabled with no request sent. Update finance acceptance notes and add offline policy/browser coverage. Do not change SQL or call Paystack.
+- **Result:** `VERIFIED` locally. Client invoice and milestone cards now open an exact-amount review with currency and item context; the continuation remains disabled until secure server initialization, balance checks and signed settlement exist. Pure validation rejects malformed/zero amounts, invalid currencies and unsafe labels. The focused invoice/milestone browser test confirms `999.80 NGN` and `250.00 NGN` review values and no checkout call. All 187 unit tests, TypeScript and the production build passed before the final test-only locator correction; the corrected focused browser case passed. The earlier full browser run had 99 passes and one locator assertion failure, so the full browser suite has not yet been rerun after that correction. No live database, SQL, provider, payment or ledger mutation occurred. Signed webhook persistence/deduplication, atomic settlement, receipts, refunds and reconciliation remain open.
+
 ## Phase 118 — Separate enquiry acknowledgement from legal acceptance
 
 ### BUILD-105 — Stop recording acceptance of unapproved legal drafts
