@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 100 — Review project change requests safely
+
+### BUILD-087 — Add a bounded Admin change request register
+
+- **Before:** Clients can prepare local change-request drafts, but the Admin project workspace had no request review section. The generic request/status write paths lack verified transaction and deployed RLS evidence; raw cost values may not be safely represented.
+- **Plan:** add a bounded per-project register using the recovered change request table. Validate project ownership on every result, show client-provided request/reason and any recorded client-facing response, omit internal notes/actors/cost values, and disable review decisions or project changes. Add projection tests and update the architecture backlog.
+- **Result:** `VERIFIED` locally. The Changes tab reads at most 25 project-matched requests plus a lookahead, validates each returned project ID, distinguishes unavailable from empty, shows client-facing request/reason and recorded response, and omits internal notes, actor IDs and cost values. No approval, decline, pricing, schedule or notification mutation is present. All 160 unit tests and the production build (including Next's TypeScript stage) pass. No browser-specific route test, SQL change or live project/RLS test was run. Live project RLS, scope/cost/timeline normalization and transactional decisions remain open.
+
 ## Phase 99 — Prepare scoped client change requests
 
 ### BUILD-086 — Review change impacts without implying approval
