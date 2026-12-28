@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import ContactForm from "@/components/ContactForm";
+import Link from "next/link";
 
 
 export const metadata: Metadata = createPageMetadata("/contact");
@@ -22,7 +23,8 @@ export default function ContactPage() {
           </p>
 
           <InfoRow title="Email" body="hello@meridiansolutions.agency" />
-          <InfoRow title="Prefer to talk it through?" body="Reach out directly and we'll set up a quick call" />
+          <InfoRow title="Prefer to talk it through?" body="Prepare a consultation request with your preferred time" />
+          <Link href="/consultation" className="mb-5 inline-flex text-sm font-semibold text-accent">Request a consultation</Link>
           <InfoRow title="Response time" body="We reply within 24 hours, Monday to Friday" />
         </div>
 

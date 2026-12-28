@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 135 — Add public consultation request preparation
+
+### BUILD-122 — Let guests review preferred call details
+
+- **Before:** public service pages linked “Book a Consultation” to the general contact form. Consultation time/date preparation existed only behind the client Portal; a guest could not review contact and preferred call details together.
+- **Plan:** add public `/consultation` with validated guest name/email and existing date/time-zone/topic checks, connect service/contact navigation, and add canonical/sitemap coverage. State that time is a preference, not a reservation or confirmation; keep send disabled until availability and the booking transaction exist. Add unit/offline browser tests and docs; no SQL/provider calls.
+- **Result:** `VERIFIED` locally. Public `/consultation` accepts guest contact details and uses the existing shared preferred-date/time-zone/topic validation. The Services consultation CTA now lands on the request preparation page. The request remains local, no availability is checked, no slot is reserved and Send stays disabled. The focused offline browser check verifies normalized guest email, no writes, canonical metadata, sitemap inclusion and CTA destination. All 206 unit tests, TypeScript, production build and the focused browser check pass. No SQL, provider or calendar action occurred; public availability, durable request delivery and booking confirmation remain open.
+
 ## Phase 134 — Triage legal review items locally
 
 ### BUILD-121 — Separate business-detail gaps from counsel review readiness

@@ -75,10 +75,10 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             Start a Project
           </Link>
           <Link
-            href="/contact?service=Strategy%20%2F%20Tech%20Consultation"
+            href="/consultation"
             className="rounded-full border border-line px-7 py-3.5 text-[15px] font-semibold text-navy transition hover:border-accent hover:text-accent-dark"
           >
-            Book a Consultation
+            Request a Consultation
           </Link>
         </div>
       )}

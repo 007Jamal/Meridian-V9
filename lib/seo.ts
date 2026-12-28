@@ -42,6 +42,10 @@ const publicRoutes: Record<string, { title: string; description: string }> = {
     description:
       "Tell Meridian Solutions what you are building, what you need and where you want to go next.",
   },
+  "/consultation": {
+    title: "Request a Consultation",
+    description: "Prepare a consultation request with Meridian Solutions and share a preferred time for availability review.",
+  },
   "/privacy": {
     title: "Privacy Policy",
     description: "Meridian Solutions privacy policy and information about how personal data is handled.",

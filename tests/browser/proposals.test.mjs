@@ -103,6 +103,31 @@ test("contact success confirms the saved enquiry and shows its returned referenc
   assert.deepEqual(writes, ["POST"]);
 });
 
+test("public consultation request reviews guest details without booking or sending", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/consultation`);
+  await page.getByRole("heading", { name: "Request a consultation", exact: true }).waitFor();
+  await page.getByLabel("Your name", { exact: true }).fill("Amina Yusuf");
+  await page.getByLabel("Email", { exact: true }).fill("amina@example.com");
+  await page.getByLabel("Purpose", { exact: true }).selectOption("consultation");
+  await page.getByLabel("Preferred date", { exact: true }).fill("2030-06-14");
+  await page.getByLabel("Preferred time", { exact: true }).selectOption("morning");
+  await page.getByLabel("Time zone", { exact: true }).fill("Africa/Lagos");
+  await page.getByLabel("What would you like to discuss?", { exact: true }).fill("I want to discuss a client booking platform.");
+  await page.getByRole("button", { name: "Review call request", exact: true }).click();
+  await page.getByText("no time is reserved", { exact: false }).waitFor();
+  await page.getByText("amina@example.com", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Send call request", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+  const html = await page.content();
+  assert.match(html, /rel="canonical" href="https:\/\/www\.meridiansolutions\.agency\/consultation"/);
+  const sitemap = await (await page.request.get(`${origin}/sitemap.xml`)).text();
+  assert.match(sitemap, /https:\/\/www\.meridiansolutions\.agency\/consultation/);
+  await page.goto(`${origin}/services/strategy-tech-consultations`);
+  assert.equal(await page.getByRole("link", { name: "Request a Consultation", exact: true }).getAttribute("href"), "/consultation");
+});
+
 test("public FAQ page is discoverable and uses the shared home questions", async t => {
   const page = await authenticatedPage(t);
   const response = await page.request.get(`${origin}/faq`);
