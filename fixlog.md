@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 139 — Limit project change responses to open requests
+
+### BUILD-125 — Keep closed change requests out of response preparation
+
+- **Before:** the Admin page listed all client change requests and passed each one into response preparation. Approved, declined or implemented requests could still be selected for a new response plan.
+- **Plan:** permit local response preparation only for workflow states `submitted`, `under_review` and `needs_information`. Keep terminal requests visible in history, but exclude them from the response selector. Add policy and browser coverage; do not create a status transition or write API.
+- **Result:** `VERIFIED` locally. The shared status filter admits only the three open states and fails closed on unknown/missing values; the Admin historical list still displays terminal records. Unit/type/build and a focused offline browser regression pass, including a fixture where an approved request is visible but not selectable. No database or client request state changed. Durable decision, audit, price/timeline review and client notification remain open.
+
 ## Phase 138 — Reconcile stale database remediation items
 
 ### FIXLOG-001 — Retire unsafe grant and role-promotion instructions

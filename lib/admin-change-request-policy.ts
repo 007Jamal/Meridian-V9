@@ -1,4 +1,13 @@
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const responseEligibleStatuses = new Set(["submitted", "under_review", "needs_information"]);
+
+export function projectChangeRequestResponseEligible(status: unknown) {
+  return typeof status === "string" && responseEligibleStatuses.has(status.trim().toLowerCase());
+}
+
+export function projectChangeRequestsForResponse<T extends { status: string }>(requests: readonly T[]) {
+  return requests.filter(request => projectChangeRequestResponseEligible(request.status));
+}
 
 function safeText(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) || null : null;

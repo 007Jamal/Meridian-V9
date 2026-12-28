@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { prepareProjectChangeResponse, type ProjectChangeResponseDraft } from "@/lib/project-change-response-preparation-policy";
+import { projectChangeRequestsForResponse } from "@/lib/admin-change-request-policy";
 
 type RequestOption = { id: string; title: string; status: string };
 const field = "mt-2 block w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-navy outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
@@ -12,7 +13,8 @@ const directions = {
 } as const;
 
 export default function ProjectChangeResponsePreparation({ requests }: { requests: RequestOption[] }) {
-  const [requestId, setRequestId] = useState(requests[0]?.id ?? "");
+  const eligibleRequests = projectChangeRequestsForResponse(requests);
+  const [requestId, setRequestId] = useState(eligibleRequests[0]?.id ?? "");
   const [direction, setDirection] = useState<ProjectChangeResponseDraft["direction"]>("request_information");
   const [clientExplanation, setClientExplanation] = useState("");
   const [internalRationale, setInternalRationale] = useState("");
@@ -22,13 +24,14 @@ export default function ProjectChangeResponsePreparation({ requests }: { request
 
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = prepareProjectChangeResponse({ requestIds: requests.map(request => request.id), requestId, direction, clientExplanation, internalRationale, nextAction });
+    const result = prepareProjectChangeResponse({ requestIds: eligibleRequests.map(request => request.id), requestId, direction, clientExplanation, internalRationale, nextAction });
     if (!result.ok) { setError(result.error); setDraft(null); return; }
     setError("");
     setDraft(result.draft);
   }
 
-  const selected = requests.find(request => request.id === draft?.requestId);
+  const selected = eligibleRequests.find(request => request.id === draft?.requestId);
+  if (!eligibleRequests.length) return null;
   return <section aria-labelledby="change-response-preparation-heading" className="rounded-2xl border border-line bg-white p-5 sm:p-6">
     <h2 id="change-response-preparation-heading" className="font-serif text-2xl text-navy">Prepare a client response</h2>
     <p className="mt-2 text-sm leading-6 text-gray">Keep the explanation, internal rationale and next action together for review. This stays in this browser session and does not approve the request, change scope, set price or dates, notify the client, or save a response.</p>
@@ -38,7 +41,7 @@ export default function ProjectChangeResponsePreparation({ requests }: { request
       <div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => setDraft(null)} className="rounded-xl border border-line px-4 py-3 text-sm font-semibold">Edit response preparation</button><button type="button" disabled className="rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white opacity-50">Save or send response unavailable</button></div>
     </> : <form onSubmit={review} className="mt-4 space-y-4">
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
-      <label className="block text-sm font-semibold">Change request<select required value={requestId} onChange={event => setRequestId(event.target.value)} className={field}>{requests.map(request => <option key={request.id} value={request.id}>{request.title} · {request.status}</option>)}</select></label>
+      <label className="block text-sm font-semibold">Change request<select required value={requestId} onChange={event => setRequestId(event.target.value)} className={field}>{eligibleRequests.map(request => <option key={request.id} value={request.id}>{request.title} · {request.status}</option>)}</select></label>
       <label className="block text-sm font-semibold">Review direction<select required value={direction} onChange={event => setDirection(event.target.value as ProjectChangeResponseDraft["direction"])} className={field}>{Object.entries(directions).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label className="block text-sm font-semibold">Client explanation<textarea required minLength={10} maxLength={2000} rows={3} value={clientExplanation} onChange={event => setClientExplanation(event.target.value)} className={field}/></label>
       <label className="block text-sm font-semibold">Internal rationale<textarea required minLength={10} maxLength={2000} rows={3} value={internalRationale} onChange={event => setInternalRationale(event.target.value)} className={field}/></label>

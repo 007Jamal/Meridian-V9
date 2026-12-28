@@ -974,6 +974,11 @@ test("Admin change response preparation keeps client and internal drafts separat
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
   await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950?tab=changes`);
   await page.getByRole("heading", { name: "Add reporting screen", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Previously approved item", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Prepare a client response", exact: true }).waitFor();
+  const requestSelect = page.getByRole("combobox").first();
+  assert.equal(await requestSelect.locator("option").count(), 1);
+  assert.equal(await requestSelect.locator("option").first().innerText(), "Add reporting screen · under_review");
   assert.equal((await page.content()).includes("CHANGE-PRIVATE-SECRET"), false);
   assert.equal((await page.content()).includes("9007199254740999.99"), false);
   await page.getByLabel("Client explanation", { exact: true }).fill("Please share two example report fields so we can review the request.");
