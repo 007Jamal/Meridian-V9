@@ -53,6 +53,27 @@ test("public sitemap keeps canonical static routes when content reads fail", asy
   assert.equal(xml.includes("/admin"), false);
 });
 
+test("contact wizard validates name and email before leaving the details step", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/contact`);
+  await page.getByText("Step 1 of 4: Your details", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "Enter your name to continue" }).waitFor();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Amina Yusuf");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("not-an-email");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByRole("alert").filter({ hasText: "Enter a valid email address" }).waitFor();
+  assert.equal(await page.getByText("Step 1 of 4: Your details", { exact: true }).count(), 1);
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("amina@example.com");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByText("Step 2 of 4: Project details", { exact: true }).waitFor();
+  assert.deepEqual(writes, []);
+});
+
 test("public FAQ page is discoverable and uses the shared home questions", async t => {
   const page = await authenticatedPage(t);
   const response = await page.request.get(`${origin}/faq`);

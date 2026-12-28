@@ -12,6 +12,8 @@ export default function ContactForm() {
   const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
   const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [stepError, setStepError] = useState("");
+  const [submitError, setSubmitError] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const [consent, setConsent] = useState(false);
   const [form, setForm] = useState({
@@ -33,6 +35,7 @@ export default function ContactForm() {
   }, [searchParams]);
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setStepError("");
     setForm((f) => ({ ...f, [key]: value }));
   }
 
@@ -45,11 +48,32 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, turnstileToken, consent }),
       });
-      if (!res.ok) throw new Error("Request failed");
+      const result = await res.json().catch(() => null) as { error?: unknown } | null;
+      if (!res.ok) {
+        setSubmitError(typeof result?.error === "string" ? result.error : "We could not send your enquiry. Please try again.");
+        setStatus("error");
+        return;
+      }
       setStatus("sent");
     } catch {
+      setSubmitError("We could not send your enquiry. Check your connection and try again.");
       setStatus("error");
     }
+  }
+
+  function nextStep() {
+    setStepError("");
+    if (step === 1) {
+      if (!form.name.trim()) {
+        setStepError("Enter your name to continue.");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+        setStepError("Enter a valid email address to continue.");
+        return;
+      }
+    }
+    setStep((current) => Math.min(totalSteps, current + 1));
   }
 
   const totalSteps = 4;
@@ -77,11 +101,13 @@ export default function ContactForm() {
 
       {step === 1 && (
         <div className="flex flex-col gap-4">
+          {stepError && <p role="alert" className="text-sm text-red-700">{stepError}</p>}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Name">
               <input
                 value={form.name}
                 onChange={(e) => update("name", e.target.value)}
+                aria-invalid={Boolean(stepError && !form.name.trim())}
                 placeholder="Your full name"
                 className="input"
               />
@@ -91,6 +117,7 @@ export default function ContactForm() {
                 type="email"
                 value={form.email}
                 onChange={(e) => update("email", e.target.value)}
+                aria-invalid={Boolean(stepError && form.name.trim())}
                 placeholder="you@business.com"
                 className="input"
               />
@@ -191,7 +218,7 @@ export default function ContactForm() {
         {step < totalSteps ? (
           <button
             type="button"
-            onClick={() => setStep((s) => Math.min(totalSteps, s + 1))}
+            onClick={nextStep}
             className="rounded-full bg-navy px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-dark"
           >
             Next
@@ -207,7 +234,7 @@ export default function ContactForm() {
         )}
       </div>
       {status === "error" && (
-        <p className="mt-3 text-sm text-red-600">Something went wrong. Please try again.</p>
+        <p role="alert" className="mt-3 text-sm text-red-600">{submitError || "Something went wrong. Please try again."}</p>
       )}
     </form>
   );
@@ -215,9 +242,9 @@ export default function ContactForm() {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-[12.5px] font-semibold text-navy">{label}</label>
+    <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-navy">
+      <span>{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

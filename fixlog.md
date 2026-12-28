@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 84 — Validate public enquiry details before progression
+
+### BUILD-071 — Catch required contact fields at the correct step
+
+- **Before:** the contact wizard advanced on button click without checking its name/email step; the server later rejected missing or invalid contact details. Failed sends discarded the API's user-safe reason and showed only a generic error.
+- **Plan:** validate name and email before advancing, preserve the user's current step on errors, surface safe API error text with a fallback, and add offline browser coverage that verifies correction and no premature write.
+- **Result:** `VERIFIED` locally. Production build and TypeScript pass; the focused browser check verifies missing name, malformed email, correction, progression to project details and no writes before send. The complete 139-case unit suite passes. No enquiry was submitted, no email was sent and no database/provider behavior was verified; durable delivery recovery and exact legal-version capture remain open.
+
 ## Phase 83 — Add internal permission request preparation
 
 ### BUILD-070 — Give active internal accounts a safe request path
