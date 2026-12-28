@@ -27,6 +27,35 @@ type DeepSeekResponse = {
   usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
 };
 
+async function readBoundedJson(response: Response): Promise<unknown> {
+  const maxBytes = 200_000;
+  const declaredLength = response.headers.get("content-length");
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) throw new AiProviderError("invalid_response");
+  if (!response.body) throw new AiProviderError("invalid_response");
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new AiProviderError("invalid_response");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder().decode(bytes)) as unknown; }
+  catch { throw new AiProviderError("invalid_response"); }
+}
+
 function validMessages(messages: AiMessage[]) {
   if (!Array.isArray(messages) || messages.length < 1 || messages.length > 20) return false;
   let total = 0;
@@ -64,10 +93,9 @@ export class DeepSeekProvider implements AiProvider {
         cache: "no-store",
       });
       if (!response.ok) throw new AiProviderError(response.status === 401 || response.status === 403 || response.status === 429 ? "rejected" : "unavailable");
-      let data: DeepSeekResponse;
-      try { data = await response.json() as DeepSeekResponse; }
-      catch { throw new AiProviderError("invalid_response"); }
-      if (!data || typeof data !== "object" || Array.isArray(data)) throw new AiProviderError("invalid_response");
+      const parsed = await readBoundedJson(response);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new AiProviderError("invalid_response");
+      const data = parsed as DeepSeekResponse;
       const content = data.choices?.[0]?.message?.content;
       if (typeof content !== "string" || !content.trim() || content.length > 20_000) throw new AiProviderError("invalid_response");
       const inputTokens = tokenCount(data.usage?.prompt_tokens), outputTokens = tokenCount(data.usage?.completion_tokens);

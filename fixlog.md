@@ -7,6 +7,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 45 — AI provider response bounds
+
+### BUILD-032 — Cap provider response bytes before parsing
+
+- **Before:** the server-only DeepSeek adapter bounded prompt and output fields, but `response.json()` buffered the entire upstream response before the content limit could be checked.
+- **Plan:** enforce a 200 KB response-body ceiling while streaming, reject a larger declared `content-length` early, and preserve normalized provider errors without surfacing response contents.
+- **Result:** `APPLIED`, provider boundary only. The adapter now reads at most 200 KB before JSON parsing and rejects missing, malformed, non-object or oversized responses. No provider request or database operation ran. `git diff --check` passes; tests/build not run. Prompt/context authorization, rate limits, usage accounting, escalation and staging acceptance remain open.
+
 ## Phase 44 — AI provider adapter foundation
 
 ### BUILD-031 — Add bounded server-side DeepSeek adapter
