@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 67 — Service content preparation
+
+### BUILD-054 — Add local service copy and enquiry mapping review
+
+- **Before:** Admin Services only exposed a paginated record list. The public site uses a separate local content source, so changing the service table would not update rendered copy or enquiry choices. There was no service editor, versioned content contract, or publication workflow verified in the checkout.
+- **Plan:** add a `content.manage`-gated local draft/review for public service name, safe slug, enquiry label, summary, description and placement state. Keep save and publish unavailable, make the split between the table and public content source explicit, and cover validation plus no-write behavior.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 125 unit tests pass; focused offline browser coverage confirms field validation, review/edit retention, disabled save/publication and zero mutation requests. No service record or public content changed. Service-table mapping, public renderer, enquiry labels, versioned approvals, cache invalidation and live access remain unverified.
+
 ## Phase 66 — Bound and validate public sitemap content
 
 ### BUILD-053 — Keep published sitemap entries deterministic and URL safe

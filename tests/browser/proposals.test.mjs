@@ -53,6 +53,30 @@ test("public sitemap keeps canonical static routes when content reads fail", asy
   assert.equal(xml.includes("/admin"), false);
 });
 
+test("Admin service draft is validated locally and cannot change public content", async t => {
+  const page = await authenticatedPage(t);
+  const mutations = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) mutations.push(request.url());
+  });
+  await page.goto(`${origin}/admin/services/new`);
+  await page.getByRole("heading", { name: "Prepare service draft", exact: true }).waitFor();
+  await page.getByLabel("Service name").fill("Custom Workflow Platforms");
+  await page.getByLabel("URL slug").fill("custom-workflow-platforms");
+  await page.getByLabel("Enquiry service label").fill("Workflow Platform");
+  await page.getByLabel("Public summary").fill("Purpose-built workflow platforms for teams with specific operating needs.");
+  await page.getByLabel("Public description").fill("We plan and build software around the real work your team needs to complete, with clear delivery stages and ownership.");
+  await page.getByLabel("Display order").fill("10");
+  await page.getByRole("button", { name: "Review service draft" }).click();
+  await page.getByRole("status").filter({ hasText: "No service record was created or changed" }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Custom Workflow Platforms", exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Save draft unavailable" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Publish unavailable" }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit draft" }).click();
+  assert.equal(await page.getByLabel("Service name").inputValue(), "Custom Workflow Platforms");
+  assert.deepEqual(mutations, []);
+});
+
 test("AI usage policy preparation validates and reviews locally without sending a mutation", async t => {
   const page = await authenticatedPage(t);
   const mutations = [];
