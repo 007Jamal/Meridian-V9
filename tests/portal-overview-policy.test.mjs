@@ -21,6 +21,7 @@ test("payment status describes stored evidence without claiming provider settlem
 test("referral projections omit unsupported currency amounts and another client's project identity", () => {
   const result = clientReferral({ id: id(2800), referrer_id: id(2), status: "paid", created_at: "2026-02-01T00:00:00Z", paid_at: "2026-02-03T00:00:00Z", amount: "9007199254740993.01", referred_project_id: "PRIVATE-PROJECT", internal: "SECRET" }, id(2));
   assert.equal(result.status, "Payout recorded");
+  assert.equal(clientReferral({ id: id(2800), referrer_id: id(2), status: "  PAID  ", created_at: "2026-02-01T00:00:00Z", paid_at: null }, id(2)).status, "Payout recorded");
   assert.equal(result.createdAt, "2026-02-01T00:00:00Z");
   for (const hidden of ["9007199254740993.01","PRIVATE-PROJECT","SECRET"]) assert.equal(JSON.stringify(result).includes(hidden), false);
   assert.throws(() => clientReferral({ id: id(2800), referrer_id: id(4) }, id(2)));

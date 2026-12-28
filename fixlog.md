@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 153 — Normalize client referral status labels
+
+### BUILD-135 — Match the Admin and Portal status projection
+
+- **Before:** Admin referral records trim surrounding whitespace before display, while Client referral status labels received the raw string. Equivalent padded status values could produce different labels between the two surfaces.
+- **Plan:** trim the already validated client referral status before applying its existing allowlisted label map. Keep unknown values generic, preserve the private amount/project boundary and do not change any commission or payout record.
+- **Result:** `VERIFIED` locally. Client referral labels trim status before the existing allowlisted mapping; unknown values still produce the generic label, and amount/project privacy is unchanged. The focused policy case and referral browser regression pass, along with all 215 unit tests, TypeScript and the production build. No referral or payout record changed; active terms and payment evidence remain unverified.
+
 ## Phase 152 — Normalize client meeting status handling
 
 ### BUILD-134 — Keep meeting labels and join gates aligned

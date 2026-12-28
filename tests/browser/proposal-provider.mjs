@@ -43,7 +43,7 @@ const clientMeetings = [meeting,{...meeting,id:ref(2701),client_id:ref(4),organi
  {...meeting,id:ref(2705),project_id:null,title:"Cancelled client call",status:"cancelled",meeting_url:"javascript:alert(1)"},
  ...Array.from({length:25},(_,index)=>({...meeting,id:ref(2720+index),title:`Account meeting ${index+1}`}))];
 const sharedMinutes = {id:ref(2750),meeting_id:ref(2700),client_visible:true,status:"published",summary:"Approved client summary",decisions:"Proceed with the review",action_items:"Client to review delivery",next_steps:"Share feedback",discussion_points:"MINUTES-DISCUSSION-SECRET",approved_by:"MINUTES-ACTOR-SECRET",published_at:timestamp};
-const referral = {id:ref(2800),referrer_id:clientId,referred_project_id:ref(965),amount:"9007199254740993.01",status:"paid",created_at:timestamp,paid_at:timestamp,internal:"REFERRAL-INTERNAL-SECRET"};
+const referral = {id:ref(2800),referrer_id:clientId,referred_project_id:ref(965),amount:"9007199254740993.01",status:" PAID ",created_at:timestamp,paid_at:timestamp,internal:"REFERRAL-INTERNAL-SECRET"};
 const clientReferrals = [referral,{...referral,id:ref(2801),referrer_id:ref(4),internal:"FOREIGN-REFERRAL-SECRET"},...Array.from({length:27},(_,index)=>({...referral,id:ref(2820+index),status:"pending",paid_at:null}))];
 const conversation = { id: ref(1700), conversation_type: "project", project_id: ref(950), client_organization_id: null, title: "Website project conversation", status: "open", updated_at: timestamp, priority: "THREAD-ROUTING-SECRET", created_by: "THREAD-ACTOR-SECRET" };
 const clientConversations = [conversation,

@@ -20,7 +20,7 @@ export function clientReferral(value: unknown, userId: string) {
   if (record.referrer_id !== userId || typeof record.status !== "string" || record.status.length > 80) throw new Error("Referral unavailable");
   const createdAt = text(record.created_at), paidAt = text(record.paid_at);
   if (!createdAt || !createdAt.includes("T") || !Number.isFinite(Date.parse(createdAt)) || (paidAt !== null && (!paidAt.includes("T") || !Number.isFinite(Date.parse(paidAt))))) throw new Error("Referral unavailable");
-  return { id: id(record.id), status: label({ pending: "Pending review", approved: "Approved record", paid: "Payout recorded", cancelled: "Cancelled", rejected: "Not approved" }, record.status, "Update pending"), createdAt, paidAt };
+  return { id: id(record.id), status: label({ pending: "Pending review", approved: "Approved record", paid: "Payout recorded", cancelled: "Cancelled", rejected: "Not approved" }, record.status.trim(), "Update pending"), createdAt, paidAt };
 }
 export type MeetingScope = { userId: string; organizations: string[]; projects: string[] };
 export function meetingScopeFilter(scope: MeetingScope) {
