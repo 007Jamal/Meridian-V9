@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 26 — Permission grant register
+
+### BUILD-013 — Add bounded read-only grant review
+
+- **Before:** request and catalog review existed, but recorded grants had no bounded overview.
+- **Plan:** read only recovered grant columns behind `permissions.manage`, paginate deterministically, show record lifecycle dates and explicitly avoid claims of effective access.
+- **Result:** `APPLIED`, structure only. Added a read-only grant register with recorded/scheduled/expired/revoked labels derived from timestamps. Revocation and other grant writes remain disconnected. Tests/build not run; live RLS and effective authority remain unverified.
+
+---
+
 ## Phase 25 — Permission catalog structure
 
 ### BUILD-012 — Add bounded catalog review

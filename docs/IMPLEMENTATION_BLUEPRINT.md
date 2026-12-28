@@ -28,6 +28,8 @@ Permission requests now have a UUID-validated exact-record detail route with rep
 
 The permission catalog now has bounded read-only browsing of registered key/name/domain/description/sensitivity metadata. A catalog entry is explicitly not effective access. **This increment has not yet been tested or built.**
 
+Recorded permission grants now have a bounded register that displays scope and time windows and labels revoked, expired or scheduled records from stored timestamps. It does not revoke grants or assert effective authority. **This increment has not yet been tested or built.**
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.
