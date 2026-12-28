@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 147 — Gate support reply preparation by case status
+
+### BUILD-131 — Add internal next action and close preparation on terminal cases
+
+- **Before:** Admin support response preparation was available regardless of the recorded case status and contained a client reply plus note, but no distinct internal next action.
+- **Plan:** allow local preparation only for active support states, fail closed for terminal/unrecognized states, and require a bounded internal next action distinct from the client-facing reply and internal note. Add policy and browser coverage for active/closed cases and no writes. Do not call generic workflow writes or dispatch notifications.
+- **Result:** `VERIFIED` locally. Active support preparation requires a client update and internal next action; closed/unrecognized status blocks the form. The policy test covers allowed/blocked states, and the focused browser regression confirms reply/action separation, private-note omission, closed-case gating and no writes. All 214 unit tests, TypeScript, production build and focused browser test pass. Persistence, assignment, audit and delivery remain disconnected.
+
 ## Phase 146 — Add permission-separated recruitment review
 
 ### BUILD-130 — Review hiring openings and safely scoped applicant fields

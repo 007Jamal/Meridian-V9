@@ -628,12 +628,18 @@ test("Admin support response review keeps private notes separate and does not up
   await page.getByRole("heading", { name: "Delivery question", exact: true }).waitFor();
   assert.equal((await page.content()).includes("SUPPORT-PRIVATE-SECRET"), false);
   await page.getByLabel("Client-facing update").fill("We are checking the delivery timeline and will confirm the next step after the project lead reviews it.");
+  await page.getByLabel("Internal next action").fill("Ask the project lead to confirm the review date before preparing the client update.");
   await page.getByLabel("Internal follow-up note").fill("Confirm the owner and handoff internally before sending the client update.");
   await page.getByRole("button", { name: "Review preparation" }).click();
   await page.getByRole("status").filter({ hasText: "No reply was sent, no case status changed" }).waitFor();
   await page.getByText("Current recorded status", { exact: true }).waitFor();
+  await page.getByText("Internal next action", { exact: true }).waitFor();
   await page.getByText("Internal follow-up note", { exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Save and send unavailable" }).isDisabled(), true);
+  await page.goto(`${origin}/admin/support/00000000-0000-4000-8000-000000001304`);
+  await page.getByRole("heading", { name: "Closed support case", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Response preparation unavailable", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Client-facing update").count(), 0);
   assert.deepEqual(writes, []);
 });
 

@@ -104,7 +104,8 @@ const clientEnquiries=[
 const clientSupport=[{id:ref(1300),client_id:clientId,organization_id:null,title:"Delivery question",description:"Please clarify the review process.",client_facing_message:"Meridian has received your question.",status:"open",created_at:timestamp,resolved_at:null,internal_notes:"SUPPORT-PRIVATE-SECRET",priority:"INTERNAL-TRIAGE",conversation_id:ref(1399)},
  {id:ref(1301),client_id:ref(4),organization_id:null,title:"FOREIGN SUPPORT",description:"FOREIGN-SUPPORT-SECRET",status:"open",created_at:timestamp},
  {id:ref(1302),client_id:ref(4),organization_id:ref(1100),title:"Company support",description:"A shared company question.",status:"open",created_at:timestamp},
- {id:ref(1303),client_id:clientId,organization_id:ref(1101),title:"REVOKED SUPPORT",status:"open",created_at:timestamp}];
+ {id:ref(1303),client_id:clientId,organization_id:ref(1101),title:"REVOKED SUPPORT",status:"open",created_at:timestamp},
+ {id:ref(1304),client_id:clientId,organization_id:null,title:"Closed support case",description:"A completed support request.",status:"closed",priority:"normal",created_at:timestamp,resolved_at:timestamp}];
 const inquiries = Array.from({ length: 28 }, (_, index) => ({
   id: `00000000-0000-4000-8000-${String(300 + index).padStart(12, "0")}`,
   name: index ? `Contact ${index}` : "Guest contact", email: client.email,

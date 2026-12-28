@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {personRecord,employmentRecord,leaveRecord,recruitmentOpeningRecord,recruitmentApplicantRecord,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord} from "../lib/admin-operations-policy.ts";
+import {personRecord,employmentRecord,leaveRecord,recruitmentOpeningRecord,recruitmentApplicantRecord,supportResponsePreparationAllowed,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord} from "../lib/admin-operations-policy.ts";
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 const employee={id:id(3),departmentId:id(3100),relationship:"employee",superAdmin:false,manage:false,engagementCurrent:false};
 const resource={id:id(3500),title:"Guide",audience:"staff",department_id:null,status:"published",created_by:id(1),version_number:2,requires_acknowledgement:true,content:"Approved content"};
@@ -10,6 +10,10 @@ test("support case projection bounds text and validates nullable relationship id
   assert.equal(JSON.stringify(record).includes("PRIVATE"),false);
   for(const fields of [{title:"x".repeat(161)},{status:"x".repeat(81)},{priority:"x".repeat(41)},{description:"x".repeat(5001)},{client_facing_message:"x".repeat(2001)},{client_id:"not-a-uuid"},{project_id:"not-a-uuid"}])assert.throws(()=>supportCaseRecord({id:id(1300),title:"Support",status:"open",priority:"normal",...fields}));
   assert.throws(()=>supportCaseRecord({id:id(1300),title:"   ",status:"open",priority:"normal"}));
+});
+test("support response preparation is limited to active workflow states",()=>{
+  for(const status of ["open","in_progress","waiting_for_client","escalated"])assert.equal(supportResponsePreparationAllowed(status),true);
+  for(const status of ["resolved","closed","cancelled","unknown",""])assert.equal(supportResponsePreparationAllowed(status),false);
 });
 test("permission request projection validates scoped IDs, approver and requested review dates",()=>{
   const base={id:id(4200),requester_id:id(3),permission_key:"projects.edit",request_type:"request",scope_type:"project",scope_id:id(950),reason:"Edit project milestones for the assigned delivery team.",status:"pending",requested_starts_at:"2026-03-10T10:00:00Z",requested_expires_at:"2026-03-20T10:00:00Z",current_approver_id:id(1),resolved_at:null,resolution_note:null};
