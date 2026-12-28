@@ -2,7 +2,7 @@ import { cache } from "react";
 import { requireAdminAccess } from "@/lib/admin-core";
 import { applicationRole } from "@/lib/access-policy";
 import { clientMessage } from "@/lib/portal-communication-policy";
-import { auditRecord, communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, notificationRecord, ownAcknowledgement, ownMembershipIds, personRecord, resourceAudienceFilter, resourceRecord, supportCaseRecord, type ResourceActor } from "@/lib/admin-operations-policy";
+import { auditRecord, communicationScopeAllows, employmentRecord, hasCurrentEngagement, internalChannel, internalConversation, internalWorkingRelationship, notificationRecord, ownAcknowledgement, ownMembershipIds, permissionRequestRecord, personRecord, resourceAudienceFilter, resourceRecord, supportCaseRecord, type ResourceActor } from "@/lib/admin-operations-policy";
 
 export const operationsAccess = cache(async (permission: string) => requireAdminAccess(permission));
 export async function loadSupportCases(page=1,id?:string){
@@ -11,6 +11,7 @@ export async function loadSupportCases(page=1,id?:string){
 }
 export async function loadAdminNotifications(page=1){const access=await operationsAccess("notifications.manage");if(!access.allowed||!access.user)return {ok:false as const,status:403};try{const result=await access.supabase.from("notifications").select("id,recipient_id,notification_type,title,body,priority,created_at,read_at,dismissed_at").order("created_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);if(result.error)throw new Error("Notifications unavailable");const rows=(result.data??[]).map(value=>notificationRecord(value));return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};}catch{return {ok:false as const,status:503};}}
 export async function loadAuditEvents(page=1){const access=await operationsAccess("audit.view");if(!access.allowed)return {ok:false as const,status:403};try{const result=await access.supabase.from("audit_log").select("id,action,target_table,target_id,summary,created_at").order("created_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);if(result.error)throw new Error("Audit unavailable");const rows=(result.data??[]).map(auditRecord);return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};}catch{return {ok:false as const,status:503};}}
+export async function loadPermissionRequests(page=1){const access=await operationsAccess("permissions.manage");if(!access.allowed)return {ok:false as const,status:403};try{const result=await access.supabase.from("permission_requests").select("id,requester_id,permission_key,request_type,scope_type,scope_id,reason,status,requested_starts_at,requested_expires_at,current_approver_id,resolved_at,resolution_note,created_at").order("created_at",{ascending:false}).order("id").range((page-1)*25,(page-1)*25+25);if(result.error)throw new Error("Permission requests unavailable");const rows=(result.data??[]).map(permissionRequestRecord);return {ok:true as const,rows:rows.slice(0,25),hasMore:rows.length>25};}catch{return {ok:false as const,status:503};}}
 export async function loadPeople(page = 1, id?: string) {
   const access=await operationsAccess("staff.view"); if(!access.allowed) return {ok:false as const,status:403};
   try {

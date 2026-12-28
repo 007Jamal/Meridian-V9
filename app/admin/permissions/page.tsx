@@ -1,10 +1,5 @@
-import { redirect } from "next/navigation";
-import AdminTablePage from "@/components/admin/AdminTablePage";
-import { requireAdminAccess } from "@/lib/admin-core";
-
-export default async function Page() {
-  const { supabase, allowed } = await requireAdminAccess("permissions.manage");
-  if (!allowed) redirect("/login?next=/admin/permissions");
-  const { data } = await supabase.from("permission_requests").select("id,request_type,status,created_at").limit(100);
-  return <AdminTablePage title="Permissions" eyebrow="Governance" description="Manage permissions within the Meridian operating system." rows={data ?? []} columns={[{ key: "id", label: "Id" }, { key: "request_type", label: "Request Type" }, { key: "status", label: "Status" }, { key: "created_at", label: "Created At" }]} />;
-}
+import {redirect} from "next/navigation";
+import OperationsList from "@/components/admin/OperationsList";
+import {loadPermissionRequests,operationsAccess} from "@/lib/admin-operations-data";
+import {operationsPage} from "@/lib/admin-operations-policy";
+export default async function PermissionsPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=operationsPage((await searchParams).page),access=await operationsAccess("permissions.manage");if(!access.allowed)redirect("/login?next=/admin/permissions");const result=await loadPermissionRequests(page);return <OperationsList title="Permission requests" description="Review recorded access requests, scope and approval state. This view does not grant access; approval and grant issuance require a verified audited transaction." base="/admin/permissions" page={page} error={!result.ok} rows={result.ok?result.rows.map(row=>({id:row.id,title:row.permissionKey,summary:row.reason,meta:`${row.requestType} · ${row.scopeType}${row.scopeId?` · ${row.scopeId}`:""} · ${row.status} · Requester ${row.requesterId}${row.currentApproverId?` · Approver ${row.currentApproverId}`:""}`})):[]} hasMore={result.ok&&result.hasMore}/>;}

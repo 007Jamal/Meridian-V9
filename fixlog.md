@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 23 — Permission request structure
+
+### BUILD-010 — Replace raw permission request table
+
+- **Before:** `/admin/permissions` showed a 100-row request table without requester, requested scope, expiry, current approver or query failure state.
+- **Plan:** preserve `permissions.manage`, project only recovered request fields, paginate 25 deterministically, and keep approvals/grants disconnected.
+- **Result:** `APPLIED`, structural work only. Added safe request DTOs and bounded review states showing requester, key, reason, requested scope/window and recorded review status. No approval or grant operation was added. Tests/build not run. Approval chains, self-approval prevention, grant/revoke/expiry transactions, audit and deployed RLS remain open.
+
+---
+
 ## Phase 22 — Audit review structure
 
 ### BUILD-009 — Bound the Admin audit log
