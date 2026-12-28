@@ -73,6 +73,17 @@ test("invalid and terminal-state transitions are rejected", () => {
   }
 });
 
+test("generic project transitions cannot claim completion without recorded client review", () => {
+  for (const current of ["in_progress", "ready_for_client_review", "launched"]) {
+    assert.throws(
+      () => prepareTransition("projects", current, "completed", {}, actor, timestamp),
+      error => error instanceof WorkflowInputError && /recorded client review/.test(error.message),
+      current,
+    );
+  }
+  assert.ok(prepareTransition("projects", "in_progress", "ready_for_client_review", {}, actor, timestamp));
+});
+
 test("unsupported permission approval cannot be simulated as a status-only update", () => {
   assert.throws(() => prepareTransition("permission_requests", "pending", "approved", {}, actor, timestamp), WorkflowInputError);
 });

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `OPEN`
 
+## Phase 88 — Require recorded client review before project completion
+
+### BUILD-075 — Block generic completion transitions
+
+- **Before:** the generic Admin workflow accepted `in_progress → completed`, `ready_for_client_review → completed` and `launched → completed`. The client delivery response is only a local preparation today; no durable approval transaction or evidence has been implemented. Generic Admin status changes could therefore represent completion without client approval.
+- **Plan:** remove completion from the generic project transition map and return a clear conflict directing callers to the future dedicated client-review action. Add policy tests for every generic completion path and reconcile blueprint B04. Keep database/RLS and the durable client-review workflow deferred under the approved structure-first sequence.
+- **Result:** `VERIFIED` locally. The generic policy rejects project completion from `in_progress`, `ready_for_client_review` and legacy `launched`, while the transition to `ready_for_client_review` remains valid. The focused regression and all 140 unit tests pass; TypeScript and the production build pass. No database or live project record was changed. A dedicated client approval transaction, durable evidence, and deployed RLS enforcement remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap
