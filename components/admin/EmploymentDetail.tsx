@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import EmploymentLifecyclePreparation from "@/components/admin/EmploymentLifecyclePreparation";
+import EmployeeReviewPreparation from "@/components/admin/EmployeeReviewPreparation";
 import { loadEmployment, operationsAccess } from "@/lib/admin-operations-data";
 import { workspaceDate } from "@/lib/admin-structure-data";
 import AdminShell from "@/components/admin/AdminShell";
@@ -26,6 +27,7 @@ export default async function EmploymentDetail({ id, kind }: { id: string; kind:
         {directory.allowed && <Link href={`/admin/people/${record.profileId}`} className="mt-5 inline-flex text-sm font-semibold text-accent">Open associated account</Link>}
       </section>
       <EmploymentLifecyclePreparation kind={kind} currentStatus={record.status}/>
+      {kind === "employees" && <EmployeeReviewPreparation/>}
       <section className="rounded-2xl border border-line bg-white p-5 sm:p-7">
         <h2 className="font-serif text-2xl">Training and resource records</h2>
         <p className="mt-3 text-sm leading-7 text-gray">Review the applicable versioned training or policy resources and their stored acknowledgements. This HR record does not prove that a training item was completed.</p>

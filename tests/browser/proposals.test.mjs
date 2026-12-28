@@ -1550,6 +1550,18 @@ test("employee and contractor lifecycle reviews stay local and preserve their di
   await page.getByRole("button", { name: "Edit preparation", exact: true }).click();
   assert.equal(await page.getByLabel("Review stage").inputValue(), "active");
   assert.equal(await page.getByLabel("Current role and department reviewed").isChecked(), true);
+  await page.getByLabel("Review period", { exact: true }).fill("2026 H1");
+  await page.getByLabel("Planned discussion date", { exact: true }).fill("2026-06-15");
+  await page.getByLabel("Highlights to discuss", { exact: true }).fill("Completed the assigned client handover milestones.");
+  await page.getByLabel("Growth goals", { exact: true }).fill("Improve estimation for cross-team delivery work.");
+  await page.getByLabel("Support needed", { exact: true }).fill("Reserve weekly mentoring time with the delivery lead.");
+  await page.getByLabel("Next review date", { exact: true }).fill("2026-12-15");
+  await page.getByRole("button", { name: "Review discussion plan", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "has not been saved or shared" }).waitFor();
+  await page.getByText("Improve estimation for cross-team delivery work.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save review unavailable", exact: true }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit preparation", exact: true }).click();
+  assert.equal(await page.getByLabel("Review period", { exact: true }).inputValue(), "2026 H1");
 
   await page.goto(`${origin}/admin/hr/employees/00000000-0000-4000-8000-000000003327`);
   await page.getByRole("heading", { name: "EMP-028", exact: true }).waitFor();
@@ -1564,6 +1576,7 @@ test("employee and contractor lifecycle reviews stay local and preserve their di
 
   await page.goto(`${origin}/admin/hr/contractors/00000000-0000-4000-8000-000000003400`);
   await page.getByRole("heading", { name: "Contractor engagement", exact: true }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Performance review preparation", exact: true }).count(), 0);
   assert.equal((await page.content()).includes("CONTRACTOR-FINANCE-SECRET"), false);
   await page.getByLabel("Review stage").selectOption("exit");
   await page.getByLabel("Access revocation requested through the authorized workflow").check();

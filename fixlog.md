@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 144 — Add local employee review preparation
+
+### BUILD-128 — Prepare performance discussion topics without recording HR evidence
+
+- **Before:** employee lifecycle checklists named a performance review owner/date, but the employee detail had no dedicated review discussion plan.
+- **Plan:** add a local employee-only form for review period, planned discussion date, highlights, growth goals, support needs and next-review date. Validate required fields and date order, provide a review/edit step, and keep saving disabled. Confirm contractor engagement details do not receive the employee performance form. Add offline browser coverage; no SQL or HR write.
+- **Result:** `VERIFIED` locally. The review plan appears on employee detail only, stays in component memory, has no rating field and cannot be saved or shared. The focused lifecycle browser case confirms required review details, disabled save, edit retention, contractor separation and no mutation request. All 211 unit tests, TypeScript and production build pass. No HR record or access state changed; saved review evidence and HR acceptance remain open.
+
 ## Phase 143 — Link HR records to the training register
 
 ### FIXLOG-003 — Use the focused training workspace from employee details
