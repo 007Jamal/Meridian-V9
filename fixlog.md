@@ -37,6 +37,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** remove the unverified client RPC/Edge Function calls from the Portal button, preserve invoice/payment/receipt history, show a clear checkout-unavailable state, and update offline browser coverage to prove clicking sends no payment request. Keep Paystack, settlement, webhook and referral business workflows in the acceptance backlog.
 - **Result:** `VERIFIED` locally. The invoice and milestone controls now render disabled, explain why, and make no call to `create_client_payment` or `paystack-initialize`; read-only invoice/payment/receipt displays remain. All 141 unit tests pass, the production build (including TypeScript) passes, and the focused offline payment browser regression passes without a payment RPC/provider request. No live payment, provider transaction, webhook or SQL change occurred. Initialization idempotency, signed settlement, receipt/refund/reconciliation and staging evidence remain open.
 
+## Phase 92 — Add the Admin referral register structure
+
+### BUILD-079 — Review recorded referral commissions without inventing payout terms
+
+- **Before:** the architecture defines Client referrals and an Admin `/admin/referrals` route. V9 has a safe Client referral record view but no Admin register. The recovered `referral_commissions` columns include an amount but no currency; no referral eligibility, attribution or payout contract was verified.
+- **Plan:** add a finance-view-gated, bounded read-only Admin register using only referral ID, referrer ID, status and recorded dates; omit amount and referred-project identity; show unavailable/error distinctly from empty; add a Finance navigation link and offline coverage for paging, privacy and no writes.
+- **Result:** `VERIFIED` locally. `/admin/referrals` requires `finance.view`, reads a bounded projection of referral IDs/referrer IDs/status/dates, and renders a distinct unavailable state on read/shape failures. The Finance navigation links to the register; offline checks cover page bounds, omission of unverified amount/project fields, pagination, failure state and zero writes. Unit tests and the final production build pass. No SQL, live database, referral policy, payout, or Paystack integration changed; currency, eligibility, attribution, idempotency, signed webhooks, refunds, reconciliation and provider acceptance remain open.
+
 ## Phase 87 — Reconcile the dependency lockfile finding
 
 ### BUILD-074 — Close the stale Next.js installation gap

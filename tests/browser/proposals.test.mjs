@@ -1390,6 +1390,26 @@ test("referrals are account-owned and paginated without invented currency or ref
   await page.getByRole("alert").filter({ hasText: "Referrals unavailable" }).waitFor();
 });
 
+test("Admin referral register enforces finance access, bounds rows and omits unverified payout amounts", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/referrals`);
+  await page.getByRole("heading", { name: "Referral commissions", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Referral rules are not verified", exact: true }).waitFor();
+  assert.equal(await page.getByRole("region", { name: "Referral commission records" }).getByRole("article").count(), 25);
+  assert.equal((await page.content()).includes("9007199254740993.01"), false);
+  assert.equal((await page.content()).includes("00000000-0000-4000-8000-000000000965"), false);
+  await page.getByRole("navigation", { name: "Referral commission pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await page.getByRole("region", { name: "Referral commission records" }).getByRole("article").count(), 4);
+  await page.goto(`${origin}/admin/referrals?page=3`);
+  await page.getByRole("alert").filter({ hasText: "this is not an empty register" }).waitFor();
+  assert.deepEqual(writes, []);
+  const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await clientPage.goto(`${origin}/admin/referrals`);
+  assert.equal(await clientPage.getByRole("region", { name: "Referral commission records" }).count(), 0);
+});
+
 test("meeting details expose only scoped records, safe joins and approved client minutes while isolating minute failures", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/meetings`);
