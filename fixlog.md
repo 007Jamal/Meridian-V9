@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 30 — Recovery preparation
+
+### BUILD-017 — Add backup and restore readiness guide
+
+- **Before:** the architecture requires backup inventory, restoration procedures and recovery evidence; none was connected or located in the recovered baseline.
+- **Plan:** add a permission-gated recovery checklist with pre-incident, restore and post-restore checkpoints, while reporting no operational status and keeping evidence writes disabled.
+- **Result:** `APPLIED`, guidance only. Added a runbook preparation view, clearly stating backup and restore evidence is unavailable. No restore was run or claimed. Tests/build not run. Inventory, schedule, encrypted backup verification, restore drill and recovery targets remain open.
+
+---
+
 ## Phase 29 — Privacy request preparation
 
 ### BUILD-016 — Add unsaved privacy request workspace
