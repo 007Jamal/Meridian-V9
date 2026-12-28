@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 58 — Verify FAQ draft preparation in the browser
+
+### BUILD-045 — Cover local FAQ review and disabled publication
+
+- **Before:** the FAQ preparation form had bounded content validation and an explicit local-only review, but no browser regression covered its editing, featured/order preview, or disabled save/publication.
+- **Plan:** verify authorized FAQ draft preparation in the offline browser harness, preserve the edit state, and assert no API mutation, record creation or publication.
+- **Result:** `VERIFIED`, preparation remains local. The focused browser check passes for the content fields and featured/order preview, edit round-trip, disabled save/publish buttons and absence of mutation requests. The current production implementation builds; TypeScript and all 119 unit tests pass. No content transaction or public change is made; durable authoring, approval and publication remain open.
+
+---
+
 ## Phase 57 — Prepare Minor/Major/Critical incident response
 
 ### BUILD-044 — Add a structured local incident response review

@@ -163,6 +163,30 @@ test("incident preparation requires separate response owners and cannot record o
   assert.deepEqual(writes, []);
 });
 
+test("FAQ draft review validates content and never saves or publishes", async t => {
+  const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto(`${origin}/admin/faqs/new`);
+  await page.getByRole("heading", { name: "Prepare FAQ draft", exact: true }).waitFor();
+  await page.getByLabel("Question").fill("How are project updates shared?");
+  await page.getByLabel("Answer").fill("We share approved delivery updates in your client workspace and identify the next confirmed action.");
+  await page.getByLabel("Category (optional)").fill("Project delivery");
+  await page.getByLabel("Display order").fill("12");
+  await page.getByLabel("Prepare this item as featured").check();
+  await page.getByRole("button", { name: "Review FAQ draft" }).click();
+  await page.getByRole("status").filter({ hasText: "No FAQ record was created or changed" }).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "How are project updates shared?", exact: true }).count(), 1);
+  assert.equal(await page.getByText("Project delivery · Draft · Order 12 · Featured", { exact: true }).count(), 1);
+  assert.equal(await page.getByRole("button", { name: "Save draft unavailable" }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Publish unavailable" }).isDisabled(), true);
+  await page.getByRole("button", { name: "Edit draft" }).click();
+  assert.equal(await page.getByLabel("Answer").inputValue(), "We share approved delivery updates in your client workspace and identify the next confirmed action.");
+  assert.deepEqual(writes, []);
+});
+
 test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/proposals/new`);
