@@ -1,10 +1,5 @@
-import { redirect } from "next/navigation";
-import AdminTablePage from "@/components/admin/AdminTablePage";
-import { requireAdminAccess } from "@/lib/admin-core";
-
-export default async function Page() {
-  const { supabase, allowed } = await requireAdminAccess("audit.view");
-  if (!allowed) redirect("/login?next=/admin/audit-log");
-  const { data } = await supabase.from("audit_log").select("id,action,target_table,target_id,summary,created_at").limit(100);
-  return <AdminTablePage title="Audit log" eyebrow="Governance" description="Manage audit log within the Meridian operating system." rows={data ?? []} columns={[{ key: "id", label: "Id" }, { key: "action", label: "Action" }, { key: "target_table", label: "Target Table" }, { key: "target_id", label: "Target Id" }, { key: "summary", label: "Summary" }, { key: "created_at", label: "Created At" }]} />;
-}
+import {redirect} from "next/navigation";
+import OperationsList from "@/components/admin/OperationsList";
+import {loadAuditEvents,operationsAccess} from "@/lib/admin-operations-data";
+import {operationsPage} from "@/lib/admin-operations-policy";
+export default async function AuditLogPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=operationsPage((await searchParams).page),access=await operationsAccess("audit.view");if(!access.allowed)redirect("/login?next=/admin/audit-log");const result=await loadAuditEvents(page);return <OperationsList title="Audit log" description="Read recorded governance events. Audit history is read only; this view omits private before/after payloads, network addresses and session identifiers." base="/admin/audit-log" page={page} error={!result.ok} rows={result.ok?result.rows.map(row=>({id:row.id,title:row.action,summary:row.summary,meta:`${row.targetTable??"Unspecified target"}${row.targetId?` · ${row.targetId}`:""} · ${row.createdAt??"Time not recorded"}`})):[]} hasMore={result.ok&&result.hasMore}/>;}

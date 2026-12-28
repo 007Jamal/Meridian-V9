@@ -20,6 +20,8 @@ The next support structure increment adds deterministic, bounded Admin support l
 
 The Admin notification review now uses a deterministic 25-row page and an explicit safe projection for recipient, body, priority and stored read/dismissal state. It does not send notifications or mutate their state. **This increment has not yet been tested or built.** Delivery workers, read/dismissal authorization, preferences, audit/outbox and provider acceptance remain open.
 
+The Admin audit log now has deterministic 25-row paging, explicit query failure states and a projection that omits before/after state, IP addresses and session identifiers. It remains read only. **This increment has not yet been tested or built.** Append-only enforcement, deployed RLS, event completeness and governance workflow acceptance remain open.
+
 The [user-approved project goal](PROJECT_GOAL.md) restores the original architecture-led application objective and records only the approved V9 codebase, role-model and preservation amendments. The uploaded architecture controls product scope. Further saved-goal edits require explicit user instruction.
 
 Continue from `007Jamal/Meridian-V9`, upstream `main` commit `fe07fbf53ea13644828a6ccd7a7a027d1895547c`, on local branch `work/reconcile-v9`. The original `/workspace/Meridian-Solutions` checkout remains intact. [The reconciliation report](V9_RECONCILIATION.md) records the source comparison, retained changes and migration findings.

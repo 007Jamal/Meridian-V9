@@ -7,6 +7,16 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ---
 
+## Phase 22 — Audit review structure
+
+### BUILD-009 — Bound the Admin audit log
+
+- **Before:** `/admin/audit-log` loaded 100 records with no stable order, paging or explicit unavailable state.
+- **Plan:** retain `audit.view`, use the recovered actor-safe event columns only, page deterministically by 25, and omit before/after JSON, IP and session data.
+- **Result:** `APPLIED`, structural work only. Added bounded read-only event review with explicit query failure handling and stable ordering. Immutability, deployed RLS and event completeness are not established by this screen. No tests or build were run.
+
+---
+
 ## Phase 21 — Admin notification structure
 
 ### BUILD-008 — Replace raw notification table with bounded review
