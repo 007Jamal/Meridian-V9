@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
+import { classifyPaystackDelivery, verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
 
 const secret = "test-only-webhook-secret";
 const event = {
@@ -46,4 +46,13 @@ test("only successful charge events with safe exact minor-unit and identity fiel
     const body = JSON.stringify(invalid);
     assert.deepEqual(verifyPaystackChargeWebhook(body, signed(body), secret), { ok: false, reason: "payload" });
   }
+});
+
+test("repeated delivery classification requires an exact transaction fact match", () => {
+  const charge = { event: "charge.success", providerTransactionId: 419283, reference: "meridian_invoice_123", amountMinor: 9007199254740, currency: "NGN" };
+  assert.equal(classifyPaystackDelivery([], charge), "new");
+  assert.equal(classifyPaystackDelivery([charge], { ...charge },), "duplicate");
+  assert.equal(classifyPaystackDelivery([charge], { ...charge, amountMinor: charge.amountMinor + 1 }), "conflict");
+  assert.equal(classifyPaystackDelivery([charge], { ...charge, providerTransactionId: charge.providerTransactionId + 1 }), "conflict");
+  assert.equal(classifyPaystackDelivery([charge], { ...charge, currency: "USD" }), "conflict");
 });

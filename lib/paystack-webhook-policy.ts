@@ -8,6 +8,8 @@ export type VerifiedPaystackCharge = {
   currency: string;
 };
 
+export type PaystackDeliveryClassification = "new" | "duplicate" | "conflict";
+
 type VerificationResult =
   | { ok: true; charge: VerifiedPaystackCharge }
   | { ok: false; reason: "configuration" | "signature" | "payload" };
@@ -47,4 +49,21 @@ export function verifyPaystackChargeWebhook(
       currency: data.currency,
     },
   };
+}
+
+/** Compare against a verified event snapshot; durable atomic idempotency still requires storage. */
+export function classifyPaystackDelivery(
+  prior: readonly VerifiedPaystackCharge[],
+  incoming: VerifiedPaystackCharge,
+): PaystackDeliveryClassification {
+  const sameTransaction = prior.find((charge) => charge.providerTransactionId === incoming.providerTransactionId);
+  if (sameTransaction) {
+    return sameTransaction.reference === incoming.reference
+      && sameTransaction.amountMinor === incoming.amountMinor
+      && sameTransaction.currency === incoming.currency
+      ? "duplicate"
+      : "conflict";
+  }
+  if (prior.some((charge) => charge.reference === incoming.reference)) return "conflict";
+  return "new";
 }
