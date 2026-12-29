@@ -46,6 +46,7 @@ npm run build
 - Point the public Meridian domain through Cloudflare DNS. Keep the application hostname proxied through Cloudflare when using Cloudflare WAF/DDoS protection and Turnstile.
 - Do not add a second CDN in front of Vercel; let Next.js/Vercel handle application and asset caching.
 - Configure the same environment variables from `.env.example` in the production host. Never expose service-role, Resend, Turnstile secret, DeepSeek, or notification-dispatch secrets as browser variables.
+- The notification worker request, retry behavior, stale-delivery review state and scheduler rollout requirements are documented in [notification operations](docs/NOTIFICATION_OPERATIONS.md). No production scheduler is configured yet.
 
 ### Public caching
 

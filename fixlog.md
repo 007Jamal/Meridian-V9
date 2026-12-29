@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 274 — Document the scheduler contract without choosing a host
+
+### OPS-257 — Record notification dispatch requirements for deployment
+
+- **Before:** the secret-protected queue endpoint had no scheduler declared, and the repository permits more than one Node host. A platform-specific cron config would assume both a host and plan.
+- **Plan:** document the exact HTTPS request, secret handling, worker results, retry timing, stale-review behavior and staging gate in a host-neutral operations note. Link it from the deployment section and keep production scheduling disabled.
+- **Result:** `VERIFIED` by documentation review and `git diff --check`. No host cron, credential, provider request, database change or deployment was added.
+
 ## Phase 273 — Recover stale notification delivery claims safely
 
 ### QUEUE-256 — Mark abandoned processing claims for manual review
