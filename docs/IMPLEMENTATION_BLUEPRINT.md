@@ -10,7 +10,7 @@ Admin project delivery and team details now batch independent reads after the pr
 
 Admin routes that need separate view and manage permissions now authenticate once, read the profile once, and fetch both permission keys and grants in two bounded parallel queries. The commercial workspace, project/activation workspaces and Admin overview reuse that authorization context; the overview no longer repeats it before loading counts. Streaming route loading can encode redirects or not-found results in the response body while returning HTTP 200; browser checks assert those Next.js markers as well as traditional 307/404 responses.
 
-Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and one request after hover.
+Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and a target prefetch after hover; it does not assume one fixed request count because Next.js may emit multiple RSC requests.
 
 The latest GitHub workflow (run 52503150069) passes browser, foundation and database jobs. Protected-route tests verify streamed redirect markers, and list tests wait for records to arrive before checking pagination. This is offline test evidence; production navigation latency still needs measurement against staging data and network conditions.
 

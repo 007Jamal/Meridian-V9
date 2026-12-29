@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ComponentProps, FocusEvent, PointerEvent, ReactNode } from "react";
+import { useRef, type ComponentProps, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 
 type IntentLinkProps = Omit<ComponentProps<typeof Link>, "href" | "prefetch"> & {
   href: string;
@@ -11,7 +11,12 @@ type IntentLinkProps = Omit<ComponentProps<typeof Link>, "href" | "prefetch"> & 
 
 export default function IntentLink({ href, children, onFocus, onPointerEnter, ...props }: IntentLinkProps) {
   const router = useRouter();
-  const prefetch = () => router.prefetch(href);
+  const prefetched = useRef(false);
+  const prefetch = () => {
+    if (prefetched.current) return;
+    prefetched.current = true;
+    router.prefetch(href);
+  };
   const handleFocus = (event: FocusEvent<HTMLAnchorElement>) => {
     onFocus?.(event);
     prefetch();
