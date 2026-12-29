@@ -382,6 +382,12 @@ globalThis.fetch = async (input, init) => {
     return response({invoice:null});
   }
   if (url.pathname === "/rest/v1/invoices") {
+    if (!url.searchParams.has("id")) {
+      const offset = url.searchParams.get("offset");
+      if (offset === "0") return response(Array.from({ length: 51 }, (_, index) => ({ id: ref(1000 + index), invoice_number: `OFFLINE-ADMIN-INVOICE-${index + 1}`, client_id: clientId, client_organization_id: null, description: "Offline paged invoice", status: "issued", total_amount: "125.00", amount: "125.00", currency: "NGN", due_date: null, issued_at: timestamp, document_id: null, payment_mode: "full" })));
+      if (offset === "50") return response(Array.from({ length: 3 }, (_, index) => ({ id: ref(1050 + index), invoice_number: `OFFLINE-ADMIN-INVOICE-${index + 51}`, client_id: clientId, client_organization_id: null, description: "Offline paged invoice", status: "issued", total_amount: "125.00", amount: "125.00", currency: "NGN", due_date: null, issued_at: timestamp, document_id: null, payment_mode: "full" })));
+      if (offset === "100") return response({ message: "Offline invoice page unavailable" }, 503);
+    }
     if (url.searchParams.get("id") === "eq.00000000-0000-4000-8000-000000000800") {
       return response({ id: "00000000-0000-4000-8000-000000000800", invoice_number: "OFFLINE-DEPENDENCY", billing_name: "Offline client", billing_email: null, description: "Offline invoice", status: "issued", amount: "9007199254740993.01", total_amount: "9007199254740993.01", currency: "NGN", project_id: null, payment_mode: "full", document_id: null });
     }

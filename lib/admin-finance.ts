@@ -5,13 +5,17 @@ export async function requireFinanceAccess() {
   return requireAdminAccess("finance.manage");
 }
 
-export async function getAdminInvoices() {
+const adminInvoicePageSize = 50;
+
+export async function getAdminInvoices(page = 1) {
   const { supabase, allowed } = await requireFinanceAccess();
   if (!allowed) return { ok: false as const, status: 403 as const };
   try {
-    const result = await supabase.from("invoices").select("id,invoice_number,client_id,client_organization_id,description,status,total_amount,amount,currency,due_date,issued_at,document_id,payment_mode").order("created_at", { ascending: false }).order("id").limit(50);
+    const start = (page - 1) * adminInvoicePageSize;
+    const result = await supabase.from("invoices").select("id,invoice_number,client_id,client_organization_id,description,status,total_amount,amount,currency,due_date,issued_at,document_id,payment_mode").order("created_at", { ascending: false }).order("id").range(start, start + adminInvoicePageSize);
     if (result.error) return { ok: false as const, status: 503 as const };
-    return { ok: true as const, invoices: result.data ?? [] };
+    const rows = result.data ?? [];
+    return { ok: true as const, invoices: rows.slice(0, adminInvoicePageSize), hasMore: rows.length > adminInvoicePageSize };
   } catch {
     return { ok: false as const, status: 503 as const };
   }

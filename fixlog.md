@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 187 — Page the Admin invoice register
+
+### BUILD-169 — Add bounded invoice history navigation
+
+- **Before:** `/admin/invoices` fetched only the latest 50 records and offered no route to older invoice history. It could not distinguish an unavailable later page from an empty history because later pages did not exist.
+- **Plan:** fetch 50 invoices plus a one-row continuation sentinel using stable offset and ID ordering; validate page input, add previous/next navigation, and show failures separately from empty pages. Extend the offline fixture and browser coverage; do not add invoice mutations.
+- **Result:** `VERIFIED` locally. The focused offline browser case confirms 50 first-page rows, a three-row second page, no next link on the last page, and an unavailable state when the next bounded query fails. Existing invoice detail checks still pass in the same case, and it observes no writes. TypeScript and production build pass. No invoice or database state changed; deployed ordering/schema/RLS remain unverified.
+
 ## Phase 186 — Separate Paystack implementation and acceptance status
 
 ### BUILD-168 — Label unfinished integration gates precisely
