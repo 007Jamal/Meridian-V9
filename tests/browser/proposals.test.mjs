@@ -1420,6 +1420,19 @@ test("conversation inbox and message history are bounded and keep deleted or int
   assert.equal(await page.getByRole("button", { name: "Send message", exact: true }).count(), 0);
 });
 
+test("project message links filter conversations to the verified project scope", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/messages?project=00000000-0000-4000-8000-000000000950`);
+  await page.getByRole("heading", { name: "Project messages", exact: true }).waitFor();
+  const results = page.getByRole("region", { name: "Your conversations" });
+  assert.equal(await results.getByRole("link").count(), 1);
+  await page.getByRole("link", { name: /Website project conversation/ }).waitFor();
+  assert.equal(await page.getByRole("link", { name: /Account conversation/ }).count(), 0);
+  await page.goto(`${origin}/portal/messages?project=00000000-0000-4000-8000-000000000965`);
+  await page.getByRole("heading", { name: "Conversations unavailable", exact: true }).waitFor();
+  assert.equal((await page.content()).includes("FOREIGN-PROJECT-THREAD-SECRET"), false);
+});
+
 test("conversation membership, organization and history failures never expose private threads or empty success", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   for (const suffix of [1702,1703,1704,1705]) {

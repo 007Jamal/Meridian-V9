@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 183 — Keep project conversation links scoped
+
+### BUILD-165 — Filter the client inbox to its linked project
+
+- **Before:** project workspaces and commercial review pages linked to `/portal/messages?project=...`, but the inbox ignored the project query parameter and showed every eligible conversation. A project-specific entry point did not preserve its context.
+- **Plan:** validate the project against the authenticated account/organization project scope, filter the bounded conversation query to that project, preserve a clear project title/back link and add browser coverage for valid and foreign project references. Do not change message writes, schema or notification behavior.
+- **Result:** `VERIFIED` locally. The focused offline browser case returns only the project's active conversation and denies an out-of-scope project without exposing its thread. TypeScript and production build pass. No message write or database change occurred. Deployed project membership and RLS remain unverified.
+
 ## Phase 182 — Keep unverified portal replies local
 
 ### BUILD-164 — Remove direct client message inserts

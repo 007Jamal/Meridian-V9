@@ -1,15 +1,16 @@
 import { cache } from "react";
 import { getPortalAccess, getClientOrganizationIds } from "@/lib/portal-access";
+import { isUuid } from "@/lib/client-commercial-policy";
 import { portalOwnerFilter, portalOwnsRecord } from "@/lib/portal-workspace-policy";
 import { activeConversationIds, clientConversation, clientConversationTypes, clientMessage, clientNotification, conversationContextFilter } from "@/lib/portal-communication-policy";
 
-const communicationScope = cache(async () => {
+const communicationScope = cache(async (includeProjectScope = false) => {
   const access = await getPortalAccess();
   if (!access.allowed || !access.user) throw new Error("Account unavailable");
   const members = await access.supabase.from("conversation_members").select("conversation_id,profile_id,left_at").eq("profile_id", access.user.id).is("left_at", null).order("conversation_id").limit(201);
   if (members.error || (members.data?.length ?? 0) > 200) throw new Error("Membership unavailable");
   const ids = activeConversationIds(members.data ?? [], access.user.id);
-  if (!ids.length) return { access, scope: { userId: access.user.id, members: ids, organizations: [], projects: [] } };
+  if (!ids.length && !includeProjectScope) return { access, scope: { userId: access.user.id, members: ids, organizations: [], projects: [] } };
   const organizations = await getClientOrganizationIds(access.user.id);
   if (organizations.length > 100) throw new Error("Organization scope too large");
   const owner = { userId: access.user.id, organizations };
@@ -18,13 +19,15 @@ const communicationScope = cache(async () => {
   return { access, scope: { ...owner, members: ids, projects: (projects.data ?? []).map(project => project.id) } };
 });
 const conversationColumns = "id,conversation_type,project_id,client_organization_id,title,status,updated_at";
-export async function loadClientConversations(page = 1, id?: string) {
+export async function loadClientConversations(page = 1, id?: string, projectId?: string) {
   try {
-    const { access, scope } = await communicationScope();
+    const { access, scope } = await communicationScope(Boolean(projectId));
     if (id && !scope.members.includes(id)) return { ok: false as const, status: 404 };
+    if (projectId && (!isUuid(projectId) || !scope.projects.includes(projectId))) return { ok: false as const, status: 404 };
     if (!scope.members.length) return { ok: true as const, rows: [], hasMore: false };
     let query = access.supabase.from("conversations").select(conversationColumns).in("id", scope.members).in("conversation_type", clientConversationTypes).or(conversationContextFilter(scope)).order("updated_at", { ascending: false }).order("id", { ascending: false }).range((page - 1) * 25, (page - 1) * 25 + 25);
     if (id) query = query.eq("id", id);
+    if (projectId) query = query.eq("project_id", projectId);
     const result = await query;
     if (result.error || (id && (result.data?.length ?? 0) > 1)) throw new Error("Conversations unavailable");
     const rows = (result.data ?? []).map(value => {
