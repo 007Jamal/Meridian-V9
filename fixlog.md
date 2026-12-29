@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 194 — Clarify unverified invoice settlement
+
+### BUILD-176 — Do not imply Paystack settlement is connected
+
+- **Before:** The client invoice balance message said Meridian verifies payment after Paystack confirms the transaction, which implied a connected settlement flow even though checkout remains disabled and no live provider acceptance has been recorded.
+- **Plan:** Explain that returning from a payment page does not confirm payment and that Meridian updates the balance only after settlement is verified. Preserve the disabled checkout behavior and add focused browser coverage.
+- **Result:** `VERIFIED` locally. The focused invoice browser case asserts the new settlement guidance while the Paystack continuation remains disabled. No invoice, payment, database or provider state changed; webhook, settlement and staging acceptance remain open.
+
 ## Phase 193 — Distinguish unavailable meeting detail reads
 
 ### BUILD-175 — Hide draft preparation when current minutes cannot be checked
