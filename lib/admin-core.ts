@@ -1,10 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
-import { authorizeGlobalPermission, permissionRoleKeys, type PermissionGrant } from "./access-policy";
+import { applicationRole, authorizeGlobalPermission, isActiveProfile, permissionRoleKeys, type PermissionGrant } from "./access-policy";
 
-export async function requireAdminAccess(permissionKey = "admin.view") {
+export async function requireAdminAccessMany(permissionKeys: string[]) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { supabase, user: null, profile: null, allowed: false };
+  const keys = [...new Set(permissionKeys.filter(key => typeof key === "string" && key.length > 0))];
+  const denied = new Map(keys.map(key => [key, false]));
+  if (!user) return { supabase, user: null, profile: null, allowed: denied };
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -12,24 +14,37 @@ export async function requireAdminAccess(permissionKey = "admin.view") {
     .eq("id", user.id)
     .maybeSingle();
 
-  const allowed = await authorizeGlobalPermission(profile, permissionKey, async () => {
+  const role = applicationRole(profile?.role);
+  const pending = keys.filter(key => isActiveProfile(profile) && role && role !== "client" && role !== "super_admin" && !(role === "admin" && key === "admin.view"));
+  let rolePermissions = new Set<string>();
+  let grants: PermissionGrant[] = [];
+  if (pending.length) {
+    const roleKeys = permissionRoleKeys(profile?.role);
     const [roleResult, grantResult] = await Promise.all([
-      supabase.from("role_permissions").select("permission_key").in("role_key", permissionRoleKeys(profile?.role)).eq("permission_key", permissionKey).limit(1),
-      supabase.from("permission_grants").select("permission_key,scope_type,starts_at,expires_at,revoked_at,grant_type").eq("user_id", user.id).eq("permission_key", permissionKey).eq("scope_type", "global").is("revoked_at", null),
+      roleKeys.length
+        ? supabase.from("role_permissions").select("permission_key").in("role_key", roleKeys).in("permission_key", pending)
+        : Promise.resolve({ data: [], error: null }),
+      supabase.from("permission_grants").select("permission_key,scope_type,starts_at,expires_at,revoked_at,grant_type").eq("user_id", user.id).in("permission_key", pending).eq("scope_type", "global").is("revoked_at", null),
     ]);
-    // An unavailable grant source must not silently erase a valid role grant,
-    // and an unavailable role source must not invent role authority.
-    return {
-      roleAllowed: !roleResult.error && Boolean(roleResult.data?.length),
-      grants: grantResult.error ? [] : (grantResult.data ?? []) as PermissionGrant[],
-    };
-  });
+    if (!roleResult.error) rolePermissions = new Set((roleResult.data ?? []).map(row => row.permission_key));
+    if (!grantResult.error) grants = (grantResult.data ?? []) as PermissionGrant[];
+  }
+  const allowed = new Map<string, boolean>();
+  await Promise.all(keys.map(async key => {
+    allowed.set(key, await authorizeGlobalPermission(profile, key, async () => ({
+      roleAllowed: rolePermissions.has(key),
+      grants: grants.filter(grant => grant.permission_key === key),
+    })));
+  }));
   return { supabase, user, profile, allowed };
 }
 
-export async function getAdminOverview() {
-  const { supabase, allowed } = await requireAdminAccess();
-  if (!allowed) return null;
+export async function requireAdminAccess(permissionKey = "admin.view") {
+  const access = await requireAdminAccessMany([permissionKey]);
+  return { ...access, allowed: access.allowed.get(permissionKey) ?? false };
+}
+
+export async function getAdminOverview(supabase: Awaited<ReturnType<typeof createClient>>) {
   const tables = [
     ["projects", "Projects"],
     ["profiles", "People"],

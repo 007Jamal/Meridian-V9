@@ -1,8 +1,8 @@
-import { requireAdminAccess } from "@/lib/admin-core";
+import { requireAdminAccessMany } from "@/lib/admin-core";
 
 export async function getProposalAccess() {
-  const [view, manage] = await Promise.all([requireAdminAccess("crm.view"), requireAdminAccess("crm.manage")]);
-  return { supabase: view.supabase, user: view.user, canRead: view.allowed || manage.allowed, canManage: manage.allowed };
+  const access = await requireAdminAccessMany(["crm.view", "crm.manage"]);
+  return { supabase: access.supabase, user: access.user, canRead: access.allowed.get("crm.view") === true || access.allowed.get("crm.manage") === true, canManage: access.allowed.get("crm.manage") === true };
 }
 
 export function proposalPage(value: string | string[] | undefined) {

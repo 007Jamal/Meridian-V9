@@ -200,8 +200,11 @@ test("commercial review routes and response APIs require a signed-in account", a
 test("Admin workspaces and draft APIs reject signed-out requests", async () => {
   for (const path of ["/admin/proposals", "/admin/proposals/new", "/admin/proposals/00000000-0000-4000-8000-000000000200", "/admin/commercial", "/admin/agreements", "/admin/agreements/new", "/admin/activations", "/admin/activations/review", "/admin/projects/00000000-0000-4000-8000-000000000950"]) {
     const response = await fetch(`${origin}${path}`, { redirect: "manual" });
-    assert.equal(response.status, 307);
-    assert.equal(new URL(response.headers.get("location"), origin).pathname, "/login");
+    if (response.status === 307) assert.equal(new URL(response.headers.get("location"), origin).pathname, "/login");
+    else {
+      assert.equal(response.status, 200);
+      assert.match(await response.text(), /NEXT_REDIRECT;replace;\/login/);
+    }
   }
   for (const method of ["GET", "POST", "PATCH"]) {
     const response = await fetch(`${origin}/api/admin/proposals?lookup=client`, { method, ...(method === "GET" ? {} : { headers: { "Content-Type": "application/json" }, body: "{}" }) });
