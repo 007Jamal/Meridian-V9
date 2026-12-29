@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 244 — Add a bounded Paystack server client
+
+### PAY-227 — Validate checkout initialization and transaction verification
+
+- **Before:** payment amount and settlement orchestration policies existed, but there was no reusable server-side Paystack HTTP client for initializing or verifying a transaction.
+- **Plan:** add fixed-origin Paystack requests with a bounded timeout and redirect rejection; validate server-owned initialization facts and exact application-origin callback URLs; accept only matching references and the official HTTPS checkout host; normalize verification facts without treating them as settlement.
+- **Result:** `VERIFIED` locally. Mock-fetch tests pass for request shape, invalid input, unsafe/mismatched checkout responses, exact transaction verification and provider/network errors. The combined payment, provider and webhook-focused suite passes (20 tests); `npx tsc --noEmit` and `git diff --check` pass. No real Paystack request or credential was used, no application route invokes this client, and it does not persist attempts or settle invoices.
+
 ## Phase 243 — Add a trusted-attempt settlement orchestration boundary
 
 ### PAY-226 — Match verified charges before the atomic store contract
