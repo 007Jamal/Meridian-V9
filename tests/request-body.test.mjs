@@ -27,6 +27,12 @@ test("bounded JSON reader cancels a chunked body once its byte limit is exceeded
   assert.equal(wasCancelled(), true);
 });
 
+test("bounded JSON reader applies the small limit used by disabled generic Admin mutations", async () => {
+  const { request, wasCancelled } = streamedRequest([JSON.stringify({ table: "projects", padding: "x".repeat(1100) })]);
+  assert.deepEqual(await readBoundedJson(request, 1024), { ok: false, status: 413 });
+  assert.equal(wasCancelled(), true);
+});
+
 test("bounded JSON reader rejects declared oversize and malformed UTF-8/JSON", async () => {
   const oversized = streamedRequest(["{}"], { "content-length": "129" });
   assert.deepEqual(await readBoundedJson(oversized.request, 128), { ok: false, status: 413 });

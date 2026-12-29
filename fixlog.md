@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 253 — Cap generic Admin mutation request bodies
+
+### SEC-236 — Bound disabled workflow and commercial mutation parsing
+
+- **Before:** Admin workflow and commercial POST/PATCH routes parsed arbitrary-size JSON bodies before resolving their table permission and returning the existing unavailable response.
+- **Plan:** apply a 1 KiB streaming JSON cap before parsing, preserve no-store validation errors, and require `table` to already be a string instead of coercing arbitrary JSON values. Leave all mutations unavailable.
+- **Result:** `VERIFIED` locally. Bounded body tests cover the Admin-sized limit and cancellation; TypeScript and `git diff --check` pass. No workflow mutation or database write was performed.
+
 ## Phase 252 — Validate runtime settlement adapter outcomes
 
 ### PAY-235 — Fail closed on unknown atomic adapter responses
