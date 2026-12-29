@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 276 — Remove stale Next.js downgrade guidance
+
+### DOC-259 — Keep deployment instructions aligned with the reviewed lockfile
+
+- **Before:** `package.json` and `package-lock.json` pin Next.js 16.5.3, but README and the `upgrade-next-16-3.mjs` helper still pointed to 16.3.8. Running the documented helper would downgrade the app to an older, previously vulnerable release.
+- **Plan:** remove the stale downgrade helper, document the current exact 16.5.3 pin and the safe future upgrade checks, align the blueprint and add a regression test that the manifest, lockfile and README agree.
+- **Result:** `VERIFIED`. `npm test` passes all 286 tests, including the new exact-version regression test; `npm run typecheck` passes; and `git diff --check` is clean. No dependency files or app runtime code changed in this increment.
+
 ## Phase 275 — Extend the local public-route load sample
 
 ### PERF-258 — Exercise the capped route smoke tool at concurrency 10

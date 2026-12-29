@@ -92,20 +92,11 @@ node scripts/verify-deployment.mjs https://meridiansolutions.agency
 
 The smoke test checks the public pages, `robots.txt`, `sitemap.xml`, HTTP status, cache headers and indexing headers.
 
-## Next.js 16.3.8 security upgrade
+## Next.js security baseline
 
-The manifest and dependency lockfile now target Next.js 16.3.8 together. Use Node 22 and npm 10.9.2 with `npm ci --include=optional` for a reproducible installation.
+The manifest and lockfile currently pin Next.js 16.5.3. Use Node 22 and npm 10.9.2 with `npm ci --include=optional` for a reproducible install. The earlier upgrade helper pinned 16.3.8 and has been removed because running it would downgrade the current dependency.
 
-On a networked Linux/CI machine:
-
-```bash
-node scripts/upgrade-next-16-3.mjs
-npm run typecheck
-npm run check:env
-npm run build
-```
-
-The upgrade script is available for refreshing this dependency when needed. Run the deployment smoke test against the resulting Vercel deployment before production approval.
+For a future security upgrade, select a reviewed vendor-fixed release, update the exact manifest and lockfile together, then run `npm audit`, `npm test`, `npm run typecheck`, `npm run check:env` and `npm run build`. Verify the result in CI and staging before production approval.
 
 ## Implementation foundation
 
