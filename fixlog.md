@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 171 — Add isolated browser CI coverage
+
+### BUILD-153 — Run browser regressions in GitHub Actions
+
+- **Before:** GitHub Actions ran unit, type and database-contract jobs but omitted the existing Playwright browser suite. A future regression in a connected screen could therefore pass CI despite local browser coverage.
+- **Plan:** add a separate bounded CI job that installs Chromium and runs `npm run test:browser` with test-only invalid-host Supabase and Turnstile public bindings. Keep provider calls in the suite routed through its offline provider; do not use production secrets or live services. Update the blueprint and verify the YAML, offline build and a focused browser test.
+- **Result:** `VERIFIED` locally. The workflow parses as YAML, the production build succeeds with only the test bindings, and the focused Admin Finance browser test passes using those same bindings. The workflow job is configured to install Chromium and run the full 113-case browser suite. No live database/provider request was made; GitHub-hosted execution will be verified when the workflow runs.
+
 ## Phase 170 — Refresh vulnerable dependencies
 
 ### BUILD-152 — Patch current audit findings without a major upgrade
