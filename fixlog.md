@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 246 — Distinguish the provider client from checkout readiness
+
+### FIN-229 — Report the Paystack route as disconnected
+
+- **Before:** the Admin integration checklist described the first step only as “Not implemented” and did not mention that a server-only initialize/verify client now exists without a route.
+- **Plan:** label the checkout route as disconnected, state that the low-level client has offline mock coverage, and retain the overall disabled state until ownership checks, attempts, signed webhook handling and atomic settlement are connected.
+- **Result:** `VERIFIED`. The production build passes and generates all 141 static pages. The focused Admin payment-register browser test passes and confirms no write request. TypeScript is included in the production build and passes. Provider credentials and live Paystack are not used.
+
 ## Phase 245 — Mark provider credentials and requests as server-only
 
 ### SEC-228 — Prevent browser imports of the Paystack client

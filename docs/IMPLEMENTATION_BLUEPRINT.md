@@ -26,7 +26,7 @@ Payment amount preparation now includes `lib/payment-amount-policy.ts`, which co
 
 The client payment return page now keeps recovery paths visible when a recorded status cannot be checked: it links to billing history and a prepared support question, and links a returned invoice to its payment/receipt history. This still reflects Meridian's authorized recorded data only; it does not prove Paystack settlement or enable another checkout attempt.
 
-The Admin Paystack gate panel now distinguishes the unimplemented checkout, signed webhook, settlement/receipt, refund/adjustment, reconciliation and tax/reporting gates from the staging acceptance step that has not been run. These labels reflect the current checkout source, not provider connectivity or external deployment evidence.
+The Admin Paystack gate panel now reports that the server-only initialize/verify client exists with mock test coverage while the application checkout route remains unconnected. Signed webhook routing, settlement/receipt, refund/adjustment, reconciliation and tax/reporting remain unimplemented; staging acceptance is not run. These labels reflect application code state, not provider connectivity or external deployment evidence.
 
 Authorized Admins can now download a local copy of a reasoned refund recommendation with its record/payment context, exact displayed amount and explicit checks still required. The copy is not a recorded decision, provider instruction, refund confirmation, audit event or client notification; decision and refund processing remain unavailable.
 

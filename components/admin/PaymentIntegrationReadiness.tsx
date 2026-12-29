@@ -47,13 +47,13 @@ export default function PaymentIntegrationReadiness({ readiness }: { readiness: 
     <ol className="mt-5 grid gap-3">
       {steps.map(step => {
         const ready = readiness[step.key];
-        const status = ready ? "Verified" : step.key === "sandboxAcceptanceVerified" ? "Not run" : "Not implemented";
+        const status = ready ? "Verified" : step.key === "sandboxAcceptanceVerified" ? "Not run" : step.key === "checkoutInitializerImplemented" ? "Route not connected" : "Not implemented";
         return <li key={step.key} className="rounded-xl border border-line bg-pale/40 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-sm font-semibold text-navy">{step.title}</h3><span className={ready ? "rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800" : "rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900"}>{status}</span></div>
           <p className="mt-2 text-sm leading-6 text-gray">{step.detail}</p>
         </li>;
       })}
     </ol>
-    <p className="mt-4 text-xs leading-5 text-gray">The HMAC, payment-match policies and 64 KiB streaming body reader have local test coverage, but no webhook route uses them yet. Checkout, durable settlement, refunds, reconciliation and tax reporting are not connected in this checkout. No payment or refund is initiated from this page.</p>
+    <p className="mt-4 text-xs leading-5 text-gray">The server-only Paystack initialize/verify client and HMAC/payment-match policies have local mock or policy tests. No app route calls the provider client yet, and no webhook route uses the HMAC policy. Checkout, durable settlement, refunds, reconciliation and tax reporting are not connected here. No payment or refund is initiated from this page.</p>
   </section>;
 }
