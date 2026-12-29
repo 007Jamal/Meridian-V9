@@ -11,7 +11,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** after the project account/scope check, the detail loader waited for milestones and dependent tasks, then fetched client-visible updates and change requests serially. These last two reads do not depend on the task result, so the page paid for avoidable round trips.
 - **Plan:** start the bounded milestone, client-visible update, and change-request queries together after project authorization. Keep task loading dependent on the verified milestone IDs and preserve the independent safe projections and error states.
-- **Result:** `VERIFIED` locally. The focused Portal project-detail browser regression and TypeScript check pass. The production build passed immediately before this small read-scheduling change; the full GitHub workflow for this increment is pending. No SQL, data policy, scope, or write behavior changed.
+- **Result:** `VERIFIED`. The focused Portal project-detail browser regression and TypeScript check pass locally; full GitHub workflow 52509908185 passes browser, foundation and database jobs. The optimized production build passed immediately before this read-scheduling change. No SQL, data policy, scope, or write behavior changed. Staging latency still needs measurement.
 
 ## Phase 232 — Assert intent prefetch without assuming request count
 
