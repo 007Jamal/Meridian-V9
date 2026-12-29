@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireAdminAccess } from "@/lib/admin-core";
+import { requireAdminAccessMany } from "@/lib/admin-core";
 import AdminMeetingCreate from "@/components/admin/AdminMeetingCreate";
 import { operationsPage } from "@/lib/admin-operations-policy";
 import { meetingTimeLabel } from "@/lib/portal-overview-policy";
@@ -10,11 +10,12 @@ const pageSize = 25;
 function label(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()); }
 export default async function AdminMeetingsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
   const page = operationsPage((await searchParams).page);
-  const [viewAccess, manageAccess] = await Promise.all([requireAdminAccess("bookings.view"), requireAdminAccess("bookings.manage")]);
-  const { supabase, user } = viewAccess;
+  const access = await requireAdminAccessMany(["bookings.view", "bookings.manage"]);
+  const { supabase, user } = access;
   if (!user) redirect("/login?next=/admin/meetings");
-  const canManage = manageAccess.allowed;
-  if (!(viewAccess.allowed || canManage)) redirect("/portal");
+  const canView = access.allowed.get("bookings.view") === true;
+  const canManage = access.allowed.get("bookings.manage") === true;
+  if (!(canView || canManage)) redirect("/portal");
 
   const [meetingResult, projectsResult] = await Promise.all([
     supabase.from("project_meetings").select("id,title,meeting_type,status,starts_at,timezone,provider,project_id,client_id,meeting_url").order("starts_at", { ascending: false }).order("id", { ascending: false }).range((page - 1) * pageSize, (page - 1) * pageSize + pageSize),

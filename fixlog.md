@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 234 — Reuse Admin authorization across paired permissions
+
+### PERF-217 — Avoid duplicate Admin session/profile reads
+
+- **Before:** nine Admin views checked read/view and manage permission by calling the single-permission helper twice. Services, FAQs, Blog, Testimonials, Team, Portfolio and Meetings performed both calls concurrently; Refund detail performed its second call with the refund read, and Reconciliation repeated the authorization serially. Each call created a Supabase client and re-read session/profile.
+- **Plan:** pass each existing pair to `requireAdminAccessMany`, retain the separate read/view and manage decisions, and keep data reads behind the same view/access checks.
+- **Result:** `VERIFIED` locally. Typecheck and the optimized production build pass. Two focused browser runs pass (9 and 5 tests; some finance/meeting cases overlap), covering the content registers, meeting list, refunds and reconciliation. The full GitHub workflow for this change is pending. Existing role/grant policy and per-key decisions are unchanged; no data writes occurred.
+
 ## Phase 233 — Parallelize Portal project detail reads
 
 ### PERF-216 — Run independent project reads concurrently
