@@ -13,6 +13,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** provide a local Markdown copy with checklist states, the exact supplied indemnification draft and its source label. Clearly mark it as internal preparation, not legal advice, approval, publication, consent or accuracy evidence. Test content and browser download; keep approval/publication unavailable and make no request.
 - **Result:** `VERIFIED` locally. Three legal policy tests, TypeScript and production build pass; the focused browser test reads the downloaded file and confirms the supplied clause, source label and non-approval notice, while approval/publication remain disabled and no writes occur. No database or legal/provider operation ran.
 
+## Phase 202 — Preserve reviewed refund request context locally
+
+### BUILD-184 — Download a non-submitting refund review copy
+
+- **Before:** a validated client refund request could be reviewed on screen, but the preparation was page-memory-only and could not be retained for the account holder's records.
+- **Plan:** add an explicit user-triggered Markdown copy with invoice/payment identifiers, exact recorded/request amounts, currency, reason and an explicit notice that it is not submitted, approved, processed or proof of returned funds. Verify exact content in policy and browser tests; do not transmit the draft or enable submission.
+- **Result:** `VERIFIED` locally. Four refund preparation policy tests, TypeScript and production build pass; the focused Portal browser test reads the Markdown copy and verifies the invoice/payment context, exact amount, non-submission warning and no mutation requests. Refund submission remains disabled. No database or provider operation ran.
+
 ## Phase 200 — Export an unapproved referral review copy
 
 ### BUILD-182 — Keep reviewed referral terms usable outside the page

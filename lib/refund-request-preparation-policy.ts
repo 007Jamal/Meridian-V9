@@ -2,6 +2,34 @@ const amountPattern = /^(0|[1-9]\d{0,29})(\.\d{1,12})?$/;
 
 export type RefundRequestDraft = { requestType: "full" | "partial"; amount: string; reason: string };
 
+export function refundRequestDraftMarkdown(input: {
+  invoiceNumber: string;
+  paymentId: string;
+  paymentAmount: string;
+  currency: string;
+  recordedStatus: string;
+  draft: RefundRequestDraft;
+}) {
+  return [
+    "# Meridian refund request preparation",
+    "",
+    "**Status: Local draft only.** This file is not submitted, approved or processed and is not evidence that funds were returned. The recorded payment status is not proof of provider settlement or refund eligibility.",
+    "",
+    `**Invoice:** ${input.invoiceNumber}`,
+    `**Payment record:** ${input.paymentId}`,
+    `**Recorded payment status:** ${input.recordedStatus}`,
+    `**Amount on payment record:** ${input.paymentAmount} ${input.currency}`,
+    `**Request type:** ${input.draft.requestType === "full" ? "Full refund request" : "Partial refund request"}`,
+    `**Requested amount:** ${input.draft.amount} ${input.currency}`,
+    "",
+    "## Reason supplied",
+    "",
+    input.draft.reason,
+    "",
+    "Any future request must be submitted through an authorized Meridian workflow and reviewed against settlement and prior-refund evidence.",
+  ].join("\n");
+}
+
 function decimalUnits(value: string, scale: number) {
   const [whole, fraction = ""] = value.split(".");
   return BigInt(whole) * BigInt(10) ** BigInt(scale) + BigInt((fraction + "0".repeat(scale)).slice(0, scale) || "0");
