@@ -5,37 +5,21 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
-## Phase 276 — Remove stale Next.js downgrade guidance
+## Phase 282 — Restore newest-first Fixlog order
 
-### DOC-259 — Keep deployment instructions aligned with the reviewed lockfile
+### DOC-265 — Keep recent phases in descending order
 
-- **Before:** `package.json` and `package-lock.json` pin Next.js 16.5.3, but README and the `upgrade-next-16-3.mjs` helper still pointed to 16.3.8. Running the documented helper would downgrade the app to an older, previously vulnerable release.
-- **Plan:** remove the stale downgrade helper, document the current exact 16.5.3 pin and the safe future upgrade checks, align the blueprint and add a regression test that the manifest, lockfile and README agree.
-- **Result:** `VERIFIED`. `npm test` passes all 286 tests, including the new exact-version regression test; `npm run typecheck` passes; and `git diff --check` is clean. No dependency files or app runtime code changed in this increment.
+- **Before:** Phases 276–281 appeared in ascending order even though the Fixlog header says newest first.
+- **Plan:** reorder only these recent complete entries from highest phase number to lowest, preserving their contents and earlier history.
+- **Result:** `VERIFIED` by reviewing the visible sequence 282 through 275 and running `git diff --check`.
 
-## Phase 277 — Repair stale browser acceptance fixtures
+## Phase 281 — Recheck local environment bindings
 
-### QA-260 — Make preference failure and mobile navigation checks deterministic
+### ENV-264 — Validate required application configuration without reading secret values
 
-- **Before:** the full production browser suite built successfully but passed 132/134 cases. The preference error case used a fixture account that returned a valid preference row. The mobile Admin navigation test could observe its loading shell before the page was ready, then matched responsive navigation summaries ambiguously.
-- **Plan:** use an offline fixture account whose preference query returns a deliberate provider error; wait for the People page heading before asserting one mobile navigation summary. Do not change runtime behavior.
-- **Result:** `VERIFIED`. Both previously failing browser cases pass after the fixture and readiness assertion changes. The full suite’s other 132 cases passed before this correction; the production build had succeeded. No runtime behavior changed.
-
-## Phase 278 — Reconcile payment-provider evaluation into the blueprint
-
-### DOC-261 — Keep the Bachs decision optional and evidence-bounded
-
-- **Before:** the repository contained a public Bachs evaluation, but the main implementation order did not link its recommendation or the due-diligence gates. The user asked whether to consider it as a Paystack alternative.
-- **Plan:** link the existing evaluation from the blueprint and state that merchant eligibility, exact settlement/payment options and sandbox acceptance remain unverified. Do not implement or enable Bachs checkout.
-- **Result:** `VERIFIED` by checking the referenced evaluation exists and `git diff --check` is clean. No checkout, webhook, credential, schema, or provider behavior changed.
-
-## Phase 279 — Recheck isolated database contracts
-
-### QA-262 — Run candidate database policies and transactions locally
-
-- **Before:** the prior full local database-contract result was not recorded at this checkpoint; live Supabase verification remains deferred.
-- **Plan:** run `npm run test:database`, which launches test-owned PostgreSQL containers and applies only isolated candidate schemas. Do not connect to or mutate the live Supabase project.
-- **Result:** `VERIFIED` locally: all 55 tests passed across commercial response transactions and idempotency, invoice scope/read isolation, profile-update recursion/field protection and grant-preserving repair behaviors. The database-contract runner removed its test-owned containers at completion. This is not evidence of deployed Supabase state.
+- **Before:** dependency and database tests had run since the last environment-binding validation.
+- **Plan:** run the repository's required-variable checker; do not print or inspect secret values.
+- **Result:** `VERIFIED` locally: `npm run check:env` passes with nine required variables and the Supabase public key configured. This validates local app bindings, not Supabase connection or provider acceptance.
 
 ## Phase 280 — Recheck dependency advisories
 
@@ -45,13 +29,37 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** run `npm audit --audit-level=low` against the checked-in lockfile without changing package versions.
 - **Result:** `VERIFIED` locally: npm reports zero vulnerabilities. No dependency or lockfile files changed.
 
-## Phase 281 — Recheck local environment bindings
+## Phase 279 — Recheck isolated database contracts
 
-### ENV-264 — Validate required application configuration without reading secret values
+### QA-262 — Run candidate database policies and transactions locally
 
-- **Before:** dependency and database tests had run since the last environment-binding validation.
-- **Plan:** run the repository's required-variable checker; do not print or inspect secret values.
-- **Result:** `VERIFIED` locally: `npm run check:env` passes with nine required variables and the Supabase public key configured. This validates local app bindings, not Supabase connection or provider acceptance.
+- **Before:** the prior full local database-contract result was not recorded at this checkpoint; live Supabase verification remains deferred.
+- **Plan:** run `npm run test:database`, which launches test-owned PostgreSQL containers and applies only isolated candidate schemas. Do not connect to or mutate the live Supabase project.
+- **Result:** `VERIFIED` locally: all 55 tests passed across commercial response transactions and idempotency, invoice scope/read isolation, profile-update recursion/field protection and grant-preserving repair behaviors. The database-contract runner removed its test-owned containers at completion. This is not evidence of deployed Supabase state.
+
+## Phase 278 — Reconcile payment-provider evaluation into the blueprint
+
+### DOC-261 — Keep the Bachs decision optional and evidence-bounded
+
+- **Before:** the repository contained a public Bachs evaluation, but the main implementation order did not link its recommendation or the due-diligence gates. The user asked whether to consider it as a Paystack alternative.
+- **Plan:** link the existing evaluation from the blueprint and state that merchant eligibility, exact settlement/payment options and sandbox acceptance remain unverified. Do not implement or enable Bachs checkout.
+- **Result:** `VERIFIED` by checking the referenced evaluation exists and `git diff --check` is clean. No checkout, webhook, credential, schema, or provider behavior changed.
+
+## Phase 277 — Repair stale browser acceptance fixtures
+
+### QA-260 — Make preference failure and mobile navigation checks deterministic
+
+- **Before:** the full production browser suite built successfully but passed 132/134 cases. The preference error case used a fixture account that returned a valid preference row. The mobile Admin navigation test could observe its loading shell before the page was ready, then matched responsive navigation summaries ambiguously.
+- **Plan:** use an offline fixture account whose preference query returns a deliberate provider error; wait for the People page heading before asserting one mobile navigation summary. Do not change runtime behavior.
+- **Result:** `VERIFIED`. Both previously failing browser cases pass after the fixture and readiness assertion changes. The full suite’s other 132 cases passed before this correction; the production build had succeeded. No runtime behavior changed.
+
+## Phase 276 — Remove stale Next.js downgrade guidance
+
+### DOC-259 — Keep deployment instructions aligned with the reviewed lockfile
+
+- **Before:** `package.json` and `package-lock.json` pin Next.js 16.5.3, but README and the `upgrade-next-16-3.mjs` helper still pointed to 16.3.8. Running the documented helper would downgrade the app to an older, previously vulnerable release.
+- **Plan:** remove the stale downgrade helper, document the current exact 16.5.3 pin and the safe future upgrade checks, align the blueprint and add a regression test that the manifest, lockfile and README agree.
+- **Result:** `VERIFIED`. `npm test` passes all 286 tests, including the new exact-version regression test; `npm run typecheck` passes; and `git diff --check` is clean. No dependency files or app runtime code changed in this increment.
 
 ## Phase 275 — Extend the local public-route load sample
 
