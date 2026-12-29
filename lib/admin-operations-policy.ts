@@ -1,4 +1,5 @@
 type Row = Record<string, unknown>;
+export const NOTIFICATION_STALE_OUTCOME_REVIEW_CODE = "delivery_outcome_unknown_after_worker_stop";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function row(value: unknown): Row { if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid operations record"); return value as Row; }
 function text(value: unknown) { return typeof value === "string" ? value : null; }
@@ -13,7 +14,19 @@ export function operationsPage(value: string | string[] | undefined) { const n =
 export function supportCaseRecord(value: unknown) { const record=row(value); return {id:id(record.id),title:boundedText(record.title,160,true)!.trim(),status:boundedText(record.status,80,true)!.trim(),priority:boundedText(record.priority,40,true)!.trim(),createdAt:text(record.created_at),updatedAt:text(record.updated_at),description:boundedText(record.description,5000),clientMessage:boundedText(record.client_facing_message,2000),projectId:optionalId(record.project_id),organizationId:optionalId(record.organization_id),clientId:optionalId(record.client_id)}; }
 export function supportResponsePreparationAllowed(value: unknown) { return typeof value === "string" && ["open", "in_progress", "waiting_for_client", "escalated"].includes(value.trim().toLowerCase()); }
 export function notificationRecord(value:unknown){const record=row(value);if(typeof record.title!=="string"||typeof record.body!=="string"||typeof record.priority!=="string"||typeof record.notification_type!=="string")throw new Error("Notification unavailable");return {id:id(record.id),recipientId:id(record.recipient_id),title:text(record.title)!,body:text(record.body)!,priority:text(record.priority)!,type:text(record.notification_type)!,createdAt:text(record.created_at),readAt:text(record.read_at),dismissedAt:text(record.dismissed_at)};}
-export function notificationDeliveryRecord(value:unknown){const record=row(value),channel=boundedText(record.channel,30,true)!.trim(),status=boundedText(record.status,40,true)!.trim();if(!channel||!status||typeof record.attempt_count!=="number"||!Number.isSafeInteger(record.attempt_count)||record.attempt_count<0||record.attempt_count>5)throw new Error("Notification delivery unavailable");const createdAt=optionalTimestamp(record.created_at);if(!createdAt)throw new Error("Notification delivery unavailable");return {id:id(record.id),notificationId:id(record.notification_id),channel,status,attemptCount:record.attempt_count,createdAt,updatedAt:optionalTimestamp(record.updated_at),lastAttemptAt:optionalTimestamp(record.last_attempt_at),sentAt:optionalTimestamp(record.sent_at),provider:boundedText(record.provider,40)};}
+export function notificationDeliveryRecord(value: unknown) {
+  const record = row(value), channel = boundedText(record.channel, 30, true)!.trim(), status = boundedText(record.status, 40, true)!.trim();
+  if (!channel || !status || typeof record.attempt_count !== "number" || !Number.isSafeInteger(record.attempt_count) || record.attempt_count < 0 || record.attempt_count > 5) throw new Error("Notification delivery unavailable");
+  const createdAt = optionalTimestamp(record.created_at);
+  if (!createdAt) throw new Error("Notification delivery unavailable");
+  const reviewRequired = record.error_message === NOTIFICATION_STALE_OUTCOME_REVIEW_CODE;
+  return {
+    id: id(record.id), notificationId: id(record.notification_id), channel, status, attemptCount: record.attempt_count,
+    createdAt, updatedAt: optionalTimestamp(record.updated_at), lastAttemptAt: optionalTimestamp(record.last_attempt_at),
+    sentAt: optionalTimestamp(record.sent_at), provider: boundedText(record.provider, 40), reviewRequired,
+    reviewMessage: reviewRequired ? "Provider outcome may be unknown. Check Resend before any retry." : null,
+  };
+}
 export function auditRecord(value:unknown){const record=row(value);if(typeof record.action!=="string")throw new Error("Audit record unavailable");return {id:id(record.id),action:text(record.action)!,targetTable:text(record.target_table),targetId:typeof record.target_id==="string"?record.target_id:null,summary:text(record.summary),createdAt:text(record.created_at)};}
 function optionalTimestamp(value:unknown){if(value==null)return null;if(typeof value!=="string"||!value.includes("T")||!Number.isFinite(Date.parse(value)))throw new Error("Invalid operations timestamp");return value;}
 export function permissionRequestRecord(value:unknown){

@@ -1769,6 +1769,7 @@ test("Admin governance lists use bounded pages and safe record projections", asy
   const queue=page.getByRole("region",{name:"Notification delivery queue"});
   await queue.getByRole("heading",{name:"Delivery queue",exact:true}).waitFor();
   await queue.getByText("pending",{exact:true}).first().waitFor();
+  await queue.getByText("Provider outcome may be unknown. Check Resend before any retry.",{exact:true}).waitFor();
   for(const secret of ["DELIVERY-PROVIDER-SECRET","DELIVERY-ERROR-SECRET","DELIVERY-METADATA-SECRET","DELIVERY-EMAIL-SECRET"])assert.equal((await page.content()).includes(secret),false);
   assert.deepEqual(writes, []);
 });

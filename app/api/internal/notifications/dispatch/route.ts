@@ -5,6 +5,7 @@ import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificati
 import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit } from "@/lib/notification-dispatch-request";
 import { readBoundedResendJson, resendAcceptance, resendErrorMessage } from "@/lib/resend-response-policy";
 import { readBoundedJson } from "@/lib/request-body";
+import { NOTIFICATION_STALE_OUTCOME_REVIEW_CODE } from "@/lib/admin-operations-policy";
 
 export const runtime = "nodejs";
 
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
     }
     const finalized = await service.from("notification_deliveries").update({
       status: "failed",
-      error_message: "Delivery processing stopped before finalization. Provider outcome may be unknown; review before retrying.",
+      error_message: NOTIFICATION_STALE_OUTCOME_REVIEW_CODE,
     }).eq("id", delivery.id).eq("status", "processing").eq("last_attempt_at", delivery.last_attempt_at)
       .lt("last_attempt_at", staleCutoff).select("id").maybeSingle();
     results.push({ id: delivery.id, status: notificationClaimed(finalized.data, finalized.error, delivery.id) ? "stale_outcome_needs_review" : finalized.error ? "stale_finalize_failed" : "stale_claim_changed" });

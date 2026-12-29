@@ -10,8 +10,8 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 ### QUEUE-256 — Mark abandoned processing claims for manual review
 
 - **Before:** a worker that stopped after claiming a delivery could leave it in `processing` indefinitely. Automatically returning it to `pending` could duplicate an email if Resend accepted it before the worker stopped.
-- **Plan:** find processing rows older than 10 minutes in a bounded batch and conditionally move each unchanged claim to `failed` with a provider-outcome-unknown review note. Never retry these automatically. Use only recovered columns and no schema changes.
-- **Result:** `VERIFIED` locally. All 285 unit tests pass, TypeScript and the production build pass, and the focused dispatcher browser case confirms an old claim is marked for review while opt-out handling remains enforced. No live database mutation or email send occurred. Scheduler configuration, provider idempotency and staging worker recovery remain unverified.
+- **Plan:** find processing rows older than 10 minutes in a bounded batch and conditionally move each unchanged claim to `failed` with a provider-outcome-unknown review note. Never retry these automatically. Surface only a fixed, safe operator message in Admin; do not show stored provider errors or IDs. Use existing columns only.
+- **Result:** `VERIFIED` locally. All 285 unit tests pass, TypeScript and the production build pass, and focused dispatcher/Admin browser cases confirm stale claims enter manual review, the operator message appears, raw provider fields stay hidden, and recipient opt-out remains enforced. No live database mutation or email send occurred. Scheduler configuration, provider idempotency and staging worker recovery remain unverified.
 
 ## Phase 272 — Remove the blocking Portal unread-count lookup
 
