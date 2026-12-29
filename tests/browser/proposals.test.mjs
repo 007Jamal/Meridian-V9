@@ -1632,7 +1632,9 @@ test("Admin finance keeps decimal values exact and separates query failures from
   const genericFinanceWrite = await page.request.post(`${origin}/api/admin/finance`, { data: { table: "refunds", payload: { status: "approved" } } });
   assert.equal(genericFinanceWrite.status(), 410);
   for (const resource of ["finance", "refunds", "expenses", "adjustments", "taxRecords"]) {
-    assert.equal((await page.request.get(`${origin}/api/admin/resources/${resource}`)).status(), 410);
+    const read = await page.request.get(`${origin}/api/admin/resources/${resource}`);
+    assert.equal(read.status(), 410);
+    assert.match(read.headers()["cache-control"] || "", /no-store/);
     assert.equal((await page.request.post(`${origin}/api/admin/resources/${resource}`, { data: { status: "approved" } })).status(), 410);
     assert.equal((await page.request.patch(`${origin}/api/admin/resources/${resource}?id=00000000-0000-4000-8000-000000000001`, { data: { status: "approved" } })).status(), 410);
     assert.equal((await page.request.delete(`${origin}/api/admin/resources/${resource}?id=00000000-0000-4000-8000-000000000001`)).status(), 410);
@@ -1641,6 +1643,9 @@ test("Admin finance keeps decimal values exact and separates query failures from
     const response = await page.request.post(`${origin}/api/admin/workflows`, { data: { table, id: "00000000-0000-4000-8000-000000000001", status: "approved" } });
     assert.equal(response.status(), 410);
   }
+  const client = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  assert.equal((await client.request.get(`${origin}/api/admin/resources/refunds`)).status(), 403);
+  assert.equal((await client.request.post(`${origin}/api/admin/workflows`, { data: { table: "refunds", id: "00000000-0000-4000-8000-000000000001", status: "approved" } })).status(), 403);
 });
 
 test("Admin payment register shows recorded data and processing gaps without settlement or writes", async t => {
