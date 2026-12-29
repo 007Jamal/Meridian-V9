@@ -1861,7 +1861,7 @@ unverified (needs an inbox).
 | OPEN-004 | P1 | Reconcile current live schema and ownership keys against the blueprint; review migration candidates before creating a staged, additive migration plan | `NEEDS-DB` |
 | OPEN-005 | P1 | Recover live `public.has_permission(text)` and helper definitions, ownership, search paths, execute grants and every dependent policy; preserve least privilege | `NEEDS-DB` |
 | OPEN-006 | P1 | Run staged cross-tenant and assignment-scope RLS tests, including revoked relationships and organization membership | `NEEDS-DB` |
-| OPEN-007 | P2 | Recheck current dependency advisories; the old count of seven is historical and has not been refreshed in this pass | `NEEDS-RECHECK` |
+| OPEN-007 | P2 | Dependency advisories checked with `npm audit --audit-level=low`; Next.js was upgraded to pinned 16.5.3 and npm reports zero vulnerabilities. Recheck in CI and before release | `VERIFIED` |
 | OPEN-008 | P2 | Confirm whether the historical broad Resend credential is still active; rotate/revoke through secret management if current evidence shows exposure | `NEEDS-OWNER` |
 | OPEN-009 | P2 | Complete server-side validation coverage for remaining mutation routes; use the existing safe parsers where adequate and add a schema library only where it improves coverage | `OPEN` |
 
