@@ -16,5 +16,5 @@ export default async function NewProposalPage({ searchParams }: { searchParams: 
     if (!result.data) notFound();
     source = result.data;
   }
-  return <AdminShell title="New proposal"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Commercial</p><h1 className="mt-1 font-serif text-4xl">New proposal</h1><p className="mb-7 mt-2 text-sm text-gray">Save a private draft before client review.</p><ProposalDraftEditor source={source} /></AdminShell>;
+  return <AdminShell title="New proposal"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Commercial</p><h1 className="mt-1 font-serif text-4xl">New proposal</h1><p className="mb-7 mt-2 text-sm text-gray">Prepare and review a private draft before verified persistence is available.</p><ProposalDraftEditor source={source} /></AdminShell>;
 }

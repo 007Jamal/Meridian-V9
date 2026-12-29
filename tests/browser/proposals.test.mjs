@@ -713,8 +713,12 @@ test("Admin support response review keeps private notes separate and does not up
   assert.deepEqual(writes, []);
 });
 
-test("Admin creates, reloads and updates a proposal draft with a protected recipient", async t => {
+test("Admin proposal draft preparation stays local and draft APIs are disabled", async t => {
   const page = await authenticatedPage(t);
+  const writes = [];
+  page.on("request", request => {
+    if (request.url() === `${origin}/api/admin/proposals` && !["GET", "HEAD"].includes(request.method())) writes.push(request.method());
+  });
   await page.goto(`${origin}/admin/proposals/new`);
   await page.getByRole("heading", { name: "New proposal", exact: true }).waitFor();
   await page.getByLabel("Recipient", { exact: true }).selectOption({ label: "Client Demo (client@example.invalid)" });
@@ -723,26 +727,20 @@ test("Admin creates, reloads and updates a proposal draft with a protected recip
   await page.getByLabel("Scope", { exact: true }).fill("Initial scope");
   await page.getByLabel("Deliverables", { exact: false }).fill("Homepage\nContact form");
   await page.getByLabel("Total amount", { exact: false }).fill("1234.50");
-  const createResult = page.waitForResponse(response => new URL(response.url()).pathname === "/api/admin/proposals" && response.request().method() === "POST");
-  await page.getByRole("button", { name: "Create draft", exact: true }).click();
-  const created = await createResult;
-  assert.equal(created.status(), 201, await created.text());
-  await page.waitForURL(/\/admin\/proposals\/[0-9a-f-]{36}$/);
-  const id = new URL(page.url()).pathname.split("/").at(-1);
-  assert.equal(await page.getByLabel("Title", { exact: true }).inputValue(), "Offline website proposal");
-  assert.equal(await page.getByLabel("Recipient", { exact: true }).count(), 0);
-  await page.getByLabel("Scope", { exact: true }).fill("Updated scope");
-  await page.getByRole("button", { name: "Save draft", exact: true }).click();
-  await page.getByRole("status").filter({ hasText: "Draft saved" }).waitFor();
-  await page.reload();
-  assert.equal(await page.getByLabel("Scope", { exact: true }).inputValue(), "Updated scope");
-  const stale = await page.evaluate(async id => {
-    const result = await fetch("/api/admin/proposals", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, expected_version: "2026-01-01T00:00:00.000Z", fields: { title: "Stale overwrite", summary: "", scope: "Old scope", deliverables: [], exclusions: [], total_amount: "0", currency: "NGN", expires_at: null } }) });
-    return result.status;
-  }, id);
-  assert.equal(stale, 409);
-  await page.reload();
-  assert.equal(await page.getByLabel("Scope", { exact: true }).inputValue(), "Updated scope");
+  await page.getByRole("button", { name: "Review draft", exact: true }).click();
+  await page.getByRole("region", { name: "Proposal draft review" }).getByRole("status").filter({ hasText: "not saved, issued or sent" }).waitFor();
+  assert.equal(await page.getByText("NGN 1234.50", { exact: true }).count(), 1);
+  assert.deepEqual(writes, []);
+  const direct = await page.evaluate(async () => {
+    const values = await Promise.all(["POST", "PATCH"].map(async method => {
+      const result = await fetch("/api/admin/proposals", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Unsafe direct write" }) });
+      return { status: result.status, cache: result.headers.get("cache-control") };
+    }));
+    return values;
+  });
+  assert.deepEqual(direct.map(value => value.status), [410, 410]);
+  assert.ok(direct.every(value => value.cache?.includes("no-store")));
+  assert.deepEqual(writes, ["POST", "PATCH"]);
 });
 
 test("issued proposals remain read-only in the workspace and reject draft-save attempts", async t => {
@@ -750,9 +748,9 @@ test("issued proposals remain read-only in the workspace and reject draft-save a
   await page.goto(`${origin}/admin/proposals/00000000-0000-4000-8000-000000000200`);
   await page.getByText("This proposal is read-only.", { exact: false }).waitFor();
   assert.equal(await page.getByLabel("Scope", { exact: true }).isDisabled(), true);
-  assert.equal(await page.getByRole("button", { name: "Save draft", exact: true }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Review draft", exact: true }).count(), 0);
   const result = await page.evaluate(async () => (await fetch("/api/admin/proposals", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: "00000000-0000-4000-8000-000000000200", expected_version: "2026-01-01T00:00:00.000Z", fields: { title: "Overwrite", summary: "", scope: "Changed", deliverables: [], exclusions: [], total_amount: "0", currency: "NGN", expires_at: null } }) })).status);
-  assert.equal(result, 409);
+  assert.equal(result, 410);
 });
 
 test("PKCE callback returns session cookies on its redirect and preserves the requested workspace", async t => {
@@ -793,7 +791,7 @@ test("custom recovery callbacks bind session cookies and require password setup"
   assert.ok(response.headersArray().some(header => header.name.toLowerCase() === "set-cookie" && header.value.includes("-auth-token=")));
 });
 
-test("enquiry search, detail and proposal creation preserve guest provenance and require an explicit recipient", async t => {
+test("enquiry search, detail and local proposal preparation preserve guest provenance and require a recipient", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/admin/inquiries`);
   await page.getByRole("heading", { name: "Enquiries", exact: true }).waitFor();
@@ -814,11 +812,11 @@ test("enquiry search, detail and proposal creation preserve guest provenance and
   assert.equal(await page.getByLabel("Scope", { exact: true }).inputValue(), "Build a booking website.");
   assert.equal(await page.getByLabel("Recipient", { exact: true }).inputValue(), "");
   await page.getByLabel("Recipient", { exact: true }).selectOption({ label: "Client Demo (client@example.invalid)" });
-  await page.getByRole("button", { name: "Create draft", exact: true }).click();
-  await page.waitForURL(/\/admin\/proposals\/[0-9a-f-]{36}$/);
-  await page.getByRole("link", { name: "View source enquiry", exact: true }).click();
+  await page.getByRole("button", { name: "Review draft", exact: true }).click();
+  await page.getByRole("region", { name: "Proposal draft review" }).getByRole("status").filter({ hasText: "not saved, issued or sent" }).waitFor();
+  await page.getByRole("link", { name: "Guest business", exact: true }).click();
   await page.getByRole("heading", { name: "Guest business", exact: true }).waitFor();
-  await page.getByRole("link").filter({ hasText: "Website proposal" }).waitFor();
+  assert.equal(await page.getByRole("link").filter({ hasText: "Website proposal" }).count(), 0);
 });
 
 test("enquiry review updates stay local and keep the recorded status unchanged", async t => {

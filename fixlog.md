@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 198 — Defer unverified Admin proposal persistence
+
+### BUILD-180 — Keep proposal draft create and edit in page memory
+
+- **Before:** Admin proposal preparation called POST/PATCH routes that directly created or updated proposal rows. The implemented writes had no live grant, RLS, ownership, numbering or audit acceptance, despite the structure-first requirement to defer unconnected mutations.
+- **Plan:** preserve scoped recipient lookup and enquiry provenance, validate create/edit data locally and show a reviewed draft state without navigation or writes. Return authorization-aware no-store 410 from POST/PATCH until the proposal persistence contract is accepted. Update browser coverage for local preparation and the direct API guard.
+- **Result:** `VERIFIED` locally. Six proposal draft policy tests, the production build and three focused browser cases pass. Browser coverage confirms recipient lookup, local draft review from both new and enquiry-linked flows, read-only issued terms and direct POST/PATCH rejection with no-store responses. No proposal, enquiry, database or provider state changed.
+
 ## Phase 197 — Defer unverified client commercial writes
 
 ### BUILD-179 — Keep proposal and agreement responses local until acceptance
