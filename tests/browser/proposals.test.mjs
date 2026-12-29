@@ -928,6 +928,12 @@ test("the invoice read API renders issued details and paginated lists while reje
   await page.getByText("Returning from a payment page does not confirm payment. Meridian will update this balance after settlement is verified.",{exact:true}).waitFor();
   await page.getByText("(999.80 NGN)",{exact:true}).waitFor();
   assert.equal(await page.getByRole("button",{name:"Continue to Paystack unavailable",exact:true}).isDisabled(),true);
+  await page.getByRole("link",{name:"Ask Meridian about payment",exact:true}).click();
+  await page.getByRole("heading",{name:"Prepare a support request",exact:true}).waitFor();
+  assert.equal(await page.getByLabel("Subject",{exact:true}).inputValue(),"Payment question");
+  await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000850`);
+  await page.getByRole("button",{name:/Review payment for Invoice OFFLINE-INV-850 balance/}).click();
+  await page.getByRole("heading",{name:"Review payment",exact:true}).waitFor();
   await page.getByRole("button",{name:"Back",exact:true}).click();
   assert.deepEqual(paymentWrites,[]);
   await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000852`);

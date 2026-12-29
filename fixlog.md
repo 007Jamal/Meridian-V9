@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 213 — Give clients a billing recovery path
+
+### BUILD-195 — Prepare a support question when checkout is unavailable
+
+- **Before:** invoice payment review correctly kept Paystack checkout disabled, but a client needing help to arrange payment had to leave the billing screen and find support.
+- **Plan:** add a direct link to the local support-request preparation page and prefill a payment subject. Verify the subject and that checkout/payment mutation requests remain absent; do not send the request or contact Paystack.
+- **Result:** `VERIFIED` locally. The focused invoice browser test confirms the support path opens with “Payment question” prefilled, checkout remains disabled, and no payment initialization or settlement request is sent. TypeScript and the production build pass. The support draft is still unsent; no provider or database operation ran.
+
 ## Phase 212 — Add public AI assistance entry and search metadata
 
 ### BUILD-194 — Give public visitors safe information and contact paths
