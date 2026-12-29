@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 193 — Distinguish unavailable meeting detail reads
+
+### BUILD-175 — Hide draft preparation when current minutes cannot be checked
+
+- **Before:** Admin meeting detail treated a failed parent meeting query as a missing record. A failed meeting-minutes query supplied `null` to the local draft editor, making an unknown existing record look like a new blank draft.
+- **Plan:** render an unavailable parent state when the meeting query errors and reserve not-found for a successful empty result. Render the minutes editor only after its current read succeeds; show separate project-context read failures.
+- **Result:** `VERIFIED` locally. The focused offline browser test confirms a failed parent query shows “Meeting unavailable,” a failed minutes query hides draft review controls and reports “Minutes unavailable,” and the existing meeting remains visible. TypeScript and production build pass. No meeting, minutes, project, database or provider state changed; live error behavior and RLS remain unverified.
+
 ## Phase 192 — Reject ambiguous Admin meeting time labels
 
 ### BUILD-174 — Do not use the server-local timezone as a fallback

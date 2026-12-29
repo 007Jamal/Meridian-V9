@@ -347,6 +347,7 @@ globalThis.fetch = async (input, init) => {
   if (url.pathname==="/rest/v1/project_meetings") {
     if (url.searchParams.get("offset")==="50") return response({message:"Offline meetings unavailable"},503);
     const requested=url.searchParams.get("id");
+    if (requested==="eq."+ref(2794)) return response({message:"Offline meeting detail unavailable"},503);
     if (requested==="eq."+ref(2799)) return response([{...clientMeetings[2],id:ref(2799)}]);
     if (requested==="eq."+ref(2798)) return response([{...meeting,id:ref(2798),timezone:"Not/AZone"}]);
     if (requested==="eq."+ref(2795)) return response([{...meeting,id:ref(2795),meeting_url:"javascript:alert(1)"}]);

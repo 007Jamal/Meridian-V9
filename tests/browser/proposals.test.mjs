@@ -2161,6 +2161,18 @@ test("Admin meeting details do not expose an unsafe provider URL as a link", asy
   await page.getByText("Meeting time unavailable · Not/AZone", { exact: true }).waitFor();
 });
 
+test("Admin meeting detail separates failed reads from missing meeting or minutes records", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/admin/meetings/00000000-0000-4000-8000-000000002794`);
+  await page.getByRole("heading", { name: "Meeting unavailable", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Back to meetings", exact: true }).waitFor();
+  assert.equal(await page.getByText("Meeting not found", { exact: true }).count(), 0);
+  await page.goto(`${origin}/admin/meetings/00000000-0000-4000-8000-000000002797`);
+  await page.getByRole("heading", { name: "Client delivery review", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Minutes unavailable", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Review minutes preparation", exact: true }).count(), 0);
+});
+
 test("dashboard previews and project pages stay bounded and show independent failures instead of false zero metrics", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal`);
