@@ -2,6 +2,7 @@ import Link from "next/link";
 import DotBlob from "@/components/DotBlob";
 import ServiceCard from "@/components/ServiceCard";
 import FAQAccordion from "@/components/FAQAccordion";
+import PortfolioDevicePreview from "@/components/portfolio/PortfolioDevicePreview";
 import { services } from "@/lib/services-data";
 import { publicFaqs } from "@/lib/public-faqs";
 
@@ -129,14 +130,8 @@ export default function HomePage() {
         </div>
         <Link href="/portfolio/carepath" className="group block overflow-hidden rounded-[28px] border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-xl">
           <div className="grid lg:grid-cols-[1.1fr_.9fr]">
-            <div className="min-h-[280px] bg-gradient-to-br from-pale via-sky to-white p-8 sm:p-12">
-              <span className="rounded-full border border-line bg-white px-3 py-1 text-[11px] font-semibold text-accent">Concept Project</span>
-              <div className="mt-10 rounded-2xl border border-line bg-white p-5 shadow-lg">
-                <div className="mb-4 flex items-center justify-between"><div className="h-2 w-28 rounded bg-pale" /><div className="h-7 w-7 rounded-full bg-pale" /></div>
-                <div className="grid gap-3 sm:grid-cols-3"><div className="h-24 rounded-xl bg-pale" /><div className="h-24 rounded-xl bg-pale" /><div className="h-24 rounded-xl bg-pale" /></div>
-              </div>
-            </div>
-            <div className="flex flex-col justify-center p-8 sm:p-12">
+            <div className="p-3 sm:p-5 lg:p-6"><PortfolioDevicePreview /></div>
+            <div className="flex flex-col justify-center px-7 pb-8 pt-4 sm:px-10 sm:pb-10 sm:pt-2 lg:p-12">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">SaaS Concept</p>
               <h3 className="mt-2 font-serif text-3xl text-navy">CarePath: Clinic Booking System</h3>
               <p className="mt-4 text-sm leading-6 text-gray">A concept for a modern appointment booking and patient management platform designed around the practical needs of small clinics.</p>

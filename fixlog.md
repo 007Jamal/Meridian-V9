@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 238 — Show the existing portfolio concept across devices
+
+### DESIGN-221 — Replace the abstract homepage preview with static device artwork
+
+- **Before:** the homepage's CarePath concept tile used generic gray placeholder blocks, so visitors could not inspect its visual direction on laptop, tablet and phone sizes.
+- **Plan:** add a responsive, non-interactive device composition using the existing CarePath concept, keep it labelled as concept work and link it to its current portfolio detail. Do not select new sample industries before research.
+- **Result:** `VERIFIED`. A static laptop, landscape tablet and phone composition replaces the abstract placeholder in the homepage feature. `npm run typecheck` and `npm run build` pass; all 141 static routes generate successfully. No new industry sample or client claim was added.
+
 ## Phase 237 — Extend the brand system across themes and loading states
 
 ### BRAND-220 — Apply the Meridian identity on all application surfaces
