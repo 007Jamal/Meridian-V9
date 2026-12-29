@@ -1324,6 +1324,15 @@ test("unverified generic document and acknowledgement APIs cannot read or mutate
   }
 });
 
+test("generic content publishing stays unavailable until versioned approval and audit are verified", async t => {
+  const admin = await authenticatedPage(t);
+  const response = await admin.request.post(`${origin}/api/admin/content/publish`, { data: { resource: "blog", id: "00000000-0000-4000-8000-000000000700", status: "published" } });
+  assert.equal(response.status(), 410);
+  assert.match(response.headers()["cache-control"] || "", /no-store/);
+  const client = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  assert.equal((await client.request.post(`${origin}/api/admin/content/publish`, { data: { resource: "blog", id: "00000000-0000-4000-8000-000000000700", status: "published" } })).status(), 403);
+});
+
 test("mobile account and call screens remain reachable and fit a narrow viewport", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.setViewportSize({ width: 390, height: 844 });

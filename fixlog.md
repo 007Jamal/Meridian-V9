@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 173 — Gate generic content publication
+
+### BUILD-155 — Disable the unused public-content state endpoint
+
+- **Before:** `/api/admin/content/publish` had no in-repository caller, but any account with `content.publish` could directly patch content status and `published_at`, bypassing the local preparation screens and without verified version, consent, approval separation or audit behavior.
+- **Plan:** preserve authentication and publishing permission checks, then return private/no-store `410` before any data read or update. Return `403` for signed-in accounts without publishing permission. Add an offline browser regression, and update the blueprint/workflow docs. Do not publish content or change database state.
+- **Result:** `VERIFIED` locally. The generic route returns non-cacheable `410` to authorized publishers and `403` to a signed-in client before reading or updating a content table. The focused browser case covers both actors; the production build and TypeScript compilation pass. Static search found no in-repository callers. No content, SQL or live database state changed.
+
 ## Phase 172 — Gate unverified document mutations
 
 ### BUILD-154 — Disable unused document/version and acknowledgement APIs

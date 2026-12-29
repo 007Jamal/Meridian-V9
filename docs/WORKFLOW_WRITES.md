@@ -14,6 +14,8 @@ Generic Admin resource operations for payments, refunds, expenses, adjustments a
 
 The unused generic document list/upload/version APIs and the resource acknowledgement POST now return authenticated, private/no-store `410` responses before database or storage operations. The repo has no UI callers for those routes. The old version handler inserted a version and updated the document head in separate writes, and the acknowledgement handler accepted a caller-selected version without confirming it matched the current published version. Existing authorized file opening is unchanged. These guards do not establish storage or direct Supabase policy behavior; purpose-specific private upload, immutable version and exact-version acknowledgement transactions remain to be implemented and verified.
 
+The unused generic `/api/admin/content/publish` endpoint is likewise `410` for authorized publishers and `403` for other signed-in users. No in-repository screen calls it. Public content cannot be published until versioned authoring, consent where needed, approval separation, cache invalidation and an audit record are tied together in a verified workflow.
+
 ## Remaining boundaries
 
 The [Admin proposal draft workspace](PROPOSALS.md) adds bounded recipient lookup, validated terms, exact amounts, immutable recipients/references and timestamp comparisons for unissued drafts. The generic resource/commercial editing paths no longer write proposal terms. The unapplied client commercial candidate provides versioned response transactions in an isolated PostgreSQL fixture; its live deployment and baseline reconciliation remain outstanding.
