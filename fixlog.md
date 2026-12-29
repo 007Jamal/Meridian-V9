@@ -13,6 +13,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add a responsive, non-interactive device composition using the existing CarePath concept, keep it labelled as concept work and link it to its current portfolio detail. Do not select new sample industries before research.
 - **Result:** `VERIFIED`. A static laptop, landscape tablet and phone composition replaces the abstract placeholder in the homepage feature. `npm run typecheck` and `npm run build` pass; all 141 static routes generate successfully. No new industry sample or client claim was added.
 
+## Phase 239 — Redesign the homepage first impression
+
+### DESIGN-222 — Give the static concept preview a responsive hero layout
+
+- **Before:** the homepage hero was centered with a fixed large heading, a legacy compass-star glyph and a separate concept card much farther down the page.
+- **Plan:** make the responsive CarePath concept preview prominent beside the public value proposition, use the approved brand direction, keep concept status explicit and maintain clear project and portfolio routes. Use theme-aware action contrast.
+- **Result:** `VERIFIED`. The hero is now a split editorial layout on wide screens and a stacked layout on small screens; the old star and duplicate lower concept card were removed. `npm run typecheck` and `npm run build` pass; all 141 static routes generate successfully.
+
 ## Phase 237 — Extend the brand system across themes and loading states
 
 ### BRAND-220 — Apply the Meridian identity on all application surfaces

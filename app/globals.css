@@ -45,6 +45,7 @@ select:focus-visible {
   --theme-border: #dde6f2;
   --brand-skeleton-base: #e8edf5;
   --brand-skeleton-highlight: #f9fbfd;
+  --brand-primary-bg: #142b4f;
 }
 
 html[data-theme="dark"] {
@@ -59,6 +60,7 @@ html[data-theme="dark"] {
   --theme-border: #263852;
   --brand-skeleton-base: #1b2b41;
   --brand-skeleton-highlight: #2a3b52;
+  --brand-primary-bg: #3d6fd1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -74,6 +76,7 @@ html[data-theme="dark"] {
     --theme-border: #263852;
     --brand-skeleton-base: #1b2b41;
     --brand-skeleton-highlight: #2a3b52;
+    --brand-primary-bg: #3d6fd1;
   }
 }
 
@@ -81,6 +84,10 @@ html[data-theme="dark"] {
   background: linear-gradient(100deg, var(--brand-skeleton-base) 22%, var(--brand-skeleton-highlight) 48%, var(--brand-skeleton-base) 74%);
   background-size: 220% 100%;
   animation: brand-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+.brand-primary {
+  background-color: var(--brand-primary-bg);
 }
 
 .brand-progress {
