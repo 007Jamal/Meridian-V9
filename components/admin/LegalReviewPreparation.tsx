@@ -10,7 +10,7 @@ const options: Array<{ value: LegalReviewState; label: string }> = [
 ];
 const field = "mt-2 block w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-navy outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 
-export default function LegalReviewPreparation({ items }: { items: LegalReviewItem[] }) {
+export default function LegalReviewPreparation({ items, indemnificationDraft, sourceLabel }: { items: LegalReviewItem[]; indemnificationDraft: string; sourceLabel: string }) {
   const [statesById, setStatesById] = useState<Record<string, LegalReviewState>>(() => Object.fromEntries(items.map(item => [item.id, "not_reviewed"])));
   const [review, setReview] = useState<Record<string, LegalReviewState> | null>(null);
   const [error, setError] = useState("");
@@ -22,7 +22,7 @@ export default function LegalReviewPreparation({ items }: { items: LegalReviewIt
   }
   function downloadReviewCopy() {
     if (!review) return;
-    const blob = new Blob([legalReviewDraftMarkdown(items, review)], { type: "text/markdown;charset=utf-8" });
+    const blob = new Blob([legalReviewDraftMarkdown(items, review, { indemnificationDraft, sourceLabel })], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;

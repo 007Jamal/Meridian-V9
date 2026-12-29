@@ -1631,6 +1631,14 @@ test("Admin legal review exposes the supplied indemnification draft without publ
   await page.getByRole("button", { name: "Download unapproved counsel review copy", exact: true }).click();
   const download = await downloadPromise;
   assert.equal(download.suggestedFilename(), "meridian-terms-privacy-counsel-review.md");
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const reviewCopy = Buffer.concat(chunks).toString("utf8");
+  assert.match(reviewCopy, /Supplied indemnification draft for counsel review/);
+  assert.match(reviewCopy, /Terms template, section 14/);
+  assert.match(reviewCopy, /> You agree to indemnify and hold Meridian Solutions harmless/);
+  assert.match(reviewCopy, /not approved or effective terms/);
   assert.equal(await page.getByRole("button", { name: "Approve or publish unavailable", exact: true }).isDisabled(), true);
   assert.deepEqual(writes, []);
   const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");

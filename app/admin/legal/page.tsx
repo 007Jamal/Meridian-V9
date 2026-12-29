@@ -34,7 +34,7 @@ export default async function LegalReviewPage() {
       <section className="rounded-2xl border border-line bg-white p-5 sm:p-7"><h2 className="font-serif text-2xl text-navy">Terms review checklist</h2><ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-gray">{termsChecks.map(item => <li key={item.id}>{item.label}</li>)}</ul></section>
       <section className="rounded-2xl border border-line bg-white p-5 sm:p-7"><h2 className="font-serif text-2xl text-navy">Privacy review checklist</h2><ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-gray">{privacyChecks.map(item => <li key={item.id}>{item.label}</li>)}</ul></section>
     </div>
-    <LegalReviewPreparation items={legalChecks}/>
+    <LegalReviewPreparation items={legalChecks} indemnificationDraft={indemnificationDraft} sourceLabel="Supplied Meridian Privacy Policy & Terms template, section 14"/>
     <section className="rounded-2xl border border-line bg-pale p-5"><h2 className="font-semibold text-navy">Acceptance and publishing remain disconnected</h2><p className="mt-2 text-sm leading-7 text-gray">No version has been legally approved, published or accepted. No consent record is written from this page. Publication and exact-version acceptance require approved text, a versioned legal-document source and the matching consent/history contract.</p></section>
   </div></AdminShell>;
 }

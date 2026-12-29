@@ -25,9 +25,13 @@ test("counsel review export includes checklist states and cannot claim legal app
   const prepared = prepareLegalReview({ items, statesById: { terms_indemnity: "ready_for_counsel", privacy_scope: "business_detail_needed" } });
   assert.equal(prepared.ok, true);
   if (!prepared.ok) return;
-  const markdown = legalReviewDraftMarkdown(items, prepared.draft);
+  const markdown = legalReviewDraftMarkdown(items, prepared.draft, { indemnificationDraft: "Supplied indemnity draft text.", sourceLabel: "Terms template, section 14" });
   assert.match(markdown, /Internal preparation only/);
   assert.match(markdown, /not legal advice, legal approval, publication, client consent/);
+  assert.match(markdown, /Supplied indemnification draft for counsel review/);
+  assert.match(markdown, /Source: Terms template, section 14/);
+  assert.match(markdown, /> Supplied indemnity draft text\./);
+  assert.match(markdown, /not approved or effective terms/);
   assert.match(markdown, /Terms: Review indemnity and liability/);
   assert.match(markdown, /Preparation state: Ready for qualified counsel/);
   assert.match(markdown, /Privacy: Check collection and retention/);

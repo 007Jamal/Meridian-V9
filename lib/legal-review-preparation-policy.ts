@@ -10,12 +10,23 @@ const stateLabels: Record<LegalReviewState, string> = {
   ready_for_counsel: "Ready for qualified counsel",
 };
 
-export function legalReviewDraftMarkdown(items: LegalReviewItem[], draft: LegalReviewDraft) {
+export function legalReviewDraftMarkdown(items: LegalReviewItem[], draft: LegalReviewDraft, context?: { indemnificationDraft?: string; sourceLabel?: string }) {
+  const sourceSection = context?.indemnificationDraft && context.sourceLabel ? [
+    "## Supplied indemnification draft for counsel review",
+    "",
+    `Source: ${context.sourceLabel}`,
+    "",
+    ...context.indemnificationDraft.split("\n").map(line => `> ${line}`),
+    "",
+    "This is supplied template wording for review only; it is not approved or effective terms.",
+    "",
+  ] : [];
   return [
     "# Meridian Terms and Privacy counsel review checklist",
     "",
     "**Status: Internal preparation only.** This checklist is not legal advice, legal approval, publication, client consent or confirmation that any statement is accurate. Both source documents remain unapproved drafts.",
     "",
+    ...sourceSection,
     ...items.flatMap(item => [
       `## ${item.area === "terms" ? "Terms" : "Privacy"}: ${item.label}`,
       "",

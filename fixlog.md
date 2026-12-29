@@ -9,9 +9,9 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ### BUILD-183 — Download a local Terms and Privacy review checklist
 
-- **Before:** the Terms/Privacy counsel checklist could be reviewed on screen only; its labels and status disappeared when leaving the page.
-- **Plan:** provide a local Markdown copy that includes checklist states and explicitly says it is internal preparation, not legal advice, approval, publication, consent or accuracy evidence. Test content and browser download; keep approval/publication unavailable and make no request.
-- **Result:** `VERIFIED` locally. Three legal review policy tests pass, including export of the reviewed checklist and its non-approval disclaimer; TypeScript and production build pass; the focused Admin browser test confirms the named Markdown download, disabled approval/publication and no writes. No database or legal/provider operation ran.
+- **Before:** the Terms/Privacy counsel checklist could be reviewed on screen only; its labels and status disappeared when leaving the page, and a downloaded checklist would omit the supplied indemnification wording shown for review.
+- **Plan:** provide a local Markdown copy with checklist states, the exact supplied indemnification draft and its source label. Clearly mark it as internal preparation, not legal advice, approval, publication, consent or accuracy evidence. Test content and browser download; keep approval/publication unavailable and make no request.
+- **Result:** `VERIFIED` locally. Three legal policy tests, TypeScript and production build pass; the focused browser test reads the downloaded file and confirms the supplied clause, source label and non-approval notice, while approval/publication remain disabled and no writes occur. No database or legal/provider operation ran.
 
 ## Phase 200 — Export an unapproved referral review copy
 
