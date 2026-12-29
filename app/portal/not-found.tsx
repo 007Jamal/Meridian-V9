@@ -15,6 +15,10 @@ export default function PortalNotFound() {
     <NotFoundContent
       title="We couldn't find that."
       message="This project, invoice, message or document may have been removed, or your account may not have access to it."
+      homeHref="/portal"
+      homeLabel="Back to dashboard"
+      secondaryHref="/portal/support"
+      secondaryLabel="Contact support"
     />
   );
 }

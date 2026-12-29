@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/seo";
@@ -45,6 +45,14 @@ export const metadata: Metadata = {
     description:
       "Meridian Solutions builds custom software, SaaS products, MVPs, ecommerce platforms and websites for businesses and teams.",
   },
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F5F7FB" },
+    { media: "(prefers-color-scheme: dark)", color: "#071638" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

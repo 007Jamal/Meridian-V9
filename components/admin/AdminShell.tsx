@@ -1,5 +1,6 @@
 import Link from "next/link";
 import IntentLink from "@/components/IntentLink";
+import BrandLogo from "@/components/brand/BrandLogo";
 
 const groups = [
   { label: "Work", links: [["Dashboard", "/admin"], ["Projects", "/admin/projects"], ["Meetings", "/admin/meetings"], ["Communication", "/admin/communications"], ["Support", "/admin/support"], ["AI operations", "/admin/ai"]] },
@@ -15,7 +16,7 @@ export default function AdminShell({ children, title = "Administration" }: { chi
   return <div className="min-h-screen bg-pale text-navy">
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <div><Link href="/admin" className="font-serif text-2xl">Meridian Admin</Link><p className="text-[11px] text-gray">{title}</p></div>
+        <div><BrandLogo href="/admin" ariaLabel="Meridian Admin dashboard" size="compact" /><p className="ml-[42px] text-[11px] text-gray">{title}</p></div>
         <div className="flex gap-2"><Link href="/" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold">Public site</Link><Link href="/portal" className="rounded-lg border border-line px-3 py-2 text-xs font-semibold">Portal</Link></div>
       </div>
     </header>

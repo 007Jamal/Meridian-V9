@@ -43,6 +43,8 @@ select:focus-visible {
   --theme-heading: #142b4f;
   --theme-muted: #647085;
   --theme-border: #dde6f2;
+  --brand-skeleton-base: #e8edf5;
+  --brand-skeleton-highlight: #f9fbfd;
 }
 
 html[data-theme="dark"] {
@@ -55,6 +57,8 @@ html[data-theme="dark"] {
   --theme-heading: #f5f8fc;
   --theme-muted: #a6b3c6;
   --theme-border: #263852;
+  --brand-skeleton-base: #1b2b41;
+  --brand-skeleton-highlight: #2a3b52;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,7 +72,59 @@ html[data-theme="dark"] {
     --theme-heading: #f5f8fc;
     --theme-muted: #a6b3c6;
     --theme-border: #263852;
+    --brand-skeleton-base: #1b2b41;
+    --brand-skeleton-highlight: #2a3b52;
   }
+}
+
+.brand-skeleton {
+  background: linear-gradient(100deg, var(--brand-skeleton-base) 22%, var(--brand-skeleton-highlight) 48%, var(--brand-skeleton-base) 74%);
+  background-size: 220% 100%;
+  animation: brand-skeleton-shimmer 1.8s ease-in-out infinite;
+}
+
+.brand-progress {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--brand-skeleton-base);
+}
+
+.brand-progress::after {
+  display: block;
+  width: 34%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1649f5 0%, #77a7ff 55%, #1649f5 100%);
+  content: "";
+  animation: brand-progress-travel 1.6s ease-in-out infinite;
+}
+
+.brand-loader-mark {
+  animation: brand-mark-breathe 2.2s ease-in-out infinite;
+}
+
+@keyframes brand-skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -120% 0; }
+}
+
+@keyframes brand-progress-travel {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(330%); }
+}
+
+@keyframes brand-mark-breathe {
+  0%, 100% { opacity: .72; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-skeleton,
+  .brand-progress::after,
+  .brand-loader-mark { animation: none; }
+  .brand-skeleton { background: var(--brand-skeleton-base); }
+  .brand-progress::after { transform: translateX(98%); }
 }
 
 @media (prefers-color-scheme: light) {

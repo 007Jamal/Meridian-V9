@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 237 — Extend the brand system across themes and loading states
+
+### BRAND-220 — Apply the Meridian identity on all application surfaces
+
+- **Before:** the approved logo was only used in public header/footer and Portal; sign-in and Admin still had old text or M treatments. The favicon was light-only, loading boundaries used generic gray pulses, and 404 content reused one public return path for all workspaces.
+- **Plan:** centralize responsive light/dark brand lockups; apply the mark to Admin and sign-in; add light/dark browser and Apple icons, an updated share preview, theme-aware branded skeleton loaders, and contextual 404 actions for public, Portal and Admin.
+- **Result:** `VERIFIED`. Shared responsive brand lockups, theme-specific favicon and Apple icon, social preview, reduced-motion-aware skeletons and workspace-specific 404 links are in place. `npm run typecheck` and `npm run build` pass; Next.js generated all 141 static routes.
+
 ## Phase 236 — Apply the approved Meridian identity
 
 ### BRAND-219 — Replace temporary marks with the approved M logo
