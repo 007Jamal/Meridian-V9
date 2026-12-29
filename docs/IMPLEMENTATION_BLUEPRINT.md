@@ -26,6 +26,8 @@ Admin task preparation now includes an optional planned assignee chosen only fro
 
 The Admin project documents tab now offers the existing private-file gateway for records in active or issued state. It sends only the document ID and opens a gateway-returned HTTPS URL; other document states have no open control. The function's deployed authorization, storage policy, audit behavior and signed-link lifetime remain unverified, so this does not certify live project-file access.
 
+The Admin delivery list now shows a validated task assignee name or an explicit Unassigned/Assignee unavailable state; it never exposes raw profile IDs. Assignee-name reads are deduplicated and bounded to the 100 task rows shown. Task records, status, visibility and existing assignments remain read-only in this phase.
+
 The Admin payment register now links each bounded payment record to `/admin/payments/[id]`, which reads only the fields already used by the register and makes the linked invoice/milestone and recorded amount/status/date easy to review. The page omits provider metadata and has no mutation controls; a recorded status/date still does not prove settlement or receipt issuance.
 
 The Admin reconciliation register now lets `finance.manage` users prepare an in-browser investigation plan tied to one of the current bounded records, choosing an evidence area and writing an internal rationale/next step. It deliberately omits event details and exact amount comparisons until their transport is verified; it cannot resolve or settle anything. This preparation is not an investigation record or audit evidence.

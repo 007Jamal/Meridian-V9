@@ -450,6 +450,7 @@ test("project task preparation requires a client title for shared work and never
   });
   await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950?tab=delivery`);
   await page.getByRole("heading", { name: "Prepare a delivery task", exact: true }).waitFor();
+  await page.getByText(/Assignee: Test super administrator/).waitFor();
   await page.getByLabel("Milestone").selectOption({ label: "Design review" });
   await page.getByLabel(/Planned assignee/).selectOption({ label: "Test super administrator" });
   await page.getByLabel("Visibility").selectOption("client");
@@ -467,6 +468,14 @@ test("project task preparation requires a client title for shared work and never
   await page.getByRole("button", { name: "Edit task preparation" }).click();
   assert.equal(await clientTitle.inputValue(), "Confirm the booking experience");
   assert.deepEqual(writes, []);
+});
+
+test("project delivery hides unresolved task profile identifiers", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000960?tab=delivery`);
+  await page.getByText(/Assignee: Assignee unavailable/).waitFor();
+  await page.getByRole("alert").filter({ hasText: "Raw account identifiers are hidden" }).waitFor();
+  assert.equal((await page.content()).includes("00000000-0000-4000-8000-000000007777"), false);
 });
 
 test("Admin project documents open only through the private-file gateway", async t => {

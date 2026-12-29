@@ -41,6 +41,14 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** add the existing `DocumentOpenButton` only for active/issued document records. Keep other states unavailable. Verify the browser sends only the document ID and download mode to the gateway and displays recoverable open behavior; do not read storage paths, call the live function, change a document or modify storage policy.
 - **Result:** `VERIFIED` locally. Active/issued project document rows use the existing `DocumentOpenButton`; other states remain closed. The focused browser case confirms only `{document_id, download}` is sent to the private-file gateway and the gateway-returned HTTPS URL is exposed as the fallback link. TypeScript and production build pass. No live Edge Function, storage object or policy was called; deployed authorization, audit behavior and signed-link lifetime remain unverified.
 
+## Phase 178 — Show current task assignment context
+
+### BUILD-160 — Render task assignees safely in project delivery
+
+- **Before:** the Admin delivery list queried task status and visibility but omitted `assigned_to`, so operators could not review who owned a recorded project task.
+- **Plan:** select the assigned profile key in the bounded task read, deduplicate and cap profile-name lookup to the visible 100 tasks, show a validated name or explicit unassigned/unavailable state, and never render raw IDs. Add offline browser coverage. Do not change task data or assignment state.
+- **Result:** `VERIFIED` locally. Bounded task rows now include `assigned_to` and resolve distinct profile names from the selected project. The UI shows a named assignee, Unassigned, or Assignee unavailable, and never renders the raw profile ID; profile read failure is called out separately. Two focused browser cases verify named assignment review, no writes, and hidden unresolved identifiers. TypeScript and production build pass. No task/assignment changed and no live database check was run.
+
 ## Phase 173 — Gate generic content publication
 
 ### BUILD-155 — Disable the unused public-content state endpoint

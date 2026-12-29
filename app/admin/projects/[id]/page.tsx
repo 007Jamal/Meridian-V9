@@ -28,8 +28,20 @@ export default async function ProjectWorkspace({params,searchParams}:{params:Pro
   if(tab==="delivery"){
     const [milestones,tasks]=await Promise.all([
       access.supabase.from("milestones").select("id,title,status,client_visible,due_date").eq("project_id",id).order("order_index").range(0,100),
-      access.supabase.from("project_tasks").select("id,title,status,visibility,due_date").eq("project_id",id).order("order_index").range(0,100),
+      access.supabase.from("project_tasks").select("id,title,status,visibility,due_date,assigned_to").eq("project_id",id).order("order_index").range(0,100),
     ]);
+    const taskRows=tasks.data??[];
+    const assignedValues=taskRows.map(task=>task.assigned_to).filter(value=>value!==null&&value!==undefined);
+    const assignedIds=[...new Set(assignedValues.filter(isUuid))];
+    let taskAssigneeNames=new Map<string,string>();
+    let taskAssigneesUnavailable=assignedValues.some(value=>!isUuid(value));
+    if(assignedIds.length){
+      const people=await access.supabase.from("profiles").select("id,full_name").in("id",assignedIds).limit(100);
+      if(people.error||people.data?.length!==assignedIds.length) taskAssigneesUnavailable=true;
+      else taskAssigneeNames=new Map((people.data??[]).filter(person=>typeof person.full_name==="string"&&person.full_name.trim()).map(person=>[person.id,person.full_name.trim()]));
+      if(assignedIds.some(profileId=>!taskAssigneeNames.has(profileId))) taskAssigneesUnavailable=true;
+    }
+    const taskAssigneeLabel=(value:unknown)=>value===null?"Unassigned":typeof value==="string"&&isUuid(value)?taskAssigneeNames.get(value)||"Assignee unavailable":"Assignment unavailable";
     const memberResult=access.canManage?await access.supabase.from("project_members").select("profile_id").eq("project_id",id).is("left_at",null).order("joined_at").range(0,50):null;
     let assignees:Array<{id:string;label:string}>=[];
     let assignmentAvailable=true;
@@ -42,7 +54,7 @@ export default async function ProjectWorkspace({params,searchParams}:{params:Pro
         else assignees=(people.data??[]).map(person=>({id:person.id,label:person.full_name.trim()}));
       }
     }
-    content=milestones.error||tasks.error?<WorkspaceState error title="Delivery plan unavailable" description="Milestones and tasks could not be loaded completely. Please try again later."/>:<><div className="grid gap-6 xl:grid-cols-2">{[{title:"Milestones",rows:milestones.data??[]},{title:"Tasks",rows:tasks.data??[]}].map(group=><section key={group.title} className="rounded-2xl border border-line bg-white p-6"><h2 className="font-serif text-2xl">{group.title}</h2><p className="mt-2 text-xs text-gray">Up to 100 records are shown.</p>{group.rows.length?<div className="mt-4 divide-y divide-line">{group.rows.slice(0,100).map(row=><article key={row.id} className="py-4"><div className="flex flex-wrap justify-between gap-3"><h3 className="text-sm font-semibold">{row.title}</h3><StatusBadge status={String(row.status).replaceAll("_"," ")}/></div><p className="mt-2 text-xs text-gray">Due {workspaceDate(row.due_date)} · {"client_visible"in row?(row.client_visible?"Client visible":"Internal"):String(row.visibility||"Visibility not recorded")}</p></article>)}</div>:<p className="mt-4 text-sm text-gray">No {group.title.toLowerCase()} are available for this project.</p>}</section>)}</div>{access.canManage&&<ProjectTaskPreparation milestones={(milestones.data??[]).map(row=>({id:row.id,title:row.title}))} assignees={assignees} assignmentAvailable={assignmentAvailable}/>}</>;
+    content=milestones.error||tasks.error?<WorkspaceState error title="Delivery plan unavailable" description="Milestones and tasks could not be loaded completely. Please try again later."/>:<><div className="grid gap-6 xl:grid-cols-2">{[{title:"Milestones",rows:milestones.data??[]},{title:"Tasks",rows:taskRows}].map(group=><section key={group.title} className="rounded-2xl border border-line bg-white p-6"><h2 className="font-serif text-2xl">{group.title}</h2><p className="mt-2 text-xs text-gray">Up to 100 records are shown.</p>{group.title==="Tasks"&&taskAssigneesUnavailable&&<p role="alert" className="mt-3 text-xs leading-5 text-gray">Some task assignee names could not be verified. Raw account identifiers are hidden.</p>}{group.rows.length?<div className="mt-4 divide-y divide-line">{group.rows.slice(0,100).map(row=><article key={row.id} className="py-4"><div className="flex flex-wrap justify-between gap-3"><h3 className="text-sm font-semibold">{row.title}</h3><StatusBadge status={String(row.status).replaceAll("_"," ")}/></div><p className="mt-2 text-xs text-gray">Due {workspaceDate(row.due_date)} · {"client_visible"in row?(row.client_visible?"Client visible":"Internal"):String(row.visibility||"Visibility not recorded")}{group.title==="Tasks"&&"assigned_to"in row&&<> · Assignee: {taskAssigneeLabel(row.assigned_to)}</>}</p></article>)}</div>:<p className="mt-4 text-sm text-gray">No {group.title.toLowerCase()} are available for this project.</p>}</section>)}</div>{access.canManage&&<ProjectTaskPreparation milestones={(milestones.data??[]).map(row=>({id:row.id,title:row.title}))} assignees={assignees} assignmentAvailable={assignmentAvailable}/>}</>;
   }else if(tab==="team"){
     const members=await access.supabase.from("project_members").select("id,profile_id,membership_type,is_primary,joined_at").eq("project_id",id).is("left_at",null).order("joined_at").limit(51);
     const ids=[...new Set([project.primary_pm_id,project.backup_pm_id,project.lead_id,...(members.data??[]).map(member=>member.profile_id)].filter(isUuid))];
