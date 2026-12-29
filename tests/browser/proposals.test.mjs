@@ -2117,6 +2117,21 @@ test("Admin meeting scheduler prepares a local plan without creating or inviting
   assert.deepEqual(writes, []);
 });
 
+test("Admin meeting register is paginated and distinguishes a failed read from an empty page", async t => {
+  const page = await authenticatedPage(t);
+  await page.goto(`${origin}/admin/meetings`);
+  const register = page.getByRole("region", { name: "Meeting register" });
+  await register.getByRole("link").first().waitFor();
+  assert.equal(await register.getByRole("link").count(), 25);
+  await page.getByRole("navigation", { name: "Admin meeting pages" }).getByRole("link", { name: "Next", exact: true }).click();
+  await page.waitForURL(/page=2/);
+  assert.equal(await register.getByRole("link").count(), 6);
+  assert.equal(await page.getByRole("navigation", { name: "Admin meeting pages" }).getByRole("link", { name: "Next", exact: true }).count(), 0);
+  await page.goto(`${origin}/admin/meetings?page=3`);
+  await page.getByRole("alert").filter({ hasText: "This is not an empty register" }).waitFor();
+  assert.equal(await page.getByText("No meetings were returned for this page.", { exact: true }).count(), 0);
+});
+
 test("Admin meeting minutes pass only the editor projection to the browser", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 191 — Page the Admin meeting register
+
+### BUILD-173 — Keep meeting history bounded and failures visible
+
+- **Before:** `/admin/meetings` fetched at most 100 rows in one register request and rendered query errors like “No meetings scheduled yet.” Project-choice failures for local meeting preparation were silently rendered as an empty project list.
+- **Plan:** page 25 meeting records using stable start-time/ID ordering and one continuation sentinel; distinguish unavailable and empty meeting pages. If project choices fail, show that separate unavailable state and suppress the unverified choice form. Preserve local-only meeting preparation.
+- **Result:** `VERIFIED` locally. The focused Admin meeting browser cases confirm 25 first-page rows, six on the next page, no extra-page link at the end and an alert for a failed third-page read; the existing scheduler preparation case still passes. TypeScript and production build pass. No meeting was created, updated, invited or deleted. Live booking authorization, project membership and RLS remain unverified.
+
 ## Phase 190 — Validate Admin meeting provider links
 
 ### BUILD-172 — Reject unsafe external meeting destinations
