@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accountDetails, accountPreferences, clientBooking, clientDocument, clientSlot, documentOwnerFilter, ownsClientDocument, prepareConsultation, preparePreferences, prepareProfile } from "../lib/portal-account-policy.ts";
+import { accountDetails, accountPreferences, clientBooking, clientDocument, clientSlot, consultationDateInTimezone, documentOwnerFilter, ownsClientDocument, prepareConsultation, preparePreferences, prepareProfile } from "../lib/portal-account-policy.ts";
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const scope = { userId: id(2), organizations: [id(1100)], projects: [id(950)] };
 test("document ownership distinguishes organization membership from direct and project ownership", () => {
@@ -40,6 +40,9 @@ test("account projection and preparation cannot supply identity, roles or delive
 });
 test("consultation preparation validates calendar dates in the selected time zone without reserving a slot", () => {
   const now = new Date("2026-01-01T23:30:00Z");
+  assert.equal(consultationDateInTimezone(now, "Africa/Lagos"), "2026-01-02");
+  assert.equal(consultationDateInTimezone(now, "America/New_York"), "2026-01-01");
+  assert.equal(consultationDateInTimezone(now, "invalid/timezone"), null);
   const fields = { purpose: "consultation", date: "2026-01-02", time: "morning", timezone: "Africa/Lagos", message: "Discuss our new website." };
   assert.equal(prepareConsultation(fields, now).ok, true);
   for (const change of [{ date: "2026-01-01" }, { date: "2026-02-30" }, { timezone: "invalid/timezone" }, { timezone: "" }, { purpose: "activate_project" }, { time: "25:00" }, { message: "short" }]) assert.equal(prepareConsultation({ ...fields, ...change }, now).ok, false);

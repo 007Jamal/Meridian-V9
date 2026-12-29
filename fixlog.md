@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 216 — Constrain consultation dates to the selected time zone
+
+### BUILD-200 — Hide dates before today in the requester's local zone
+
+- **Before:** the consultation preview rejected past dates using the selected IANA time zone, but the date picker allowed users to select them before seeing a validation error.
+- **Plan:** share a time-zone-local today calculation between the browser date minimum and the existing submission validator. Test east/west-of-UTC rollover and invalid zones, and preserve the no-booking/no-send boundary.
+- **Result:** `VERIFIED` locally. Five account policy tests cover zone-local day rollover and invalid zones; the public consultation browser check confirms the date picker minimum is present, the request remains a review-only draft and no writes occur. TypeScript and the production build pass. No availability check, booking or notification occurred.
+
 ## Phase 215 — Reconcile stale communications API documentation
 
 ### DOCS-199 — Match the performance backlog to the closed route

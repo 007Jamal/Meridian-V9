@@ -148,6 +148,8 @@ test("public consultation request reviews guest details without booking or sendi
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
   await page.goto(`${origin}/consultation`);
   await page.getByRole("heading", { name: "Request a consultation", exact: true }).waitFor();
+  await page.waitForFunction(() => Boolean(document.querySelector('input[type="date"]')?.getAttribute("min")));
+  assert.match(await page.getByLabel("Preferred date", { exact: true }).getAttribute("min"), /^\d{4}-\d{2}-\d{2}$/);
   await page.getByLabel("Your name", { exact: true }).fill("Amina Yusuf");
   await page.getByLabel("Email", { exact: true }).fill("amina@example.com");
   await page.getByLabel("Purpose", { exact: true }).selectOption("consultation");

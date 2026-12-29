@@ -59,14 +59,17 @@ export function preparePreferences(input: { inApp: boolean | null; email: boolea
   if (typeof input.inApp !== "boolean" || typeof input.email !== "boolean") return { ok: false as const, error: "Choose a preference for both in-app and email updates." };
   return { ok: true as const, draft: { inApp: input.inApp, email: input.email } };
 }
+export function consultationDateInTimezone(now: Date, timezone: string) {
+  try {
+    if (!timezone.trim()) return null;
+    const parts = new Intl.DateTimeFormat("en", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+    return ["year", "month", "day"].map(type => parts.find(part => part.type === type)?.value).join("-");
+  } catch { return null; }
+}
 export function prepareConsultation(input: { purpose: string; date: string; time: string; timezone: string; message: string }, now = new Date()) {
   if (!["consultation", "project_review", "other"].includes(input.purpose)) return { ok: false as const, error: "Choose the purpose of your call." };
-  let today: string;
-  try {
-    if (!input.timezone.trim()) throw new Error("Missing timezone");
-    const parts = new Intl.DateTimeFormat("en", { timeZone: input.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
-    today = ["year", "month", "day"].map(type => parts.find(part => part.type === type)?.value).join("-");
-  } catch { return { ok: false as const, error: "Enter a valid time zone, such as Africa/Lagos or Europe/London." }; }
+  const today = consultationDateInTimezone(now, input.timezone);
+  if (!today) return { ok: false as const, error: "Enter a valid time zone, such as Africa/Lagos or Europe/London." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !Number.isFinite(Date.parse(input.date)) || new Date(input.date).toISOString().slice(0, 10) !== input.date || input.date < today) return { ok: false as const, error: "Choose today or a future date in your selected time zone." };
   if (!["morning", "afternoon", "evening"].includes(input.time)) return { ok: false as const, error: "Choose a preferred time of day." };
   const message = input.message.trim();

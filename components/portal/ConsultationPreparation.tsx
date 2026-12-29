@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { prepareConsultation } from "@/lib/portal-account-policy";
+import { consultationDateInTimezone, prepareConsultation } from "@/lib/portal-account-policy";
 import { preparePublicConsultation } from "@/lib/public-consultation-preparation-policy";
 const field = "mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-navy";
 type CallDraft = { name?: string; email?: string; purpose: string; date: string; time: string; timezone: string; message: string };
@@ -12,6 +12,7 @@ export default function ConsultationPreparation({ publicMode = false }: { public
   const [timezone, setTimezone] = useState(""), [message, setMessage] = useState(""), [error, setError] = useState("");
   const [draft, setDraft] = useState<CallDraft | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const minimumDate = consultationDateInTimezone(new Date(), timezone);
   useEffect(() => {
     try {
       const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -41,7 +42,7 @@ export default function ConsultationPreparation({ publicMode = false }: { public
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {publicMode&&<div className="grid gap-5 sm:grid-cols-2"><label className="block text-sm font-semibold text-navy">Your name<input required autoComplete="name" value={name} onChange={event => setName(event.target.value)} maxLength={120} className={field}/></label><label className="block text-sm font-semibold text-navy">Email<input required type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} maxLength={254} className={field}/></label></div>}
       <div><label htmlFor="call-purpose" className="text-sm font-semibold text-navy">Purpose</label><select id="call-purpose" value={purpose} onChange={event => setPurpose(event.target.value)} className={field}><option value="consultation">Consultation</option><option value="project_review">Project review</option><option value="other">Other</option></select></div>
-      <div className="grid gap-5 sm:grid-cols-2"><label className="block text-sm font-semibold text-navy">Preferred date<input type="date" required value={date} onChange={event => setDate(event.target.value)} className={`${field} min-w-0`}/></label><div><label htmlFor="call-time" className="text-sm font-semibold text-navy">Preferred time</label><select id="call-time" required value={time} onChange={event => setTime(event.target.value)} className={field}><option value="">Choose a time of day</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></div></div>
+      <div className="grid gap-5 sm:grid-cols-2"><label className="block text-sm font-semibold text-navy">Preferred date<input type="date" required min={minimumDate ?? undefined} value={date} onChange={event => setDate(event.target.value)} className={`${field} min-w-0`}/></label><div><label htmlFor="call-time" className="text-sm font-semibold text-navy">Preferred time</label><select id="call-time" required value={time} onChange={event => setTime(event.target.value)} className={field}><option value="">Choose a time of day</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></div></div>
       <label className="block text-sm font-semibold text-navy">Time zone<input required value={timezone} onChange={event => setTimezone(event.target.value)} placeholder="Africa/Lagos" maxLength={100} aria-describedby="timezone-help" className={field}/></label><p id="timezone-help" className="text-xs leading-6 text-gray">We suggest your device time zone when available. Check it before reviewing; you can enter an IANA zone such as Africa/Lagos, Europe/London or America/New_York.</p>
       <label className="block text-sm font-semibold text-navy">What would you like to discuss?<textarea required value={message} onChange={event => setMessage(event.target.value)} maxLength={3000} rows={5} className={field}/></label>
       <button type="submit" className="rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white">Review call request</button>
