@@ -25,7 +25,7 @@ export default function HomePage() {
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-blue-100/60 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[.86fr_1.14fr] lg:gap-12">
           <div className="max-w-xl">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-navy shadow-sm sm:text-[11px]">
+            <p className="home-hero-tag mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-navy shadow-sm sm:text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Nigeria based · building for the world
             </p>
             <h1 className="font-serif text-[clamp(2.75rem,5.5vw,4.65rem)] leading-[1.02] tracking-[-0.035em] text-navy">
@@ -38,7 +38,7 @@ export default function HomePage() {
               <Link href="/contact" className="brand-primary inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg">
                 Start a conversation
               </Link>
-              <Link href="/portfolio" className="inline-flex min-h-12 items-center justify-center rounded-full border border-line bg-white/70 px-6 py-3 text-sm font-semibold text-navy transition hover:bg-white">
+              <Link href="/portfolio" className="home-hero-secondary inline-flex min-h-12 items-center justify-center rounded-full border border-line bg-white/70 px-6 py-3 text-sm font-semibold text-navy transition hover:bg-white">
                 Explore our work
               </Link>
             </div>

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 241 — Preserve concept preview contrast across themes
+
+### DESIGN-224 — Keep static device screens in their intended light palette
+
+- **Before:** the global dark-theme surface rule also changed the mock laptop, tablet and phone screen backgrounds, leaving their fixed dark concept text with poor contrast.
+- **Plan:** keep illustrative device screens on an explicit white surface and correct translucent hero labels while allowing the surrounding public page to follow light, dark or system appearance.
+- **Result:** `VERIFIED`. Production screenshots confirmed the static screens and hero labels retain readable contrast in light, dark and system-following-dark modes; the site chrome switches themes as expected. `npm run typecheck`, `npm run build` and `git diff --check` pass.
+
 ## Phase 240 — Refine the Client Portal dashboard
 
 ### DESIGN-223 — Clarify dashboard hierarchy and responsive navigation

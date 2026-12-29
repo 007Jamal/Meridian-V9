@@ -249,6 +249,15 @@ html[data-theme="system"] .site-header {
   background-color: rgba(16, 28, 45, 0.9) !important;
 }
 
+html[data-theme="dark"] .home-hero-tag,
+html[data-theme="dark"] .home-hero-secondary,
+html[data-theme="system"] .home-hero-tag,
+html[data-theme="system"] .home-hero-secondary {
+  background-color: var(--theme-soft) !important;
+  border-color: var(--theme-border) !important;
+  color: var(--theme-heading) !important;
+}
+
 html[data-theme="dark"] .site-dropdown,
 html[data-theme="system"] .site-dropdown,
 html[data-theme="dark"] .site-mobile-menu,

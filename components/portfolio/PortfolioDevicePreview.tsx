@@ -9,7 +9,7 @@ export default function PortfolioDevicePreview() {
         <span className="text-[8px] font-semibold uppercase tracking-[0.16em] sm:text-[10px] sm:tracking-[0.2em]">Desktop · tablet · mobile</span>
       </div>
 
-      <div className="absolute left-[5%] top-[15%] z-10 h-[71%] w-[84%] overflow-hidden rounded-[16px] border-[5px] border-[#dce6f3] bg-white shadow-2xl sm:left-[7%] sm:top-[13%] sm:w-[78%] sm:rounded-[20px] sm:border-[7px]">
+      <div className="absolute left-[5%] top-[15%] z-10 h-[71%] w-[84%] overflow-hidden rounded-[16px] border-[5px] border-[#dce6f3] bg-[#ffffff] shadow-2xl sm:left-[7%] sm:top-[13%] sm:w-[78%] sm:rounded-[20px] sm:border-[7px]">
         <div className="flex h-5 items-center gap-1.5 border-b border-slate-200 bg-[#f5f7fb] px-2 sm:h-7 sm:px-3">
           <i className="h-1 w-1 rounded-full bg-slate-300 sm:h-1.5 sm:w-1.5" /><i className="h-1 w-1 rounded-full bg-slate-300 sm:h-1.5 sm:w-1.5" /><i className="h-1 w-1 rounded-full bg-slate-300 sm:h-1.5 sm:w-1.5" />
           <div className="ml-2 h-2 w-1/3 rounded bg-slate-200 sm:h-2.5" />
@@ -23,13 +23,13 @@ export default function PortfolioDevicePreview() {
           </div>
           <div className="flex flex-col justify-center gap-1.5 sm:gap-2.5">
             <div className="rounded-lg border border-slate-200 bg-[#f8faff] p-1.5 sm:rounded-xl sm:p-3"><div className="h-1 w-12 rounded bg-slate-300 sm:h-1.5 sm:w-20" /><div className="mt-1.5 h-1.5 w-full rounded bg-slate-200 sm:mt-2 sm:h-2.5" /><div className="mt-1 h-1 w-4/5 rounded bg-slate-200 sm:mt-1.5 sm:h-1.5" /></div>
-            <div className="rounded-lg border border-slate-200 bg-white p-1.5 sm:rounded-xl sm:p-3"><div className="flex items-center gap-1.5 sm:gap-2"><div className="h-4 w-4 rounded-full bg-[#d8e5ff] sm:h-7 sm:w-7" /><div className="flex-1"><div className="h-1 w-4/5 rounded bg-slate-300 sm:h-1.5" /><div className="mt-1 h-1 w-3/5 rounded bg-slate-200 sm:mt-1.5 sm:h-1.5" /></div></div><div className="mt-2 flex gap-1 sm:mt-3 sm:gap-1.5"><div className="h-3 flex-1 rounded bg-[#eaf1ff] sm:h-5" /><div className="h-3 flex-1 rounded bg-[#eaf1ff] sm:h-5" /><div className="h-3 flex-1 rounded bg-[#1649f5] sm:h-5" /></div></div>
+            <div className="rounded-lg border border-slate-200 bg-[#ffffff] p-1.5 sm:rounded-xl sm:p-3"><div className="flex items-center gap-1.5 sm:gap-2"><div className="h-4 w-4 rounded-full bg-[#d8e5ff] sm:h-7 sm:w-7" /><div className="flex-1"><div className="h-1 w-4/5 rounded bg-slate-300 sm:h-1.5" /><div className="mt-1 h-1 w-3/5 rounded bg-slate-200 sm:mt-1.5 sm:h-1.5" /></div></div><div className="mt-2 flex gap-1 sm:mt-3 sm:gap-1.5"><div className="h-3 flex-1 rounded bg-[#eaf1ff] sm:h-5" /><div className="h-3 flex-1 rounded bg-[#eaf1ff] sm:h-5" /><div className="h-3 flex-1 rounded bg-[#1649f5] sm:h-5" /></div></div>
           </div>
         </div>
       </div>
 
       <div className="absolute bottom-[8%] right-[4%] z-20 h-[32%] w-[48%] rounded-[18px] border-[5px] border-[#18233d] bg-[#18233d] p-1 shadow-2xl sm:right-[6%] sm:h-[35%] sm:w-[46%] sm:rounded-[22px] sm:border-[7px] sm:p-1.5">
-        <div className="h-full overflow-hidden rounded-[12px] bg-white p-2 sm:rounded-[15px] sm:p-3">
+        <div className="h-full overflow-hidden rounded-[12px] bg-[#ffffff] p-2 sm:rounded-[15px] sm:p-3">
           <div className="mx-auto mb-2 h-1 w-8 rounded-full bg-slate-300 sm:mb-3 sm:h-1.5 sm:w-12" />
           <div className="text-[6px] font-bold text-[#112754] sm:text-[8px]">CarePath</div>
           <div className="mt-2 text-[9px] font-semibold leading-tight text-[#12244a] sm:mt-3 sm:text-[13px]">Choose a time<br />that works.</div>
@@ -39,7 +39,7 @@ export default function PortfolioDevicePreview() {
       </div>
 
       <div className="absolute bottom-[6%] left-[52%] z-30 h-[46%] w-[20%] min-w-[70px] max-w-[102px] rounded-[18px] border-[4px] border-[#111827] bg-[#111827] p-1 shadow-2xl sm:left-[55%] sm:h-[49%] sm:w-[18%] sm:rounded-[24px] sm:border-[6px] sm:p-1.5">
-        <div className="h-full overflow-hidden rounded-[12px] bg-white p-1.5 sm:rounded-[17px] sm:p-2.5">
+        <div className="h-full overflow-hidden rounded-[12px] bg-[#ffffff] p-1.5 sm:rounded-[17px] sm:p-2.5">
           <div className="mx-auto mb-1.5 h-1 w-5 rounded-full bg-slate-300 sm:mb-2 sm:w-8" />
           <div className="text-[5px] font-bold text-[#112754] sm:text-[7px]">CarePath</div>
           <div className="mt-2 text-[7px] font-semibold leading-tight text-[#12244a] sm:mt-2.5 sm:text-[10px]">Your next<br />visit</div>
