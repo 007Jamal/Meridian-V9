@@ -29,6 +29,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** link the existing evaluation from the blueprint and state that merchant eligibility, exact settlement/payment options and sandbox acceptance remain unverified. Do not implement or enable Bachs checkout.
 - **Result:** `VERIFIED` by checking the referenced evaluation exists and `git diff --check` is clean. No checkout, webhook, credential, schema, or provider behavior changed.
 
+## Phase 279 — Recheck isolated database contracts
+
+### QA-262 — Run candidate database policies and transactions locally
+
+- **Before:** the prior full local database-contract result was not recorded at this checkpoint; live Supabase verification remains deferred.
+- **Plan:** run `npm run test:database`, which launches test-owned PostgreSQL containers and applies only isolated candidate schemas. Do not connect to or mutate the live Supabase project.
+- **Result:** `VERIFIED` locally: all 55 tests passed across commercial response transactions and idempotency, invoice scope/read isolation, profile-update recursion/field protection and grant-preserving repair behaviors. The database-contract runner removed its test-owned containers at completion. This is not evidence of deployed Supabase state.
+
 ## Phase 275 — Extend the local public-route load sample
 
 ### PERF-258 — Exercise the capped route smoke tool at concurrency 10
