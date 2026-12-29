@@ -129,6 +129,21 @@
     .service-row p { max-width: 540px; margin: 0; color: var(--muted); font-size: 14px; }
     .service-arrow { width: 22px; height: 22px; color: var(--blue); justify-self: end; transition: transform 160ms var(--ease-out); }
     .service-row:hover .service-arrow { transform: translate(2px,-2px); }
+    .design-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 34px; }
+    .design-card { display: flex; flex-direction: column; min-height: 100%; padding: 28px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    .design-card.is-featured { border-color: color-mix(in srgb,var(--blue) 42%,var(--line)); box-shadow: 0 14px 34px rgba(20,43,79,.08); }
+    .design-card-label { margin-bottom: 12px; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .design-card h3 { margin: 0 0 8px; color: var(--ink-strong); font-size: 25px; font-weight: 640; letter-spacing: -.045em; }
+    .design-card > p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    .design-card ul { display: grid; gap: 11px; margin: 0 0 25px; padding: 0; list-style: none; }
+    .design-card li { display: flex; gap: 10px; align-items: flex-start; color: var(--ink); font-size: 14px; }
+    .design-card li::before { width: 16px; height: 16px; flex: none; margin-top: 3px; border: 1px solid var(--blue); border-radius: 50%; color: var(--blue); content: "✓"; font-size: 10px; line-height: 14px; text-align: center; }
+    .design-card .button { align-self: flex-start; margin-top: auto; }
+    .design-note { margin: 18px 0 0; color: var(--quiet); font-size: 12px; }
+    .back-top { position: fixed; z-index: 30; right: max(20px,env(safe-area-inset-right)); bottom: max(20px,env(safe-area-inset-bottom)); width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink-strong); background: var(--surface); box-shadow: 0 8px 24px rgba(10,24,48,.18); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px); transition: opacity 180ms ease, visibility 180ms ease, transform 180ms var(--ease-out), background-color 160ms ease; }
+    .back-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0); }
+    .back-top:hover { color: #fff; border-color: var(--blue); background: var(--blue); }
+    .back-top svg { width: 20px; height: 20px; }
     .concept-section { padding: 94px 0 100px; color: #fff; background: #102343; }
     .concept-section .eyebrow { color: #a9c1ff; }
     .concept-section h2 { color: #fff; font-size: clamp(35px,4.4vw,58px); font-weight: 620; letter-spacing: -.065em; line-height: 1.06; text-wrap: balance; }
@@ -252,6 +267,8 @@
       .hero-art { min-height: 300px; }
       .section { padding: 76px 0; }
       .section-head { grid-template-columns: 1fr; gap: 17px; margin-bottom: 34px; }
+      .design-options { grid-template-columns: 1fr; gap: 12px; margin-top: 25px; }
+      .design-card { padding: 23px; }
       .showcase,.showcase:nth-of-type(even) { grid-template-columns: 1fr; gap: 28px; }
       .showcase:nth-of-type(even) .showcase-copy,.showcase:nth-of-type(even) .devices { order: initial; }
       .showcase-copy { max-width: 560px; }
@@ -326,6 +343,7 @@
       .footer-top { align-items: start; flex-direction: column; }
       .footer-links { gap: 14px; }
       .footer-bottom { flex-direction: column; gap: 5px; }
+      .back-top { right: max(16px,env(safe-area-inset-right)); bottom: max(16px,env(safe-area-inset-bottom)); }
     }
     @media (hover:hover) and (pointer:fine) {
       .button:hover { transform: translateY(-1px); }
@@ -345,12 +363,12 @@
       <span class="brand-name">Meridian<small>SOLUTIONS</small></span>
     </a>
     <nav class="nav" aria-label="Main navigation">
-      <a href="#services">Services</a><a href="#concepts">Concepts</a><a href="#approach">Approach</a>
+      <a href="#services">Services</a><a href="#ui-ux">UI/UX design</a><a href="#concepts">Concepts</a><a href="#approach">Approach</a>
       <div class="theme"><label for="theme-choice">Appearance</label><select id="theme-choice" aria-label="Choose appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       <a class="nav-cta" href="mailto:hello@meridiansolutions.agency?subject=Project%20enquiry">Start a project</a>
     </nav>
   </header>
-  <nav class="wrap mobile-nav" aria-label="Section navigation"><a href="#services">Services</a><a href="#concepts">Concepts</a><a href="#approach">Approach</a></nav>
+  <nav class="wrap mobile-nav" aria-label="Section navigation"><a href="#services">Services</a><a href="#ui-ux">UI/UX</a><a href="#concepts">Concepts</a><a href="#approach">Approach</a></nav>
   <main id="main">
     <section class="wrap hero" id="top" aria-labelledby="hero-title">
       <div class="hero-grid">
@@ -381,6 +399,23 @@
         <a class="service-row" href="https://www.meridiansolutions.agency/contact?service=Mobile%20App"><h3>Mobile apps &amp; MVPs</h3><p>Useful first versions and mobile products that let you test a focused idea in the real world.</p><svg class="service-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 15 15 4M6 4h9v9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <a class="service-row" href="https://www.meridiansolutions.agency/contact?service=Strategy%20%2F%20Tech%20Consultation"><h3>Paid strategy consultation</h3><p>One-to-one advice on architecture, technology choices and your next product decision.</p><svg class="service-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 15 15 4M6 4h9v9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
+    </section>
+
+    <section class="section wrap" id="ui-ux" aria-labelledby="ui-ux-title">
+      <div class="section-head"><div><span class="eyebrow">UI/UX design</span><h2 id="ui-ux-title">The right level of design support.</h2></div><p class="section-intro">Start with a focused design foundation, or take a product from early research through a detailed, developer-ready experience.</p></div>
+      <div class="design-options">
+        <article class="design-card">
+          <span class="design-card-label">Focused engagement</span><h3>Basic</h3><p>For a defined page, feature or early product that needs a clear, polished direction.</p>
+          <ul><li>Goal and audience alignment</li><li>Core user flow and key states</li><li>Responsive interface design for agreed screens</li><li>Clickable prototype for review</li><li>Handoff notes for implementation</li></ul>
+          <a class="button button-secondary" href="mailto:hello@meridiansolutions.agency?subject=UI%2FUX%20design%20-%20Basic">Discuss Basic design</a>
+        </article>
+        <article class="design-card is-featured">
+          <span class="design-card-label">End-to-end engagement</span><h3>Premium</h3><p>For a larger product or service where research, consistency and validation matter.</p>
+          <ul><li>Discovery workshop and user research plan</li><li>Journey mapping and information architecture</li><li>Expanded user flows, edge cases and states</li><li>Responsive interface design and reusable design system</li><li>Interactive prototype and usability review</li><li>Developer handoff and implementation support</li></ul>
+          <a class="button" href="mailto:hello@meridiansolutions.agency?subject=UI%2FUX%20design%20-%20Premium">Discuss Premium design</a>
+        </article>
+      </div>
+      <p class="design-note">These are proposed starting scopes. Final deliverables, timing and fees are agreed in a project proposal. Pricing will be added here once confirmed.</p>
     </section>
 
     <section class="concept-section" id="concepts" aria-labelledby="concepts-title">
@@ -442,9 +477,12 @@
     <section class="contact-band" aria-labelledby="contact-title"><div class="wrap contact-inner"><div><h2 id="contact-title">Tell us what you’re building.</h2><p>Share the goal and where you’re starting from. The first conversation can cover scope, timing and budget.</p></div><div class="contact-actions"><a class="button" href="mailto:hello@meridiansolutions.agency?subject=Project%20enquiry">Email Meridian <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="contact-alternate" href="https://www.meridiansolutions.agency/contact">Use the contact form instead</a></div></div></section>
   </main>
   <footer class="wrap footer">
-    <div class="footer-top"><a class="brand" href="#top" aria-label="Meridian Solutions, back to top"><svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><path d="M72 104C72 86.327 86.327 72 104 72H151L256 178L361 72H408C425.673 72 440 86.327 440 104V440H354V250L256 334L158 250V440H72V104Z" fill="currentColor"/><path d="M158 440L256 350L354 440H158Z" fill="#1649F5"/></svg><span class="brand-name">Meridian<small>SOLUTIONS</small></span></a><nav class="footer-links" aria-label="Footer navigation"><a href="#services">Services</a><a href="#concepts">Concept studies</a><a href="#approach">Approach</a><a href="mailto:hello@meridiansolutions.agency">Email Meridian</a></nav></div>
+    <div class="footer-top"><a class="brand" href="#top" aria-label="Meridian Solutions, back to top"><svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true"><path d="M72 104C72 86.327 86.327 72 104 72H151L256 178L361 72H408C425.673 72 440 86.327 440 104V440H354V250L256 334L158 250V440H72V104Z" fill="currentColor"/><path d="M158 440L256 350L354 440H158Z" fill="#1649F5"/></svg><span class="brand-name">Meridian<small>SOLUTIONS</small></span></a><nav class="footer-links" aria-label="Footer navigation"><a href="#services">Services</a><a href="#ui-ux">UI/UX design</a><a href="#concepts">Concept studies</a><a href="#approach">Approach</a><a href="mailto:hello@meridiansolutions.agency">Email Meridian</a></nav></div>
     <div class="footer-bottom"><span>© <span id="year">2025</span> Meridian Solutions</span><a href="mailto:hello@meridiansolutions.agency">hello@meridiansolutions.agency</a></div>
   </footer>
+  <a class="back-top" href="#top" aria-label="Back to top" title="Back to top" aria-hidden="true" tabindex="-1">
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 15V4m0 0L5.5 8.5M10 4l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
   <script>
     (() => {
       const root = document.documentElement;
@@ -466,6 +504,27 @@
       system.addEventListener?.('change', () => { if (picker.value === 'system') apply('system'); });
       apply(saved);
       document.getElementById('year').textContent = String(new Date().getFullYear());
+      const backTop = document.querySelector('.back-top');
+      const hero = document.getElementById('top');
+      const updateBackTop = (visible) => {
+        backTop.classList.toggle('is-visible', visible);
+        backTop.setAttribute('aria-hidden', String(!visible));
+        backTop.tabIndex = visible ? 0 : -1;
+      };
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => updateBackTop(!entry.isIntersecting), { threshold: 0 });
+        observer.observe(hero);
+      } else {
+        const checkScroll = () => updateBackTop(window.scrollY > hero.offsetHeight * .55);
+        window.addEventListener('scroll', checkScroll, { passive: true });
+        checkScroll();
+      }
+      backTop.addEventListener('click', (event) => {
+        event.preventDefault();
+        document.querySelector('.site-header .brand').focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        history.replaceState(null, '', '#top');
+      });
     })();
   </script>
 </body>
