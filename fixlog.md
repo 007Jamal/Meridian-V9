@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 222 — Align GitHub Actions with the Node 24 runner
+
+### CI-206 — Upgrade checkout and Node setup actions
+
+- **Before:** GitHub Actions completed the foundation and database jobs but annotated that `actions/checkout@v4` and `actions/setup-node@v4` target Node 20 while the runner forces Node 24.
+- **Plan:** move all workflow uses to v5, then verify with the existing foundation, database and browser jobs. Do not change application runtime or dependency versions.
+- **Result:** `APPLIED`, awaiting GitHub Actions confirmation on the pushed commit.
+
 ## Phase 219 — Link delivery review to project evidence
 
 ### BUILD-203 — Give approval preparation direct access to client-visible records
