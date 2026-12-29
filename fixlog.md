@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 215 — Reconcile stale communications API documentation
+
+### DOCS-199 — Match the performance backlog to the closed route
+
+- **Before:** the continuous performance section said `/api/communications` still ran broad `select("*")` reads and needed its direct-access contract reviewed before removal, while the current route returns private/no-store `410` before message operations and has no application callers.
+- **Plan:** replace that stale claim with the current verified route state and retain the actual remaining communication and pagination work.
+- **Result:** `VERIFIED` by source comparison and the existing focused route-gating browser test. No application behavior, database or provider state changed.
+
 ## Phase 214 — Prefill referral program support drafts
 
 ### BUILD-196 — Keep referral questions tied to the correct workflow
