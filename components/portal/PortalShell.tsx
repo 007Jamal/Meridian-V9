@@ -116,9 +116,9 @@ export default function PortalShell({ children, name }: { children: React.ReactN
         <header className="sticky top-0 z-20 border-b border-line/80 bg-white/90 backdrop-blur">
           <div className="flex h-[70px] items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button ref={toggle} onClick={() => setOpen(true)} className="rounded-xl border border-line p-2 text-navy lg:hidden" aria-label="Open navigation" aria-expanded={open} aria-controls="portal-mobile-nav"><MenuIcon size={20}/></button>
-            <div className="hidden min-w-0 flex-1 sm:block">
-              <p className="text-xs text-gray">Client portal</p>
-              <p className="font-serif text-xl leading-tight text-navy">Your projects. Our focus.</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] text-gray sm:text-xs">Client portal</p>
+              <p className="truncate font-serif text-base leading-tight text-navy sm:text-xl">Your projects. Our focus.</p>
             </div>
             <div className="ml-auto flex items-center gap-2">
               <Link href="/portal/support" className="hidden rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-navy hover:bg-pale md:inline-flex">Help & support</Link>

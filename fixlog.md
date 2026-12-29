@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 240 — Refine the Client Portal dashboard
+
+### DESIGN-223 — Clarify dashboard hierarchy and responsive navigation
+
+- **Before:** the Portal dashboard presented quick links as plain text cards, while the compact header hid its identity on the narrowest screens.
+- **Plan:** organize the existing destinations, recent projects and notifications into a responsive overview; make the compact header useful on small screens; tune the welcome surface for light and dark themes. Preserve existing data sources, access rules and destinations.
+- **Result:** `VERIFIED`. `npm run typecheck`, `npm run build` and `git diff --check` pass; all 141 static pages generated. Live database authorization and external payment/referral integrations were not changed.
+
 ## Phase 238 — Show the existing portfolio concept across devices
 
 ### DESIGN-221 — Replace the abstract homepage preview with static device artwork
