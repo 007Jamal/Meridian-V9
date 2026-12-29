@@ -20,12 +20,53 @@ export type PaystackPaymentMatch =
   | { ok: true }
   | { ok: false; reason: "expected-payment-invalid" | "reference-mismatch" | "currency-mismatch" | "amount-mismatch" };
 
+export type PaystackWebhookBodyResult =
+  | { ok: true; rawBody: string }
+  | { ok: false; reason: "too-large" | "invalid-utf8" | "unreadable" };
+
 type VerificationResult =
   | { ok: true; charge: VerifiedPaystackCharge }
   | { ok: false; reason: "configuration" | "signature" | "payload" };
 
 const referencePattern = /^[A-Za-z0-9_-]{1,100}$/;
 export const MAX_PAYSTACK_WEBHOOK_BYTES = 64 * 1024;
+
+/** Read at most the allowed byte count before decoding, so a future route can reject oversized streams before buffering them fully. */
+export async function readPaystackWebhookBody(request: Pick<Request, "body">): Promise<PaystackWebhookBodyResult> {
+  if (!request.body) return { ok: true, rawBody: "" };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_PAYSTACK_WEBHOOK_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return { ok: false, reason: "too-large" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, reason: "unreadable" };
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { ok: true, rawBody: new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes) };
+  } catch {
+    return { ok: false, reason: "invalid-utf8" };
+  }
+}
 
 /** Verify Paystack's signature over the exact raw body before interpreting event fields. */
 export function verifyPaystackChargeWebhook(

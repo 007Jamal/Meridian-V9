@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { classifyPaystackDelivery, matchPaystackChargeToExpectedPayment, MAX_PAYSTACK_WEBHOOK_BYTES, verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
+import { classifyPaystackDelivery, matchPaystackChargeToExpectedPayment, MAX_PAYSTACK_WEBHOOK_BYTES, readPaystackWebhookBody, verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
 
 const secret = "test-only-webhook-secret";
 const event = {
@@ -44,6 +44,39 @@ test("webhook byte cap accepts the exact boundary and rejects multibyte overflow
   assert.ok(oversized.length < MAX_PAYSTACK_WEBHOOK_BYTES);
   assert.ok(Buffer.byteLength(oversized, "utf8") > MAX_PAYSTACK_WEBHOOK_BYTES);
   assert.deepEqual(verifyPaystackChargeWebhook(oversized, signed(oversized), secret), { ok: false, reason: "payload" });
+});
+
+test("streaming webhook body reader preserves exact UTF-8 signature bytes at the cap", async () => {
+  const body = JSON.stringify({ ...event, note: "café" });
+  const request = new Request("https://example.test/webhook", { method: "POST", body });
+  const result = await readPaystackWebhookBody(request);
+  assert.deepEqual(result, { ok: true, rawBody: body });
+  assert.equal(verifyPaystackChargeWebhook(result.rawBody, signed(body), secret).ok, true);
+
+  const withBom = `\uFEFF${body}`;
+  const bomResult = await readPaystackWebhookBody(new Request("https://example.test/webhook", { method: "POST", body: withBom }));
+  assert.deepEqual(bomResult, { ok: true, rawBody: withBom });
+  assert.equal(signed(bomResult.rawBody), signed(withBom));
+
+  const exact = "x".repeat(MAX_PAYSTACK_WEBHOOK_BYTES);
+  assert.deepEqual(await readPaystackWebhookBody(new Request("https://example.test/webhook", { method: "POST", body: exact })), { ok: true, rawBody: exact });
+});
+
+test("streaming webhook body reader cancels an oversized stream and rejects invalid UTF-8", async () => {
+  let cancelled = false;
+  let chunksSent = 0;
+  const oversizedBody = new ReadableStream({
+    pull(controller) {
+      chunksSent += 1;
+      controller.enqueue(chunksSent === 1 ? new Uint8Array(MAX_PAYSTACK_WEBHOOK_BYTES) : new Uint8Array([1]));
+    },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 });
+  assert.deepEqual(await readPaystackWebhookBody({ body: oversizedBody }), { ok: false, reason: "too-large" });
+  assert.equal(cancelled, true);
+
+  const invalidUtf8 = new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); } });
+  assert.deepEqual(await readPaystackWebhookBody({ body: invalidUtf8 }), { ok: false, reason: "invalid-utf8" });
 });
 
 test("only successful charge events with safe exact minor-unit and identity fields are accepted", () => {

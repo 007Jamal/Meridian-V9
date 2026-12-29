@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 205 — Bound Paystack request streaming before webhook verification
+
+### BUILD-187 — Read webhook bodies under a strict byte cap
+
+- **Before:** the pure signature verifier rejected payload strings above 64 KiB, but a future route could buffer an unbounded incoming request before calling it.
+- **Plan:** add a streaming reader that stops once the byte cap is exceeded, preserves exact UTF-8 content for the existing HMAC check, rejects invalid UTF-8 and reports unreadable streams. Add offline tests for the cap, cancellation, Unicode and a leading BOM. Keep webhook routing, persistence, settlement and provider operations disabled.
+- **Result:** `VERIFIED` locally. All eight Paystack webhook policy tests pass, including oversized-stream cancellation, exact-cap acceptance, multibyte overflow, invalid UTF-8 and signature-byte preservation. TypeScript and the production build pass. No webhook, database or provider action ran; a route and durable settlement remain unimplemented.
+
 ## Phase 204 — Keep unapproved legal notices out of search indexes
 
 ### BUILD-186 — Noindex Terms/Privacy drafts and omit sitemap entries
