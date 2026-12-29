@@ -5,6 +5,7 @@ out
 .env.local
 .DS_Store
 *.log
+.test-artifacts/
 
 # Generated TypeScript build cache
 *.tsbuildinfo

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 217 — Make browser evidence portable to GitHub Actions
+
+### BUILD-201 — Keep screenshot and interaction checks independent of runner paths
+
+- **Before:** the full GitHub browser job failed because 13 screenshot checks wrote to hard-coded `/workspace/scratch`, which does not exist on GitHub-hosted runners. The same run also timed out on auth/file interaction waits at 8–12 seconds, while the auth suite passes locally; these failures are consistent with the suite's runner-sensitive path and timeout assumptions.
+- **Plan:** write screenshots to a created, ignored repository-local `.test-artifacts` directory and raise the default browser interaction timeout to 20 seconds. Run targeted auth and screenshot tests, then the full browser suite.
+- **Result:** `APPLIED`; the auth browser file passes 10/10 locally, four previously failing screenshot tests pass with the repository-local artifact directory, and the consultation test passes after its sitemap check was changed to make an unauthenticated public request. The full local suite had 126/127 pass before that isolated sitemap test adjustment; a complete run against this revision is still pending. No application behavior or provider/database state changed.
+
 ## Phase 216 — Constrain consultation dates to the selected time zone
 
 ### BUILD-200 — Hide dates before today in the requester's local zone

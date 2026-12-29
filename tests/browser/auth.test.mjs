@@ -43,7 +43,7 @@ async function pageForTest(t) {
   await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort("blockedbyclient"));
   await context.route("**/auth/v1/settings", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ external: { email: true, google: true } }) }));
   const page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(20000);
   return page;
 }
 

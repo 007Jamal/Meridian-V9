@@ -1,11 +1,15 @@
 import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { chromium } from "playwright";
 
 const origin = "http://127.0.0.1:3101";
+const screenshotDirectory = join(process.cwd(), ".test-artifacts");
 let server, browser;
 before(async () => {
+  await mkdir(screenshotDirectory, { recursive: true });
   server = spawn(process.execPath, ["--import", "./tests/browser/proposal-provider.mjs", "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3101"], {
     env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", APP_ORIGIN: origin, MERIDIAN_OFFLINE_PROVIDER: "1" }, stdio: ["ignore", "pipe", "pipe"],
   });
@@ -35,7 +39,7 @@ async function authenticatedPage(t, id = "00000000-0000-4000-8000-000000000001")
   const session = { access_token: token, refresh_token: "offline-refresh", expires_at: expires, expires_in: 3600, token_type: "bearer", user: { id, email: "founder@example.invalid", app_metadata: {}, user_metadata: {} } };
   const ref = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname.split(".")[0];
   await context.addCookies([{ name: `sb-${ref}-auth-token`, value: `base64-${encode(session)}`, url: origin, httpOnly: false, sameSite: "Lax" }]);
-  const page = await context.newPage(); page.setDefaultTimeout(12000);
+  const page = await context.newPage(); page.setDefaultTimeout(20000);
   return page;
 }
 
@@ -164,7 +168,9 @@ test("public consultation request reviews guest details without booking or sendi
   assert.deepEqual(writes, []);
   const html = await page.content();
   assert.match(html, /rel="canonical" href="https:\/\/www\.meridiansolutions\.agency\/consultation"/);
-  const sitemap = await (await page.request.get(`${origin}/sitemap.xml`)).text();
+  const sitemapResponse = await fetch(`${origin}/sitemap.xml`);
+  assert.equal(sitemapResponse.status, 200);
+  const sitemap = await sitemapResponse.text();
   assert.match(sitemap, /https:\/\/www\.meridiansolutions\.agency\/consultation/);
   await page.goto(`${origin}/services/strategy-tech-consultations`);
   assert.equal(await page.getByRole("link", { name: "Request a Consultation", exact: true }).getAttribute("href"), "/consultation");
@@ -999,7 +1005,7 @@ test("commercial navigation and agreement preparation provide review without sav
   await page.goto(`${origin}/admin/commercial`);
   await page.getByRole("heading",{name:"Client lifecycle",exact:true}).waitFor();
   assert.equal(await page.getByRole("navigation",{name:"Client lifecycle",exact:true}).getByRole("link").count(),6);
-  await page.screenshot({path:"/workspace/scratch/meridian-structure-offline-desktop.png",fullPage:true});
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-structure-offline-desktop.png"), fullPage: true });
   await page.goto(`${origin}/admin/proposals/00000000-0000-4000-8000-000000000200`);
   await page.getByRole("link",{name:"Prepare agreement setup",exact:true}).click();
   await page.getByRole("heading",{name:"Prepare agreement",exact:true}).waitFor();
@@ -1148,7 +1154,7 @@ test("mobile Admin navigation collapses so the active workspace remains within r
   assert.ok((await heading.boundingBox()).y<700);
   assert.equal(await page.locator("details").evaluate(details=>details.open),false);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await page.screenshot({path:"/workspace/scratch/meridian-structure-offline-mobile.png",fullPage:true});
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-structure-offline-mobile.png"), fullPage: true });
   await page.getByText("Admin navigation",{exact:true}).click();
   await page.getByRole("navigation",{name:"Commercial",exact:true}).getByRole("link",{name:"Agreements",exact:true}).click();
   await page.getByRole("heading",{name:"Agreements",exact:true}).waitFor();
@@ -1167,7 +1173,7 @@ test("client enquiries are paginated and scoped to account or membership without
   await page.getByRole("heading",{name:"Account website enquiry",exact:true}).waitFor();
   await page.getByText("We are reviewing your website request.",{exact:true}).waitFor();
   assert.equal((await page.content()).includes("ENQUIRY-PRIVATE-SECRET"),false);
-  await page.screenshot({path:"/workspace/scratch/meridian-portal-enquiry-offline-desktop.png",fullPage:true});
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-portal-enquiry-offline-desktop.png"), fullPage: true });
 });
 
 test("enquiry and support preparations retain edits but never submit, notify or claim persistence",async t=>{
@@ -1338,7 +1344,7 @@ test("mobile portal navigation reaches new workspaces and Escape returns keyboar
   await page.getByRole("navigation",{name:"Mobile portal navigation",exact:true}).getByRole("link",{name:"Support",exact:true}).click();
   await page.getByRole("heading",{name:"Support",exact:true}).waitFor();
   assert.equal(await page.getByRole("button",{name:"Open navigation",exact:true}).getAttribute("aria-expanded"),"false");
-  await page.screenshot({path:"/workspace/scratch/meridian-portal-support-offline-mobile.png",fullPage:true});
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-portal-support-offline-mobile.png"), fullPage: true });
   await page.getByRole("button",{name:"Open navigation",exact:true}).click();await page.keyboard.press("Escape");
   assert.equal(await page.getByRole("button",{name:"Open navigation",exact:true}).evaluate(button=>document.activeElement===button),true);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -1358,7 +1364,7 @@ test("account details and preferences prepare changes without changing saved val
   await page.getByRole("button", { name: "Review changes", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "have not been saved" }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Save changes", exact: true }).isDisabled(), true);
-  await page.screenshot({ path: "/workspace/scratch/meridian-account-review-offline-desktop.png", fullPage: true });
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-account-review-offline-desktop.png"), fullPage: true });
   await page.getByRole("button", { name: "Edit changes", exact: true }).click();
   assert.equal(await page.getByLabel("Full name", { exact: true }).inputValue(), "Prepared Client Name");
   await page.reload();
@@ -1448,7 +1454,7 @@ test("shared documents use account, organization or project scope and expose onl
   await page.goto(`${origin}/portal/documents/00000000-0000-4000-8000-000000001400`);
   await page.getByRole("heading", { name: "Current document record", exact: true }).waitFor();
   await page.getByText("MS-HO-OFFLINE", { exact: true }).waitFor();
-  await page.screenshot({ path: "/workspace/scratch/meridian-document-offline-desktop.png", fullPage: true });
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-document-offline-desktop.png"), fullPage: true });
   html = await page.content();
   assert.equal(html.includes("DOCUMENT-STORAGE-SECRET"), false);
   assert.equal(await page.getByRole("button", { name: "Accept", exact: true }).count(), 0);
@@ -1520,7 +1526,7 @@ test("mobile account and call screens remain reachable and fit a narrow viewport
   await page.getByRole("link", { name: "Prepare a call request", exact: true }).click();
   await page.getByLabel("Preferred date", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await page.screenshot({ path: "/workspace/scratch/meridian-call-request-offline-mobile.png", fullPage: true });
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-call-request-offline-mobile.png"), fullPage: true });
 });
 
 test("conversation inbox and message history are bounded and keep deleted or internal content private", async t => {
@@ -1610,7 +1616,7 @@ test("notification list, unread filter and details preserve read state and only 
   await page.getByRole("heading", { name: "Project update", exact: true }).click();
   assert.equal(await page.getByRole("link", { name: "Open related workspace", exact: true }).getAttribute("href"), "/portal/projects/00000000-0000-4000-8000-000000000950");
   assert.equal(await page.getByRole("button", { name: "Mark as read", exact: true }).isDisabled(), true);
-  await page.screenshot({ path: "/workspace/scratch/meridian-notification-offline-desktop.png", fullPage: true });
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-notification-offline-desktop.png"), fullPage: true });
   await page.goto(`${origin}/portal/notifications/00000000-0000-4000-8000-000000001801`);
   await page.getByText("Urgent · Unread", { exact: false }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Open related workspace", exact: true }).count(), 0);
@@ -2118,7 +2124,7 @@ test("mobile communication and notification navigation remains usable without ho
   await page.goto(`${origin}/portal/messages/00000000-0000-4000-8000-000000001700?page=2`);
   await page.getByRole("heading", { name: "Earlier messages", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await page.screenshot({ path: "/workspace/scratch/meridian-thread-offline-mobile.png", fullPage: true });
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-thread-offline-mobile.png"), fullPage: true });
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await page.getByRole("navigation", { name: "Mobile portal navigation" }).getByRole("link", { name: "Notifications", exact: false }).click();
   await page.getByRole("heading", { name: "Notifications", exact: true }).waitFor();
@@ -2353,7 +2359,7 @@ test("dashboard previews and project pages stay bounded and show independent fai
   assert.equal(await page.locator('a[href^="/portal/notifications/"]').count(), 5);
   let html = await page.content();
   for (const secret of ["FOREIGN PROJECT", "Internal delivery planning notes", "Confirm the kickoff date", "0% average progress"]) assert.equal(html.includes(secret), false);
-  await page.screenshot({ path: "/workspace/scratch/meridian-overview-offline-desktop.png" });
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-overview-offline-desktop.png") });
   await page.goto(`${origin}/portal/projects`);
   assert.equal(await page.getByRole("region", { name: "Your projects" }).getByRole("link").count(), 25);
   await page.getByRole("navigation", { name: "Project pages" }).getByRole("link", { name: "Next", exact: true }).click();
@@ -2374,7 +2380,7 @@ test("mobile meeting and billing workspaces remain connected without horizontal 
   await page.goto(`${origin}/portal/meetings/00000000-0000-4000-8000-000000002700`);
   await page.getByRole("heading", { name: "Client minutes", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await page.screenshot({ path: "/workspace/scratch/meridian-meeting-offline-mobile.png", fullPage: true });
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-meeting-offline-mobile.png"), fullPage: true });
   await page.getByRole("button", { name: "Open navigation", exact: true }).click();
   await page.getByRole("navigation", { name: "Mobile portal navigation" }).getByRole("link", { name: "Payments", exact: true }).click();
   await page.getByRole("heading", { name: "Payments and receipts", exact: true }).waitFor();
@@ -2390,7 +2396,7 @@ test("people and HR records are paginated and preserve separate directory, relat
   await page.goto(`${origin}/admin/people/00000000-0000-4000-8000-000000000005`);
   await page.getByRole("heading",{name:"Identity and working context",exact:true}).waitFor();
   await page.getByText("contractor",{exact:true}).waitFor();
-  await page.screenshot({path:"/workspace/scratch/meridian-people-offline-desktop.png",fullPage:true});
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-people-offline-desktop.png"), fullPage: true });
   await page.goto(`${origin}/admin/hr`);
   assert.equal(await page.getByRole("region",{name:"Employee records records"}).getByRole("link").count(),25);
   await page.goto(`${origin}/admin/hr/employees/00000000-0000-4000-8000-000000003300`);
@@ -2569,7 +2575,7 @@ test("mobile internal navigation and current resource review remain usable witho
   await page.getByRole("heading",{name:"Resource Center",exact:true}).waitFor();
   await page.goto(`${origin}/admin/resources/00000000-0000-4000-8000-000000003500`);
   await page.getByRole("heading",{name:"Current resource version",exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  await page.screenshot({path:"/workspace/scratch/meridian-resource-offline-mobile.png",fullPage:true});
+  await page.screenshot({ path: join(screenshotDirectory, "meridian-resource-offline-mobile.png"), fullPage: true });
   await page.getByRole("navigation",{name:"Internal workspaces",exact:true}).getByRole("link",{name:"Communication",exact:true}).click();
   await page.getByRole("heading",{name:"Your conversations",exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 });
