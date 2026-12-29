@@ -222,6 +222,30 @@ test("public Privacy and Terms pages state review status and do not claim finali
   }
 });
 
+test("public AI assistance stays honest and offers published information and human contact", async t => {
+  const page = await authenticatedPage(t), mutations = [], externalRequests = [];
+  page.on("request", request => {
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) mutations.push(request.url());
+    if (new URL(request.url()).hostname !== "127.0.0.1") externalRequests.push(request.url());
+  });
+  const response = await page.request.get(`${origin}/assistant`);
+  assert.equal(response.status(), 200);
+  await page.goto(`${origin}/assistant`);
+  await page.getByRole("heading", { name: "Get help finding your next step", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "AI responses are unavailable", exact: true }).waitFor();
+  await page.getByText("No prompt or private account information is sent to a model", { exact: false }).waitFor();
+  const navigation = page.getByRole("navigation", { name: "Primary navigation", exact: true });
+  assert.equal(await navigation.getByRole("link", { name: "AI assistance", exact: true }).getAttribute("href"), "/assistant");
+  assert.equal(await page.getByRole("link", { name: "Frequently asked questions", exact: true }).getAttribute("href"), "/faq");
+  assert.equal(await page.getByRole("link", { name: "Contact Meridian", exact: true }).getAttribute("href"), "/contact");
+  const html = await page.content();
+  assert.match(html, /rel="canonical" href="https:\/\/www\.meridiansolutions\.agency\/assistant"/);
+  const sitemap = await (await page.request.get(`${origin}/sitemap.xml`)).text();
+  assert.match(sitemap, /https:\/\/www\.meridiansolutions\.agency\/assistant/);
+  assert.deepEqual(mutations, []);
+  assert.deepEqual(externalRequests, []);
+});
+
 test("cookie preferences are versioned, reopenable and explicit that analytics is not connected", async t => {
   const page = await authenticatedPage(t);
   await page.goto(`${origin}/terms`);

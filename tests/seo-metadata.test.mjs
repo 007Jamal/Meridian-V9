@@ -19,6 +19,14 @@ test("public metadata sets a canonical URL and indexable social summaries", () =
   assert.equal(typeof metadata.description, "string");
 });
 
+test("public AI assistance metadata uses a canonical, indexable route", () => {
+  const metadata = createPageMetadata("/assistant");
+  assert.equal(metadata.alternates.canonical, "/assistant");
+  assert.equal(metadata.robots.index, true);
+  assert.equal(metadata.openGraph.url, `${SITE_URL}/assistant`);
+  assert.match(metadata.description, /contact the team/i);
+});
+
 test("unapproved Terms and Privacy notices stay reachable but are not indexable", () => {
   for (const path of ["/terms", "/privacy"]) {
     const metadata = createPageMetadata(path, { robots: { index: false, follow: true } });

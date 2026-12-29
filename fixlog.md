@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 212 — Add public AI assistance entry and search metadata
+
+### BUILD-194 — Give public visitors safe information and contact paths
+
+- **Before:** the Architecture Master Plan includes public AI assistance, but the public website had no assistant route or discoverable entry. Only the protected Client Portal showed that AI was unavailable.
+- **Plan:** add a canonical public route and desktop/mobile navigation entry that states no model request is made, provides FAQ/services/contact links, and appears in the sitemap. Cover metadata, route content and zero external/mutation requests.
+- **Result:** `VERIFIED` locally. All five SEO metadata tests, the focused public-assistant browser test, TypeScript and the optimized production build pass. The browser check confirms public navigation, FAQ/contact links, canonical URL, sitemap inclusion and no mutations or external requests. No provider or database operation is introduced; public AI inference, approved knowledge and escalation remain unfinished.
+
 ## Phase 211 — Reconcile full browser regression expectations
 
 ### BUILD-193 — Match auth, disabled writes and bounded-page assertions to current contracts

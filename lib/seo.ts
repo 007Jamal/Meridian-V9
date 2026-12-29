@@ -37,6 +37,10 @@ const publicRoutes: Record<string, { title: string; description: string }> = {
     title: "Frequently Asked Questions",
     description: "Answers about Meridian Solutions services, project delivery, pricing, support and client security.",
   },
+  "/assistant": {
+    title: "AI Assistance and Human Support",
+    description: "Find Meridian Solutions information and contact the team while AI assistance is being prepared.",
+  },
   "/contact": {
     title: "Start a Project",
     description:
