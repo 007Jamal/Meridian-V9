@@ -5,13 +5,21 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 218 — Require access boundary review before decision preparation
+
+### GOV-202 — Confirm requested permission scope and duration
+
+- **Before:** assigned non-requester approvers could prepare a reasoned approve/decline recommendation after seeing the request, but the local review did not require explicit acknowledgement of the exact scope or requested date window. These checks must remain separate from granting effective access.
+- **Plan:** require separate scope and duration review acknowledgements in the local decision preparation policy and form, show both in the review summary, and keep recording disabled. Cover missing acknowledgement, assigned non-self review and zero writes.
+- **Result:** `VERIFIED` locally. All 245 unit tests pass, TypeScript and the optimized production build pass, and the focused assigned-approver browser case confirms both scope/window acknowledgements are required before local review. The same case confirms self-review is blocked and no write is sent. Decision recording, grant issuance and audit mutation remain disconnected.
+
 ## Phase 217 — Make browser evidence portable to GitHub Actions
 
 ### BUILD-201 — Keep screenshot and interaction checks independent of runner paths
 
 - **Before:** the full GitHub browser job failed because 13 screenshot checks wrote to hard-coded `/workspace/scratch`, which does not exist on GitHub-hosted runners. Other auth/file mocks also failed because the workflow built the client with the invalid `offline-public-key` placeholder, so Supabase rejected the key before making any request. Slow-runner waits also had only 8–12 second defaults.
 - **Plan:** write screenshots to a created, ignored repository-local `.test-artifacts` directory, use a syntactically valid throwaway anon-shaped key and a CSP-permitted test URL while keeping provider requests intercepted, and raise default browser interaction timeouts to 20 seconds. Run targeted auth/file tests and the full browser suite.
-- **Result:** `VERIFIED` locally. The production build and full browser suite pass 127/127 with the CSP-permitted `https://offline-test.supabase.co` origin. Focused coverage includes 10/10 auth cases and both private-file gateway cases. A diagnostic run confirmed the prior `.invalid` host was blocked by the app's `connect-src` policy before Playwright could intercept it. Requests remain mocked; no application behavior or live provider/database state changed. GitHub Actions remains the final remote confirmation.
+- **Result:** `VERIFIED`. The production build and full browser suite pass 127/127 locally with the CSP-permitted `https://offline-test.supabase.co` origin. Focused coverage includes 10/10 auth cases and both private-file gateway cases. A diagnostic run confirmed the prior `.invalid` host was blocked by the app's `connect-src` policy before Playwright could intercept it. The GitHub PR run also passed foundation, database and browser jobs. Requests remain mocked; no application behavior or live provider/database state changed.
 
 ## Phase 216 — Constrain consultation dates to the selected time zone
 

@@ -15,12 +15,15 @@ test("permission decision preparation requires pending status, assigned reviewer
 });
 
 test("permission decision drafts require an eligible recommendation and bounded reason", () => {
-  assert.equal(preparePermissionDecision({ eligible: false, decision: "approve", reason: "A sufficient reason." }).ok, false);
-  assert.equal(preparePermissionDecision({ eligible: true, decision: null, reason: "A sufficient reason." }).ok, false);
-  assert.equal(preparePermissionDecision({ eligible: true, decision: "approve", reason: "too short" }).ok, false);
-  assert.equal(preparePermissionDecision({ eligible: true, decision: "decline", reason: "x".repeat(1001) }).ok, false);
-  assert.deepEqual(preparePermissionDecision({ eligible: true, decision: "decline", reason: "  The assignment does not require this access.  " }), {
+  const input = { eligible: true, decision: "decline", reason: "  The assignment does not require this access.  ", scopeReviewed: true, durationReviewed: true };
+  assert.equal(preparePermissionDecision({ ...input, eligible: false }).ok, false);
+  assert.equal(preparePermissionDecision({ ...input, decision: null }).ok, false);
+  assert.equal(preparePermissionDecision({ ...input, reason: "too short" }).ok, false);
+  assert.equal(preparePermissionDecision({ ...input, reason: "x".repeat(1001) }).ok, false);
+  assert.match(preparePermissionDecision({ ...input, scopeReviewed: false }).error, /exact requested permission and scope/);
+  assert.match(preparePermissionDecision({ ...input, durationReviewed: false }).error, /requested start and expiry/);
+  assert.deepEqual(preparePermissionDecision(input), {
     ok: true,
-    draft: { decision: "decline", reason: "The assignment does not require this access." },
+    draft: { decision: "decline", reason: "The assignment does not require this access.", scopeReviewed: true, durationReviewed: true },
   });
 });

@@ -36,7 +36,7 @@ Client referral status labels trim surrounding whitespace before applying the sa
 
 The exact Admin grant detail now provides a permission-gated, local revocation review with a required reason for records not already revoked or expired. Recording stays disabled; grant effectiveness, atomic revocation, audit and deployed RLS remain unverified.
 
-Permission decision preparation now uses a pure policy for pending status, exact current-approver assignment, no self-review, and bounded approve/decline recommendation reasons. The Admin screen remains local-only with recording disabled; this unit-tested policy does not implement the approval chain, durable decision, grant issuance or database governance rules.
+Permission decision preparation now uses a pure policy for pending status, exact current-approver assignment, no self-review, bounded approve/decline recommendation reasons, and explicit acknowledgement of the requested permission scope and date window. The Admin screen remains local-only with recording disabled; this unit-tested policy does not implement the approval chain, durable decision, grant issuance or database governance rules.
 
 The Admin project Team tab now lets managers prepare a PM cover period and compare the proposed primary/backup references with bounded approved-leave intervals when they have `hr.view`. It omits leave reasons/types and labels “no overlap found” as distinct from availability confirmation. Project assignments, engagement, scope, workload and calendar availability are unchanged/unverified.
 

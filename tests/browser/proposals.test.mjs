@@ -459,7 +459,15 @@ test("permission decisions require the assigned non-requester and stay local unt
   assert.equal(await reason.evaluate(element => element.validity.tooShort), true);
   await reason.fill("The requested project edit scope is required for the current assignment.");
   await page.getByRole("button", { name: "Review proposed decision" }).click();
+  await page.getByRole("alert").filter({ hasText: "Confirm that you reviewed the exact requested permission and scope" }).waitFor();
+  await page.getByRole("checkbox").nth(0).check();
+  await page.getByRole("button", { name: "Review proposed decision" }).click();
+  await page.getByRole("alert").filter({ hasText: "Confirm that you reviewed the requested start and expiry dates" }).waitFor();
+  await page.getByRole("checkbox").nth(1).check();
+  await page.getByRole("button", { name: "Review proposed decision" }).click();
   await page.getByRole("status").filter({ hasText: "no decision was recorded and access did not change" }).waitFor();
+  await page.getByText("Scope review", { exact: true }).waitFor();
+  await page.getByText("Requested window review", { exact: true }).waitFor();
   assert.equal(await page.getByText("Decline request", { exact: true }).count(), 1);
   assert.equal(await page.getByRole("button", { name: "Record decision unavailable" }).isDisabled(), true);
   await page.goto(`${origin}/admin/permissions/00000000-0000-4000-8000-000000004201`);
