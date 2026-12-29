@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 159 — Fail closed on malformed reconciliation dates
+
+### BUILD-141 — Keep uncertain timestamps out of finance review
+
+- **Before:** the Admin reconciliation projection converted any malformed non-null `created_at` or `resolved_at` value to `null`. The screen then displayed the same state as a genuinely absent date, which could hide uncertain resolution evidence.
+- **Plan:** preserve `null` only for a source `NULL`, require non-null timestamps to be valid full ISO timestamps, and fail the exact projection on malformed or missing date values. Keep provider event details and amounts omitted; do not resolve records or change financial data. Add policy coverage for actual nulls, valid timestamps and malformed dates.
+- **Result:** `VERIFIED` locally. `adminReconciliationRecord` preserves explicit `NULL` values for optional resolution dates and now rejects malformed/missing non-null timestamp evidence. Provider IDs, amounts, notes and actor fields remain excluded. The focused reconciliation policy tests pass; all 221 unit tests, TypeScript and the production build pass. No browser mutation, live database, RLS, provider or settlement behavior was exercised.
+
 ## Phase 158 — Check PM leave against a proposed cover period
 
 ### BUILD-140 — Review planned PM cover dates against approved leave
