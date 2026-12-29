@@ -4,46 +4,51 @@ import { Suspense } from "react";
 import ContactForm from "@/components/ContactForm";
 import Link from "next/link";
 
+
 export const metadata: Metadata = createPageMetadata("/contact");
 
 export default function ContactPage() {
   return (
-    <div className="public-page-shell">
-      <section className="public-page-hero">
-        <div className="public-page-hero-inner contact-hero-inner">
-          <div>
-            <p className="public-eyebrow"><span /> Start a conversation</p>
-            <h1 className="public-page-title">Tell us where you’d like <em>to go.</em></h1>
-            <p className="public-page-lede">A little context is enough to begin. Share what you’re building or what feels stuck, and we’ll get back to you with the next step.</p>
-          </div>
-          <div className="contact-side-note"><span className="contact-note-mark">01</span><p>Start with the idea.<br /><em>We’ll help shape the plan.</em></p><div><span>hello@meridiansolutions.agency</span><span>Usually replies within one business day</span></div></div>
-        </div>
-      </section>
+    <section className="mx-auto max-w-6xl px-6 py-24">
+      <div className="grid grid-cols-1 gap-14 lg:grid-cols-[0.85fr_1.15fr]">
+        <div>
+          <p className="mb-3.5 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">
+            <span className="inline-block h-px w-4 bg-accent" /> Let's Build Something
+          </p>
+          <h1 className="mb-4 font-serif text-[38px] leading-[1.15] text-navy">
+            Tell us about your <em className="italic text-accent">idea or project.</em>
+          </h1>
+          <p className="mb-8 text-[16.5px] text-gray">
+            We'll get back to you with next steps, usually within 24 hours.
+          </p>
 
-      <section className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[.72fr_1.28fr] lg:gap-14 lg:px-12 lg:py-20">
-        <div className="contact-aside">
-          <p className="public-eyebrow">Before you send</p>
-          <h2 className="mt-3 font-serif text-2xl leading-tight tracking-[-.025em] text-navy sm:text-3xl">A simple first step, with no pressure.</h2>
-          <p className="mt-3 text-sm leading-6 text-gray">You don’t need to have the whole thing figured out. Tell us the problem and we can work through the details together.</p>
-          <div className="mt-6 space-y-4">
-            <InfoRow title="Prefer to talk it through?" body="Prepare a consultation request with a preferred time." />
-            <InfoRow title="What happens after?" body="We review your enquiry and reply with a clear next step." />
-          </div>
-          <Link href="/consultation" className="public-text-link mt-1">Request a consultation <span aria-hidden="true">→</span></Link>
+          <InfoRow title="Email" body="hello@meridiansolutions.agency" />
+          <InfoRow title="Prefer to talk it through?" body="Prepare a consultation request with your preferred time" />
+          <Link href="/consultation" className="mb-5 inline-flex text-sm font-semibold text-accent">Request a consultation</Link>
+          <InfoRow title="Response time" body="We reply within 24 hours, Monday to Friday" />
         </div>
-        <Suspense fallback={<div className="contact-form-card rounded-[22px] border p-6 text-sm text-gray sm:p-9">Loading form…</div>}>
+
+        <Suspense fallback={<div className="rounded-2xl bg-pale p-9 text-sm text-gray">Loading form…</div>}>
           <ContactForm />
         </Suspense>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 
 function InfoRow({ title, body }: { title: string; body: string }) {
   return (
-    <div className="contact-info-row flex items-start gap-3 border-t pt-4">
-      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-pale text-accent"><span className="font-serif text-sm">→</span></div>
-      <div><h3 className="text-xs font-semibold text-navy">{title}</h3><p className="mt-1 text-xs leading-5 text-gray">{body}</p></div>
+    <div className="mb-5 flex items-start gap-3.5">
+      <div className="flex h-[38px] w-[38px] flex-shrink-0 items-center justify-center rounded-[10px] bg-pale">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3d6fd1" strokeWidth="1.8">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 6v6l4 2" />
+        </svg>
+      </div>
+      <div>
+        <h5 className="text-[14.5px] font-semibold text-navy">{title}</h5>
+        <p className="text-[13.5px] text-gray">{body}</p>
+      </div>
     </div>
   );
 }

@@ -54,7 +54,7 @@ export default function ServiceCard({ service }: { service: Service }) {
   const inner = (
     <>
       <div className="mb-4 flex h-[42px] w-[42px] items-center justify-center rounded-[10px] bg-pale text-accent [&_svg]:h-5 [&_svg]:w-5">
-        <span className="[&_svg]:h-5 [&_svg]:w-5 [&_svg]:stroke-current">{icons[service.slug]}</span>
+        {icons[service.slug]}
       </div>
       <h3 className="mb-2 text-[17.5px] font-semibold text-navy">{service.name}</h3>
       <p className="text-[14.5px] text-gray">{service.summary}</p>

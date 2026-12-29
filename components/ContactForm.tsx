@@ -82,7 +82,7 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div role="status" aria-live="polite" className="contact-form-card rounded-[22px] border p-8 text-center sm:p-10">
+      <div role="status" aria-live="polite" className="rounded-2xl bg-pale p-10 text-center">
         <h3 className="mb-2 font-serif text-2xl text-navy">Your enquiry was received.</h3>
         <p className="text-sm text-gray">Your enquiry has been recorded. Keep this reference if you contact us about it.</p>
         {inquiryReference && <p className="mt-4 break-all text-sm font-semibold text-navy">Reference: {inquiryReference}</p>}
@@ -91,10 +91,10 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="contact-form-card rounded-[22px] border p-5 sm:p-8 lg:p-9">
-      <div className="contact-progress mb-2.5 h-1 w-full overflow-hidden rounded-full">
+    <form onSubmit={handleSubmit} className="rounded-2xl bg-pale p-9">
+      <div className="mb-2.5 h-1 w-full overflow-hidden rounded-full bg-line">
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-200"
+          className="h-full rounded-full bg-accent transition-all duration-300"
           style={{ width: `${(step / totalSteps) * 100}%` }}
         />
       </div>
@@ -222,7 +222,7 @@ export default function ContactForm() {
           <button
             type="button"
             onClick={nextStep}
-            className="home-primary rounded-full px-6 py-3.5 text-sm font-semibold text-white"
+            className="rounded-full bg-navy px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-dark"
           >
             Next
           </button>
@@ -230,7 +230,7 @@ export default function ContactForm() {
           <button
             type="submit"
           disabled={status === "submitting" || !turnstileToken || !draftNoticeAcknowledged}
-            className="home-primary rounded-full px-6 py-3.5 text-sm font-semibold text-white disabled:opacity-60"
+            className="rounded-full bg-navy px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-60"
           >
             {status === "submitting" ? "Sending…" : "Send Inquiry"}
           </button>

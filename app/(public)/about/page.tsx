@@ -1,64 +1,96 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createPageMetadata } from "@/lib/seo";
-import MeridianMark from "@/components/brand/MeridianMark";
+import DotBlob from "@/components/DotBlob";
+
 
 export const metadata: Metadata = createPageMetadata("/about");
 
-const people = [
-  { name: "Bhadmus Ibrahim", role: "Founder & CEO", initials: "BI" },
-  { name: "Sarafa Satar", role: "Lead DevOps Engineer", initials: "SS" },
-  { name: "Ridwan Bakre", role: "Frontend Developer", initials: "RB" },
-];
-
 export default function AboutPage() {
   return (
-    <div className="public-page-shell">
-      <section className="public-page-hero">
-        <div className="public-page-hero-inner">
+    <>
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
           <div>
-            <p className="public-eyebrow"><span /> About Meridian</p>
-            <h1 className="public-page-title">From a good idea to <em>something real.</em></h1>
-            <p className="public-page-lede">We bring product thinking and engineering together so the technology behind your work makes the next step easier.</p>
+            <p className="mb-3.5 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <span className="inline-block h-px w-4 bg-accent" /> About Meridian Solutions
+            </p>
+            <h1 className="mb-5 font-serif text-[38px] leading-[1.15] text-navy">
+              Closing the gap between an idea <em className="italic text-accent">and something real.</em>
+            </h1>
+            <p className="mb-4 text-base text-gray">
+              Meridian Solutions was founded to close the gap between having an idea and having something
+              real. Too many businesses and founders get stuck, either without the technical skill to build,
+              or without a team they can trust to deliver.
+            </p>
+            <p className="mb-7 text-base text-gray">
+              We built Meridian to be that team: a dedicated network of experienced developers, led by a
+              hands-on founder who's personally involved in every project from proposal to launch.
+            </p>
+
+            <div className="flex items-center gap-4 rounded-2xl bg-pale p-6">
+              <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-navy font-serif text-[22px] text-white">
+                B
+              </div>
+              <div>
+                <div className="text-[15px] font-semibold text-navy">Bhadmus Ibrahim</div>
+                <div className="text-[13px] text-gray">Founder & CEO, Meridian Solutions</div>
+              </div>
+              <a
+                href="mailto:hello@meridiansolutions.agency"
+                aria-label="Email Meridian Solutions"
+                className="ml-auto flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-navy transition hover:-translate-y-0.5 hover:bg-accent"
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+              </a>
+            </div>
           </div>
-          <aside className="about-founder-card">
-            <div className="about-founder-mark"><MeridianMark size={74} className="h-14 w-14 text-white sm:h-[74px] sm:w-[74px]" /></div>
-            <p className="public-eyebrow">A note from our founder</p>
-            <p className="about-founder-quote">“I’m personally involved in every project, from your first conversation to final launch.”</p>
-            <div className="about-founder-byline"><span className="about-initials">BI</span><span><strong>Bhadmus Ibrahim</strong><small>Founder &amp; CEO</small></span><a href="mailto:hello@meridiansolutions.agency" aria-label="Email Meridian Solutions">→</a></div>
-          </aside>
+
+          <div className="relative flex min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl bg-navy p-10">
+            <DotBlob size={280} color="#ffffff" className="left-[-40px] top-[-40px] opacity-25" />
+            <div className="relative z-10 mb-5 flex h-[76px] w-[76px] items-center justify-center rounded-full border-[3px] border-white/25 bg-gradient-to-br from-accent to-[#1c3a67] font-serif text-3xl text-white">
+              B
+            </div>
+            <p className="relative z-10 font-serif text-[22px] italic leading-snug text-white">
+              "I'm personally involved in every project, from your first conversation to final launch."
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[.8fr_1.2fr] lg:gap-20 lg:px-12 lg:py-20">
-        <div><p className="public-eyebrow">Why we’re here</p><h2 className="mt-4 max-w-md font-serif text-3xl leading-[1.08] tracking-[-.035em] text-navy sm:text-4xl">The right team can make a difficult idea <em className="italic text-accent">feel possible.</em></h2></div>
-        <div className="max-w-2xl space-y-4 text-sm leading-7 text-gray sm:text-base sm:leading-8">
-          <p>Too many businesses and founders get stuck between a promising idea and a dependable digital product. They may not have the technical skill to build, or a team they can trust to deliver.</p>
-          <p>Meridian Solutions was created to close that gap. We are a Nigerian software and digital delivery company working with businesses, founders and teams in Nigeria and beyond.</p>
-          <p>You work with one accountable team from discovery through delivery and support. We bring experienced developers and specialists together around the needs of each project, with a clear process and honest communication.</p>
-          <Link href="/services" className="public-text-link pt-1">See how we can help <span aria-hidden="true">→</span></Link>
-        </div>
-      </section>
-
-      <section className="about-principles py-14 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="mb-8 max-w-2xl"><p className="public-eyebrow">How we show up</p><h2 className="mt-3 font-serif text-3xl tracking-[-.035em] text-navy sm:text-4xl">Good work needs more than good code.</h2></div>
-          <div className="grid gap-3 sm:grid-cols-3">
+      <section id="team" className="bg-pale py-24">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mx-auto mb-14 max-w-[640px] text-center">
+            <p className="mb-3.5 flex items-center justify-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <span className="inline-block h-px w-4 bg-accent" /> Our Team
+            </p>
+            <h2 className="font-serif text-[38px] leading-[1.15] text-navy">
+              The people <em className="italic text-accent">behind the work.</em>
+            </h2>
+            <p className="mt-3.5 text-[16.5px] text-gray">
+              A snapshot of our core team. Meridian also works with a growing network of trusted developers
+              and specialists beyond what's shown here.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
             {[
-              ["01", "Start with the problem", "Understand the people and the work before deciding what to build."],
-              ["02", "Keep the work clear", "Make scope, decisions and progress easy to understand."],
-              ["03", "Stay accountable", "Take responsibility from the first conversation through support."],
-            ].map(([number, title, copy]) => <article key={number} className="about-principle-card"><span>{number}</span><h3>{title}</h3><p>{copy}</p></article>)}
+              { name: "Bhadmus Ibrahim", role: "Founder & CEO", initials: "BI" },
+              { name: "Sarafa Satar", role: "Lead DevOps Engineer", initials: "SS" },
+              { name: "Ridwan Bakre", role: "Frontend Developer", initials: "RB" },
+            ].map((person) => (
+              <div key={person.name} className="rounded-card border border-line bg-white p-8 text-center">
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-pale text-lg font-semibold text-navy">
+                  {person.initials}
+                </div>
+                <div className="mb-1 text-[15px] font-semibold text-navy">{person.name}</div>
+                <div className="text-[13px] text-gray">{person.role}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
-
-      <section id="team" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="public-eyebrow">People behind the work</p><h2 className="mt-3 font-serif text-3xl tracking-[-.035em] text-navy sm:text-4xl">A small team, <em className="italic text-accent">made to work together.</em></h2></div><p className="max-w-md text-sm leading-6 text-gray">A snapshot of our core team. We also work with a growing network of trusted developers and specialists.</p></div>
-        <div className="grid gap-3 sm:grid-cols-3">{people.map((person, index) => <article key={person.name} className="about-person-card"><div className={`about-person-monogram about-person-monogram-${index}`}>{person.initials}</div><div><h3>{person.name}</h3><p>{person.role}</p></div><span className="ml-auto text-accent" aria-hidden="true">→</span></article>)}</div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12"><div className="about-contact-banner"><div><p className="public-eyebrow">Have something in mind?</p><h2 className="mt-3 font-serif text-3xl leading-tight tracking-[-.03em] text-white sm:text-4xl">Let’s find the best way to bring it to life.</h2></div><Link href="/contact" className="about-contact-link">Talk to Meridian <span aria-hidden="true">→</span></Link></div></section>
-    </div>
+    </>
   );
 }
