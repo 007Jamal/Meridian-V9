@@ -22,6 +22,8 @@ The Admin overview endpoint has a signed-out browser regression: requests withou
 
 The Resend notification dispatcher now treats provider acceptance as confirmed only when the bounded success body includes a valid message ID. It reports an uncertain outcome for malformed/missing IDs to avoid an unsafe retry, and every terminal queue update compares against the claimed `processing` state and reports a failed finalization rather than claiming delivery. Durable stale-job recovery and scheduled retries remain open.
 
+Observed query shapes for the notification queue, messages, project lists, invoices and permission grants are recorded in [the database performance worklist](DATABASE_PERFORMANCE.md). The recovered API schema contains no index inventory or plans, so index DDL and load-test claims remain deferred until existing definitions and representative RLS-aware plans are measured.
+
 The Services, FAQs, Blog, Testimonials, Team, Portfolio, Meetings, Refund detail and Reconciliation workspaces request paired view/manage decisions in one Admin authorization pass. Each route still reads its own permission result independently; data remains behind the same view check, and manage-only preparation controls still use the manage result. Local typecheck, production build and focused browser coverage pass; full GitHub workflow is pending.
 
 Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and a target prefetch after hover; it does not assume one fixed request count because Next.js may emit multiple RSC requests.

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 262 — Record query evidence required before index work
+
+### PERF-245 — Inventory observed query shapes without guessing production indexes
+
+- **Before:** the application has bounded project, invoice, message, grant and notification queue queries, but the recovered API schema contains no index definitions or query plans.
+- **Plan:** document the current filters/sorts and specify the schema, staging plan and load-test evidence needed before adding indexes or a separate load balancer.
+- **Result:** `APPLIED` as a planning artifact in `docs/DATABASE_PERFORMANCE.md`. No SQL was authored or run. The table index inventory and RLS-aware plans remain outstanding.
+
 ## Phase 261 — Confirm notification provider acceptance before marking sent
 
 ### QUEUE-244 — Require a provider message ID and guard finalization
