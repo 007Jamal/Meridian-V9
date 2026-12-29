@@ -11,7 +11,7 @@ let server, browser;
 before(async () => {
   await mkdir(screenshotDirectory, { recursive: true });
   server = spawn(process.execPath, ["--import", "./tests/browser/proposal-provider.mjs", "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3101"], {
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", APP_ORIGIN: origin, MERIDIAN_OFFLINE_PROVIDER: "1" }, stdio: ["ignore", "pipe", "pipe"],
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", APP_ORIGIN: origin, MERIDIAN_OFFLINE_PROVIDER: "1", NOTIFICATION_DISPATCH_SECRET: "offline-dispatch-secret", RESEND_API_KEY: "offline-resend-key", RESEND_FROM_EMAIL: "Meridian <mail@example.invalid>" }, stdio: ["ignore", "pipe", "pipe"],
   });
   server.stderr.resume();
   await new Promise((resolve, reject) => {
@@ -127,6 +127,19 @@ test("Admin overview endpoint denies signed-out requests and is not cached", asy
   assert.equal(response.status(), 403);
   assert.match(response.headers()["cache-control"], /no-store/);
   assert.deepEqual(await response.json(), { error: "Forbidden." });
+});
+
+test("notification dispatcher does not send when the recipient opted out of email", async t => {
+  const page = await authenticatedPage(t);
+  const response = await page.request.post(`${origin}/api/internal/notifications/dispatch`, {
+    headers: { "x-meridian-dispatch-secret": "offline-dispatch-secret" },
+    data: { limit: 1 },
+  });
+  assert.equal(response.status(), 200);
+  assert.deepEqual(await response.json(), {
+    processed: 1,
+    results: [{ id: "00000000-0000-4000-8000-000000001806", status: "preference_disabled" }],
+  });
 });
 
 test("client commercial responses remain local until their transaction is verified", async t => {

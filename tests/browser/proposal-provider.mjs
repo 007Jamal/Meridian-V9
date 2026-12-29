@@ -70,6 +70,7 @@ const channelMembers=[...channels.filter(value=>value.id!==ref(3801)).map(value=
 channels.forEach(value=>{value.project_id=null;value.department_id=null;});
 channelMembers.push(...[3897,3898].map(value=>({channel_id:ref(value),profile_id:ref(3),left_at:null})));
 const notification = {id:ref(1800),recipient_id:clientId,notification_type:"project_update",title:"Project update",body:"Your delivery plan has been updated.",priority:"important",action_url:`/portal/projects/${ref(950)}?next=https://other.invalid/`,read_at:timestamp,dismissed_at:null,created_at:timestamp,related_entity_id:"NOTIFICATION-ENTITY-SECRET"};
+const notificationDeliveries = [{id:ref(1806),notification_id:notification.id,channel:"email",status:"pending",attempt_count:0,created_at:timestamp}];
 const adminNotification={...notification,id:ref(4100),recipient_id:clientId,title:"Admin delivery update",body:"Recorded update for a project delivery.",related_entity_id:"ADMIN-NOTIFICATION-PRIVATE-ENTITY"};
 const adminAuditEvent={id:ref(4101),action:"project.updated",target_table:"projects",target_id:ref(950),summary:"A project delivery field was updated.",created_at:timestamp,before_state:{secret:"AUDIT-BEFORE-SECRET"},after_state:{secret:"AUDIT-AFTER-SECRET"},ip_address:"AUDIT-IP-SECRET",session_id:"AUDIT-SESSION-SECRET"};
 const adminPermission={key:"projects.edit",name:"Edit projects",domain:"projects",description:"Update project delivery details.",is_sensitive:false,internal:"PERMISSION-PRIVATE-SECRET"};
@@ -306,6 +307,14 @@ globalThis.fetch = async (input, init) => {
     if (url.searchParams.get("id")==="eq."+adminNotification.id) return response([adminNotification]);
     if (request.method==="HEAD") return new Response(null,{headers:{"content-range":`0-0/${clientNotifications.filter(row=>match(row,url.searchParams)).length}`}});
     return response(communicationPage(clientNotifications,url.searchParams));
+  }
+  if (url.pathname === "/rest/v1/notification_deliveries") {
+    const matching = notificationDeliveries.filter(row => match(row, url.searchParams));
+    if (request.method === "PATCH") {
+      const fields = await request.json();
+      for (const row of matching) Object.assign(row, fields);
+    }
+    return response(request.headers.get("accept")?.includes("object+json") ? matching[0] ?? null : matching);
   }
   if (url.pathname === "/rest/v1/notification_preferences") {
     if (url.searchParams.get("profile_id") === "eq." + clientWithoutPreferences.id) return response(null);

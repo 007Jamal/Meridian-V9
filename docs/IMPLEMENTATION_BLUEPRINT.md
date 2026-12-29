@@ -28,6 +28,8 @@ The loopback-only `npm run perf:local` tool gives a repeatable bounded GET smoke
 
 Client organization scope now reads at most 101 membership rows, accepts at most 100 unique organization IDs, checks returned active organizations against those memberships and fails closed on malformed or oversized scope. This keeps authorization filters bounded across Portal loaders; business membership state and live RLS are unchanged.
 
+The notification dispatcher now checks the recipient's stored email preferences before sending: routine email requires `email_enabled`, urgent email requires both email flags, and missing/malformed preference evidence stops dispatch. This is a server-side enforcement check; the preference-edit flow and live delivery/provider acceptance remain disconnected.
+
 The Services, FAQs, Blog, Testimonials, Team, Portfolio, Meetings, Refund detail and Reconciliation workspaces request paired view/manage decisions in one Admin authorization pass. Each route still reads its own permission result independently; data remains behind the same view check, and manage-only preparation controls still use the manage result. Local typecheck, production build and focused browser coverage pass; full GitHub workflow is pending.
 
 Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and a target prefetch after hover; it does not assume one fixed request count because Next.js may emit multiple RSC requests.

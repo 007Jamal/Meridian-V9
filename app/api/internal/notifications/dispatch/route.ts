@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
-import { notificationClaimed } from "@/lib/notification-dispatch-policy";
+import { emailPreferenceDecision, notificationClaimed } from "@/lib/notification-dispatch-policy";
 import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit } from "@/lib/notification-dispatch-request";
 import { readBoundedResendJson, resendAcceptance, resendErrorMessage } from "@/lib/resend-response-policy";
 import { readBoundedJson } from "@/lib/request-body";
@@ -61,6 +61,18 @@ export async function POST(request: Request) {
     if (delivery.channel !== "email") {
       const finalized = await finalizeDelivery(service, delivery.id, { status: "failed", error_message: `Channel ${delivery.channel} is not configured.` });
       results.push({ id: delivery.id, status: finalized ? "unsupported" : "finalize_failed" });
+      continue;
+    }
+
+    const { data: preferences, error: preferenceError } = await service.from("notification_preferences")
+      .select("profile_id,email_enabled,urgent_email_enabled").eq("profile_id", notification.recipient_id).maybeSingle();
+    const preference = preferenceError ? "unavailable" : emailPreferenceDecision(preferences, notification.recipient_id, notification.priority);
+    if (preference !== "enabled") {
+      const reason = preference === "disabled"
+        ? "Email delivery is disabled by recipient preferences."
+        : "Recipient email preference could not be verified. Review before sending.";
+      const finalized = await finalizeDelivery(service, delivery.id, { status: "failed", error_message: reason });
+      results.push({ id: delivery.id, status: finalized ? `preference_${preference}` : "finalize_failed" });
       continue;
     }
 
