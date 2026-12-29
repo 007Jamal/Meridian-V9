@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 264 — Bound client organization scope resolution
+
+### PERF-247 — Cap membership reads before building Portal filters
+
+- **Before:** `getClientOrganizationIds` fetched every membership and active organization row without a limit. Several Portal loaders then embedded the resulting IDs in PostgREST ownership filters; only some callers checked for a scope above 100 after the unbounded read.
+- **Plan:** read at most 101 membership rows, reject scopes above 100, validate every membership identifier and confirm active organization results belong to the membership set.
+- **Result:** `VERIFIED` locally. Three policy tests cover de-duplication, inactive memberships, malformed/out-of-scope rows and the 100-ID cap; the focused Portal organization/support browser case passes, all 280 unit tests pass, TypeScript and full production build pass. This changes only query bounds and fail-closed handling; no membership rows or RLS policies changed.
+
 ## Phase 263 — Add a bounded loopback performance smoke baseline
 
 ### PERF-246 — Measure public production-build GET routes locally

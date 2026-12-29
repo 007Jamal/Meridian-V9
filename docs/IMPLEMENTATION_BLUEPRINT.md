@@ -26,6 +26,8 @@ Observed query shapes for the notification queue, messages, project lists, invoi
 
 The loopback-only `npm run perf:local` tool gives a repeatable bounded GET smoke baseline for four public routes. Its first 80-request run passed at concurrency 4, but does not represent authenticated, database-backed or staging load; those scenarios remain open.
 
+Client organization scope now reads at most 101 membership rows, accepts at most 100 unique organization IDs, checks returned active organizations against those memberships and fails closed on malformed or oversized scope. This keeps authorization filters bounded across Portal loaders; business membership state and live RLS are unchanged.
+
 The Services, FAQs, Blog, Testimonials, Team, Portfolio, Meetings, Refund detail and Reconciliation workspaces request paired view/manage decisions in one Admin authorization pass. Each route still reads its own permission result independently; data remains behind the same view check, and manage-only preparation controls still use the manage result. Local typecheck, production build and focused browser coverage pass; full GitHub workflow is pending.
 
 Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and a target prefetch after hover; it does not assume one fixed request count because Next.js may emit multiple RSC requests.
