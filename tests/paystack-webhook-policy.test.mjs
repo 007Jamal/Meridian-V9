@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { classifyPaystackDelivery, matchPaystackChargeToExpectedPayment, verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
+import { classifyPaystackDelivery, matchPaystackChargeToExpectedPayment, MAX_PAYSTACK_WEBHOOK_BYTES, verifyPaystackChargeWebhook } from "../lib/paystack-webhook-policy.ts";
 
 const secret = "test-only-webhook-secret";
 const event = {
@@ -30,6 +30,12 @@ test("altered, malformed and absent signatures fail closed", () => {
   assert.deepEqual(verifyPaystackChargeWebhook(body, signed(body), null), { ok: false, reason: "configuration" });
   const signedInvalidJson = "{";
   assert.deepEqual(verifyPaystackChargeWebhook(signedInvalidJson, signed(signedInvalidJson), secret), { ok: false, reason: "payload" });
+});
+
+test("oversized signed webhook bodies fail before JSON parsing", () => {
+  const body = `{"event":"charge.success","padding":"${"x".repeat(MAX_PAYSTACK_WEBHOOK_BYTES)}"}`;
+  assert.ok(Buffer.byteLength(body, "utf8") > MAX_PAYSTACK_WEBHOOK_BYTES);
+  assert.deepEqual(verifyPaystackChargeWebhook(body, signed(body), secret), { ok: false, reason: "payload" });
 });
 
 test("only successful charge events with safe exact minor-unit and identity fields are accepted", () => {

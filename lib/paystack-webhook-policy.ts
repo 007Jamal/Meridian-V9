@@ -25,6 +25,7 @@ type VerificationResult =
   | { ok: false; reason: "configuration" | "signature" | "payload" };
 
 const referencePattern = /^[A-Za-z0-9_-]{1,100}$/;
+export const MAX_PAYSTACK_WEBHOOK_BYTES = 64 * 1024;
 
 /** Verify Paystack's signature over the exact raw body before interpreting event fields. */
 export function verifyPaystackChargeWebhook(
@@ -33,6 +34,7 @@ export function verifyPaystackChargeWebhook(
   secret: string | null,
 ): VerificationResult {
   if (typeof rawBody !== "string" || !secret?.trim()) return { ok: false, reason: "configuration" };
+  if (Buffer.byteLength(rawBody, "utf8") > MAX_PAYSTACK_WEBHOOK_BYTES) return { ok: false, reason: "payload" };
   if (typeof signature !== "string" || !/^[a-f0-9]{128}$/i.test(signature)) return { ok: false, reason: "signature" };
 
   const expected = createHmac("sha512", secret).update(rawBody, "utf8").digest();

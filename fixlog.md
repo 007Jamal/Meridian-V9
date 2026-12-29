@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 195 — Bound Paystack verifier input
+
+### BUILD-177 — Reject oversized signed webhook payloads
+
+- **Before:** The pure Paystack verifier checked the HMAC before JSON parsing and validated transaction fields, but accepted arbitrarily large raw strings for hashing and parsing. No webhook route exists yet to enforce an inbound body limit.
+- **Plan:** cap verifier input at 64 KiB of UTF-8 before signature verification or JSON parsing and add a correctly signed oversized-body regression. Keep the verifier pure and do not add route or settlement behavior.
+- **Result:** `VERIFIED` locally. The Paystack webhook policy unit tests confirm valid signatures still normalize charge facts and a correctly signed over-limit body fails as an invalid payload. No webhook, payment, database or provider state changed; any future route still needs a streaming request-body cap and durable event processing.
+
 ## Phase 194 — Clarify unverified invoice settlement
 
 ### BUILD-176 — Do not imply Paystack settlement is connected
