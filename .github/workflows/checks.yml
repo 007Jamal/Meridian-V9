@@ -41,8 +41,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      NEXT_PUBLIC_SUPABASE_URL: https://offline-supabase.invalid
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: offline-public-key
+      NEXT_PUBLIC_SUPABASE_URL: https://offline-test.supabase.co
+      # Syntactically valid throwaway anon JWT; the browser suite intercepts provider traffic.
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mZmxpbmUtc3VwYWJhc2UiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.b2ZmbGluZS10ZXN0LXNlY3JldC1zaWduYXR1cmU
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: offline-site-key
     steps:
       - uses: actions/checkout@v4
