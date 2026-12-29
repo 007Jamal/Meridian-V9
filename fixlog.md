@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 192 — Reject ambiguous Admin meeting time labels
+
+### BUILD-174 — Do not use the server-local timezone as a fallback
+
+- **Before:** Admin meeting list/detail formatting caught an invalid IANA zone and formatted with the server-local timezone. An invalid meeting timestamp could also produce an “Invalid Date” label, which looked like a scheduled time rather than unavailable evidence.
+- **Plan:** share a formatter that requires a parseable timestamp and valid, bounded timezone; return a clear unavailable label on invalid input rather than falling back to machine-local time. Cover valid zones, invalid zones, missing zones and the Admin detail page.
+- **Result:** `VERIFIED` locally. Eight portal overview policy tests pass, including the new timezone formatter cases. The focused Admin meeting browser case confirms an invalid stored zone displays “Meeting time unavailable” while unsafe URLs still have no clickable link. TypeScript and production build pass. No meeting or provider state changed; live timezone data remains unverified.
+
 ## Phase 191 — Page the Admin meeting register
 
 ### BUILD-173 — Keep meeting history bounded and failures visible

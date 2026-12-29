@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clientMeeting, clientMinutes, clientReferral, meetingScopeFilter, paymentReference, paymentReturnRecord, paymentStatus, receiptStatus, safeMeetingUrl, projectPreview } from "../lib/portal-overview-policy.ts";
+import { clientMeeting, clientMinutes, clientReferral, meetingScopeFilter, meetingTimeLabel, paymentReference, paymentReturnRecord, paymentStatus, receiptStatus, safeMeetingUrl, projectPreview } from "../lib/portal-overview-policy.ts";
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const scope = { userId: id(2), organizations: [id(1100)], projects: [id(950)] };
 test("payment returns validate references and require both account and invoice identity", () => {
@@ -41,6 +41,10 @@ test("meeting scope requires current organization and project authority even for
 test("meeting links allow HTTPS without embedded credentials only", () => {
   assert.equal(safeMeetingUrl("https://meet.example.invalid/call"), "https://meet.example.invalid/call");
   for (const value of [null, {}, "javascript:alert(1)", "http://meet.example.invalid/call", "https://user:pass@meet.example.invalid/call", "x".repeat(2049)]) assert.equal(safeMeetingUrl(value), null);
+});
+test("meeting time formatting does not fall back to a server-local timezone", () => {
+  assert.equal(meetingTimeLabel("2030-06-14T10:00:00Z", "Africa/Lagos"), new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" }).format(new Date("2030-06-14T10:00:00Z")));
+  for (const [value, timezone] of [["bad", "Africa/Lagos"], ["2030-06-14T10:00:00Z", "Not/AZone"], ["2030-06-14T10:00:00Z", null]]) assert.equal(meetingTimeLabel(value, timezone), "Meeting time unavailable");
 });
 test("minutes must be approved, client-visible and attached to the authorized parent", () => {
   const minutes = { id: id(2750), meeting_id: id(2700), client_visible: true, status: "published", summary: "Agreed plan", discussion_points: "SECRET", approved_by: "SECRET" };

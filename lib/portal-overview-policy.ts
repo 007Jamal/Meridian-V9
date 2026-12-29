@@ -15,6 +15,11 @@ export function safeMeetingUrl(value: unknown) {
   try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password ? url.href : null; }
   catch { return null; }
 }
+export function meetingTimeLabel(value: unknown, timezone: unknown, dateStyle: "medium" | "full" = "medium") {
+  if (typeof value !== "string" || !Number.isFinite(Date.parse(value)) || typeof timezone !== "string" || !timezone || timezone.length > 80) return "Meeting time unavailable";
+  try { return new Intl.DateTimeFormat("en", { dateStyle, timeStyle: "short", timeZone: timezone }).format(new Date(value)); }
+  catch { return "Meeting time unavailable"; }
+}
 export function paymentReturnRecord(value: unknown, userId: string, reference: string) {
   const record = row(value);
   if (record.client_id !== userId || record.provider_reference !== reference) throw new Error("Payment return unavailable");

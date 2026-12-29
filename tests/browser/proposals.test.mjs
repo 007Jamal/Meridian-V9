@@ -2156,6 +2156,9 @@ test("Admin meeting details do not expose an unsafe provider URL as a link", asy
   await page.getByText("Meeting link is unavailable because its URL could not be verified as HTTPS.", { exact: true }).waitFor();
   assert.equal(await page.getByRole("link", { name: "Open meeting link", exact: true }).count(), 0);
   assert.equal((await page.content()).includes('href="javascript:alert(1)"'), false);
+  await page.goto(`${origin}/admin/meetings/00000000-0000-4000-8000-000000002798`);
+  await page.getByRole("heading", { name: "Client delivery review", exact: true }).waitFor();
+  await page.getByText("Meeting time unavailable · Not/AZone", { exact: true }).waitFor();
 });
 
 test("dashboard previews and project pages stay bounded and show independent failures instead of false zero metrics", async t => {
