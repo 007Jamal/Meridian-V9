@@ -1661,6 +1661,9 @@ test("Admin record details show only safe notification, audit, catalog and grant
   await page.getByRole("heading", { name: "Edit projects", exact: true }).waitFor();
   await page.getByText(/does not grant access/).waitFor();
   assert.equal((await page.content()).includes("PERMISSION-PRIVATE-SECRET"), false);
+  await page.getByRole("link", { name: "Prepare a request for this permission", exact: true }).click();
+  await page.getByRole("heading", { name: "Request a permission", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Permission key").inputValue(), "projects.edit");
   await page.goto(`${origin}/admin/permissions/grants/00000000-0000-4000-8000-000000004102`);
   await page.getByRole("heading", { name: "projects.edit", exact: true }).waitFor();
   await page.getByText("Recorded; effectiveness unverified", { exact: true }).waitFor();

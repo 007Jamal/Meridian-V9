@@ -8,8 +8,8 @@ const emptyDraft: Draft = { permissionKey: "", scope: "global", scopeId: "", sta
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const permissionKey = /^[a-z][a-z0-9._-]{0,99}$/;
 
-export default function PermissionRequestPreparation() {
-  const [draft, setDraft] = useState<Draft>(emptyDraft);
+export default function PermissionRequestPreparation({initialPermissionKey=""}:{initialPermissionKey?:string}) {
+  const [draft, setDraft] = useState<Draft>(()=>({...emptyDraft,permissionKey:initialPermissionKey}));
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
 

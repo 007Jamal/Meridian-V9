@@ -21,6 +21,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** give each field a unique, relevant `aria-describedby` target and verify each target resolves exactly once in the browser. Preserve the separate-owner and no-write safeguards.
 - **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass; the focused incident browser case confirms both owner fields reference a unique help element, still requires distinct role/team owners, and sends no writes. Incident recording and notification remain unavailable.
 
+## Phase 221 — Connect permission catalog to request preparation
+
+### GOV-205 — Prefill a request from the registered permission definition
+
+- **Before:** internal users could inspect a registered permission key and prepare an access request, but had to copy and re-enter the key manually. The catalog did not connect to the request workflow.
+- **Plan:** add a permission-detail link that passes only the catalog key to the request-preparation page, validate it against the existing key format, prefill the form, and verify the flow stays local with no submit or grant operation.
+- **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass; the focused catalog-detail browser case confirms the registered key is prefilled, the destination remains local preparation, and no request/grant write occurs. Permission requests remain unsent and self-approved elevation remains prohibited.
+
 ## Phase 218 — Require access boundary review before decision preparation
 
 ### GOV-202 — Confirm requested permission scope and duration
