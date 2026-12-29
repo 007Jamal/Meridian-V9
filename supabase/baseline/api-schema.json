@@ -6172,6 +6172,29 @@
         }
       }
     },
+    "meridian_client_invoices": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {
+        "p_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "p_page": {
+          "type": "integer",
+          "format": "integer"
+        }
+      }
+    },
+    "meridian_profile_actor_active": {
+      "methods": [
+        "get",
+        "post"
+      ],
+      "arguments": {}
+    },
     "rls_auto_enable": {
       "methods": [
         "post"
