@@ -1154,6 +1154,9 @@ test("delivery response preparation requires review and confirmation without cha
   assert.deepEqual(writes,[]);
   await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000950`);
   await page.getByText("Client-facing task",{exact:true}).waitFor();
+  await page.getByRole("heading",{name:"Latest updates",exact:true}).waitFor();
+  await page.getByText("The discovery session is complete. We are preparing the first design review.",{exact:true}).waitFor();
+  assert.equal(await page.getByText("Internal planning update",{exact:true}).count(),0);
   const html=await page.content();assert.equal(html.includes("UNCLASSIFIED-TASK-SECRET"),false);assert.equal(await page.getByText("Prepare wireframes",{exact:true}).count(),0);
 });
 

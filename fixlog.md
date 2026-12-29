@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 181 — Show client-visible project update history
+
+### BUILD-163 — Add a scoped, bounded update read to the client project
+
+- **Before:** the client project workspace showed a current status message and milestone/task list, while its dedicated project update records were absent. Clients could not review the sequence of updates Meridian explicitly shared with their project.
+- **Plan:** add a bounded query scoped to the current project and allowlisted client visibility values, validate each projected row and show an independent unavailable state; add unit and offline browser coverage proving internal update content is omitted. Do not add write operations or SQL.
+- **Result:** `VERIFIED` locally. Eight portal policy tests pass, including rejection of another project's row, internal visibility and missing content. The focused offline browser flow shows the client-visible update, omits the internal update, and the production build and typecheck pass. No SQL or update mutation occurred. Deployed project_updates schema, client RLS and live query behavior remain unverified.
+
 ## Phase 180 — Require a structured client delivery review
 
 ### BUILD-162 — Add scope, deliverable, handoff and open-item checks

@@ -1,5 +1,5 @@
 import { getClientOrganizationIds, getPortalAccess } from "@/lib/portal-access";
-import { portalOwnerFilter, portalOwnsRecord } from "@/lib/portal-workspace-policy";
+import { clientProjectUpdate, portalOwnerFilter, portalOwnsRecord } from "@/lib/portal-workspace-policy";
 import { projectPreview } from "@/lib/portal-overview-policy";
 export { loadClientInvoices as getPortalInvoices, loadClientInvoice as getPortalInvoice } from "@/lib/client-invoice-data";
 
@@ -36,6 +36,8 @@ export type PortalTask = {
   description: string | null;
   orderIndex: number;
 };
+
+export type PortalProjectUpdate = { id:string; title:string; body:string; createdAt:string };
 
 function completedStatus(status: string) {
   return ["completed", "done"].includes(status.toLowerCase());
@@ -111,6 +113,17 @@ export async function getPortalProject(id: string) {
     }
     if (tasks.some(task => task.project_id !== id || !milestoneIds.includes(task.milestone_id) || !["client", "public", "client_visible"].includes(String(task.visibility).toLowerCase()))) throw new Error("Task visibility mismatch");
 
+    const updateResult = await access.supabase.from("project_updates")
+      .select("id,project_id,title,body,visibility,created_at")
+      .eq("project_id", id).in("visibility", ["client", "public", "client_visible"])
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(25);
+    let updatesAvailable = !updateResult.error && (updateResult.data?.length ?? 0) <= 25;
+    let updates: PortalProjectUpdate[] = [];
+    if (updatesAvailable) {
+      try { updates = (updateResult.data ?? []).map(row => clientProjectUpdate(row, id)); }
+      catch { updatesAvailable = false; updates = []; }
+    }
+
     const tasksByMilestone = new Map<string, PortalTask[]>();
     for (const task of tasks) {
       const clientTitle = task.client_facing_title?.trim();
@@ -140,6 +153,8 @@ export async function getPortalProject(id: string) {
       dueDate: deliveryAvailable ? mappedMilestones.find(milestone => !completedStatus(milestone.status))?.dueDate ?? null : null,
       milestones: mappedMilestones,
       deliveryAvailable,
+      updates,
+      updatesAvailable,
     } };
   } catch {
     return { ok: false as const, status: 503 };

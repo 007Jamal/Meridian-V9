@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {portalOwnerFilter,portalOwnsRecord,projectEnquiry,projectSupportCase,supportFollowUpAllowed,prepareSupportFollowUp,projectReviewContext,publicOrganization,prepareClientRequest,prepareDeliveryResponse,portalPage} from "../lib/portal-workspace-policy.ts";
+import {portalOwnerFilter,portalOwnsRecord,projectEnquiry,projectSupportCase,clientProjectUpdate,supportFollowUpAllowed,prepareSupportFollowUp,projectReviewContext,publicOrganization,prepareClientRequest,prepareDeliveryResponse,portalPage} from "../lib/portal-workspace-policy.ts";
 const user="00000000-0000-4000-8000-000000000002",org="00000000-0000-4000-8000-000000001100";
 const scope={userId:user,organizations:[org]};
 test("client ownership requires the authenticated subject or current organization membership, never an email match",()=>{
@@ -19,6 +19,14 @@ test("client projections remove internal workflow, routing, actor and triage fie
   assert.equal(projectEnquiry({id:user,status:"new"}).status,"Received");
   assert.equal(support.followUpAllowed,true);
   assert.equal(projectSupportCase({id:user,title:"Support",status:"closed"}).followUpAllowed,false);
+});
+test("project update projection is project-scoped, client-visible and bounded",()=>{
+  const update={id:user,project_id:org,title:"  Design update ",body:"  Client-ready progress details.  ",visibility:"CLIENT",created_at:"2030-06-14T10:00:00.000Z",internal_notes:"PRIVATE-SECRET"};
+  assert.deepEqual(clientProjectUpdate(update,org),{id:user,title:"Design update",body:"Client-ready progress details.",createdAt:update.created_at});
+  assert.throws(()=>clientProjectUpdate({...update,project_id:user},org));
+  assert.throws(()=>clientProjectUpdate({...update,visibility:"internal"},org));
+  assert.throws(()=>clientProjectUpdate({...update,body:""},org));
+  assert.equal(JSON.stringify(clientProjectUpdate(update,org)).includes("PRIVATE-SECRET"),false);
 });
 test("support follow-up preparation is bounded and only open states allow a reply draft",()=>{
   for(const status of ["open","in progress","waiting_for_client","waiting on client","escalated"])assert.equal(supportFollowUpAllowed(status),true);
