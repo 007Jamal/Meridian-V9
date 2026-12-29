@@ -2477,8 +2477,14 @@ test("Admin meeting detail separates failed reads from missing meeting or minute
 
 test("dashboard previews and project pages stay bounded and show independent failures instead of false zero metrics", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  const unreadCountRequests = [];
+  page.on("request", request => {
+    if (new URL(request.url()).pathname === "/api/portal/unread-count") unreadCountRequests.push(request.url());
+  });
   await page.goto(`${origin}/portal`);
   await page.getByRole("heading", { name: "Recent projects", exact: true }).waitFor();
+  await page.getByText(/^Unread notifications: (?:Unavailable|\d+)$/, { exact: true }).waitFor();
+  assert.equal(unreadCountRequests.length, 1);
   assert.equal(await page.locator('a[href^="/portal/projects/"]').count(), 6);
   assert.equal(await page.locator('a[href^="/portal/notifications/"]').count(), 5);
   let html = await page.content();

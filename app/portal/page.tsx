@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { getPortalAccess } from "@/lib/portal-access";
-import { loadClientProjectPreviews, loadUnreadNotificationCount } from "@/lib/portal-overview-data";
+import { loadClientProjectPreviews } from "@/lib/portal-overview-data";
 import { loadClientNotifications } from "@/lib/portal-communication-data";
 import ProjectCard from "@/components/portal/ProjectCard";
 import PortalWorkspaceState from "@/components/portal/PortalWorkspaceState";
 import { portalDate } from "@/lib/portal-workspace-data";
 import { ArrowRightIcon, FileIcon, MessageIcon, ReceiptIcon, UserIcon } from "@/components/portal/icons";
+import { PortalUnreadSummary } from "@/components/portal/PortalShell";
 
 const destinations = [
   { title: "Enquiries", description: "Review requests and shared updates", href: "/portal/enquiries", Icon: FileIcon, label: "Your enquiries" },
@@ -15,11 +16,10 @@ const destinations = [
 ];
 
 export default async function PortalDashboard() {
-  const [access, projects, updates, unread] = await Promise.all([
+  const [access, projects, updates] = await Promise.all([
     getPortalAccess(),
     loadClientProjectPreviews(1, 6),
     loadClientNotifications(1),
-    loadUnreadNotificationCount(),
   ]);
   const first = access.profile?.full_name?.trim().split(/\s+/)[0];
 
@@ -64,7 +64,7 @@ export default async function PortalDashboard() {
 
         <section aria-labelledby="account-updates">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gray">Activity</p><h2 id="account-updates" className="mt-1 font-serif text-2xl text-navy">Account updates</h2></div><Link href="/portal/notifications" className="inline-flex items-center gap-1 text-sm font-semibold text-accent">Notifications <ArrowRightIcon size={15} /></Link></div>
-          <p className="mb-4 text-xs text-gray">Unread notifications: {unread === null ? "Unavailable" : unread}</p>
+          <PortalUnreadSummary />
           {!updates.ok ? <PortalWorkspaceState error title="Updates unavailable" description="We could not load recent notifications. Please try the notification workspace again." href="/portal/notifications" label="Open notifications" /> : updates.rows.length ? <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">{updates.rows.slice(0, 5).map(update => <Link key={update.id} href={`/portal/notifications/${update.id}`} className="group block p-4 transition hover:bg-pale sm:p-5"><div className="flex items-start justify-between gap-3"><h3 className="break-words text-sm font-semibold text-navy">{update.title}</h3><span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${update.read ? "bg-line" : "bg-accent"}`} aria-label={update.read ? "Read" : "Unread"} /></div><p className="mt-2 line-clamp-2 break-words text-xs leading-6 text-gray">{update.body}</p><p className="mt-3 text-[11px] text-gray">{portalDate(update.createdAt)} <span aria-hidden="true">·</span> {update.read ? "Read" : "Unread"}</p></Link>)}</div> : <PortalWorkspaceState title="No recent account updates" description="Notifications shared with your account will appear here." />}
         </section>
       </div>

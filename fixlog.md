@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 272 — Remove the blocking Portal unread-count lookup
+
+### PERF-255 — Reuse the shell's background unread-count request
+
+- **Before:** the Portal dashboard awaited an exact unread-notification count in its server render, even though `PortalShell` fetched the same count for its badge after navigation. This added a duplicate count query to the dashboard's critical path.
+- **Plan:** remove the server-side count read and its unused loader, show the count from the shell's existing background request, and represent loading and unavailable states explicitly. Add browser coverage that the initial dashboard requests the count once.
+- **Result:** `VERIFIED` locally. All 284 unit tests pass, TypeScript and the production build pass, and the focused dashboard browser case confirms one initial unread-count request plus the unavailable state. No database or provider mutations occurred. A measured end-user navigation latency improvement and staging behavior remain unverified.
+
 ## Phase 271 — Refresh the local public-route performance sample
 
 ### PERF-254 — Measure the current production build with bounded loopback GETs

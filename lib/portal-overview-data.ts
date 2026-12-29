@@ -18,13 +18,6 @@ export async function loadClientProjectPreviews(page = 1, size: 6 | 25 = 25) {
     return { ok: true as const, rows: rows.slice(0, size), hasMore: rows.length > size };
   } catch { return { ok: false as const, status: 503 }; }
 }
-export async function loadUnreadNotificationCount() {
-  const access = await getPortalAccess(); if (!access.allowed || !access.user) return null;
-  try {
-    const result = await access.supabase.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_id", access.user.id).is("read_at", null).is("dismissed_at", null);
-    return !result.error && Number.isSafeInteger(result.count) && result.count! >= 0 ? result.count : null;
-  } catch { return null; }
-}
 export async function loadPaymentReturn(reference: string) {
   const access = await getPortalAccess(); if (!access.allowed || !access.user) return { ok: false as const, status: 401 };
   if (!paymentReference(reference)) return { ok: false as const, status: 400 };
