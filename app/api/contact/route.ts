@@ -2,24 +2,10 @@ import { after, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { contactInquiryInsert, hasDraftNoticeAcknowledgement } from "@/lib/contact-notice-policy";
+import { parseContactFields } from "@/lib/contact-request-policy";
 import { readBoundedJson } from "@/lib/request-body";
 
 const MAX_REQUEST_BYTES = 16 * 1024;
-
-const MAX_LENGTHS = {
-  name: 120,
-  email: 254,
-  business: 160,
-  what: 120,
-  budget: 120,
-  timeline: 120,
-  more: 5000,
-  hear: 160,
-};
-
-function clean(value: unknown, max: number) {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
 
 function validEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -49,16 +35,12 @@ export async function POST(request: Request) {
   try {
     const parsed = await readBoundedJson(request, MAX_REQUEST_BYTES);
     if (!parsed.ok) return NextResponse.json({ error: parsed.status === 413 ? "This enquiry is too large. Please shorten it and try again." : "Invalid request." }, { status: parsed.status });
-    const body = parsed.value && typeof parsed.value === "object" && !Array.isArray(parsed.value) ? parsed.value as Record<string, unknown> : {};
-    const name = clean(body.name, MAX_LENGTHS.name);
-    const email = clean(body.email, MAX_LENGTHS.email).toLowerCase();
-    const business = clean(body.business, MAX_LENGTHS.business);
-    const what = clean(body.what, MAX_LENGTHS.what);
-    const budget = clean(body.budget, MAX_LENGTHS.budget);
-    const timeline = clean(body.timeline, MAX_LENGTHS.timeline);
-    const more = clean(body.more, MAX_LENGTHS.more);
-    const hear = clean(body.hear, MAX_LENGTHS.hear);
-    const token = clean(body.turnstileToken, 4096);
+    const body = parsed.value && typeof parsed.value === "object" && !Array.isArray(parsed.value) ? parsed.value as Record<string, unknown> : null;
+    const fields = body ? parseContactFields(body) : null;
+    if (!fields) return NextResponse.json({ error: "Some enquiry fields are invalid or too long. Please review the form and try again." }, { status: 400 });
+    const { name, business, what, budget, timeline, more, hear } = fields;
+    const email = fields.email.toLowerCase();
+    const token = fields.turnstileToken;
     const draftNoticeAcknowledged = hasDraftNoticeAcknowledgement(body);
 
     if (!name || !email || !validEmail(email)) {

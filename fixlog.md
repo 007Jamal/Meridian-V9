@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 248 — Reject invalid or over-limit enquiry fields
+
+### SEC-231 — Validate recognized public enquiry fields without silent truncation
+
+- **Before:** the contact route bounded the request body and trimmed recognized fields, but silently truncated overlong strings and converted wrong-typed values to empty strings. That could alter a submission without telling the sender.
+- **Plan:** extract a pure parser for recognized fields, preserve explicit per-field limits, reject overlong or non-string values with a safe client error, and test valid optional fields and boundary failures.
+- **Result:** `VERIFIED` locally. Focused contact/request-body unit tests (8) and `npx tsc --noEmit` pass. The route still uses the existing Turnstile, rate limit and persistence paths; no live submission or database write was performed.
+
 ## Phase 247 — Protect the Supabase service-role client module
 
 ### SEC-230 — Prevent browser imports of the privileged Supabase client
