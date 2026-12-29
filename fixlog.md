@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 259 — Align the dashboard browser assertion with its heading
+
+### QA-242 — Correct a stale Portal activity heading expectation
+
+- **Before:** the full offline browser run passed 129 of 130 cases. The remaining dashboard/project case expected “Recent account updates,” while the current page heading is “Account updates.”
+- **Plan:** update only the assertion to match the current visible heading and rerun the affected dashboard case.
+- **Result:** `VERIFIED` locally. The focused dashboard/project browser case passes after the assertion update. The full browser suite was not rerun after this test-only correction; no application behavior changed.
+
 ## Phase 258 — Keep Admin overview counts off the shell request
 
 ### PERF-241 — Load dashboard counts through a private endpoint

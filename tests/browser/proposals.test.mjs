@@ -2448,7 +2448,7 @@ test("dashboard previews and project pages stay bounded and show independent fai
   await other.goto(`${origin}/portal`);
   await other.getByRole("alert").filter({ hasText: "Projects unavailable" }).waitFor();
   await other.getByText("Unread notifications: Unavailable", { exact: true }).waitFor();
-  await other.getByRole("heading", { name: "Recent account updates", exact: true }).waitFor();
+  await other.getByRole("heading", { name: "Account updates", exact: true }).waitFor();
 });
 
 test("mobile meeting and billing workspaces remain connected without horizontal overflow", async t => {
