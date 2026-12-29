@@ -32,6 +32,8 @@ The first local run completed 80/80 requests with HTTP 200 in 3.175 seconds (25.
 
 The latest local run used the current production build on 2026-12-29: 80/80 HTTP 200 in 1.233 seconds (64.87 requests/second) at concurrency 4. Per-route p95 was `/` 87 ms, `/about` 80 ms, `/services` 52 ms and `/portfolio` 107 ms. These measurements are a repeatable local sample, not a controlled regression comparison; they do not establish end-user navigation latency or staging/production capacity.
 
+A higher-concurrency local sample completed 500/500 HTTP 200 requests at concurrency 10 in 13.873 seconds (36.04 requests/second). Per-route p95 was `/` 563 ms, `/about` 432 ms, `/services` 438 ms and `/portfolio` 780 ms. This is still one machine and a public-page GET smoke test. It does not demonstrate authenticated throughput, database/RLS capacity, third-party provider behavior, staging or production capacity.
+
 ## Current boundary
 
-No index migration or production SQL was authored from this inventory. Durable job scheduling, stale-processing recovery, and staging load-test baselines remain open work. The standalone database URL is configured, but the current environment does not include `psql` or a Node PostgreSQL driver; the verified check is limited to zero-row Supabase API reads.
+No index migration or production SQL was authored from this inventory. Host scheduler configuration, provider idempotency and staging load-test baselines remain open. The notification worker now marks claims older than 10 minutes for manual review without automatic resend. The standalone database URL is configured, but the current environment does not include `psql` or a Node PostgreSQL driver; the verified check is limited to zero-row Supabase API reads.

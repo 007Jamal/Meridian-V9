@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 275 — Extend the local public-route load sample
+
+### PERF-258 — Exercise the capped route smoke tool at concurrency 10
+
+- **Before:** the recorded local sample used 80 requests at concurrency 4 and did not show how the public routes behaved near the tool's configured cap.
+- **Plan:** run 500 GET-only requests against the existing loopback production app at concurrency 10; make no writes and do not stop a server not started by this measurement.
+- **Result:** `VERIFIED` locally. All 500 requests returned HTTP 200 in 13.873 seconds (36.04 requests/second). Route p95 ranged from 432 to 780 ms. Results and limits are recorded in `docs/DATABASE_PERFORMANCE.md`; this is not staging, authenticated, database/provider, or production capacity evidence.
+
 ## Phase 274 — Document the scheduler contract without choosing a host
 
 ### OPS-257 — Record notification dispatch requirements for deployment
