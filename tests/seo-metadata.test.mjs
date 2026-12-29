@@ -19,6 +19,15 @@ test("public metadata sets a canonical URL and indexable social summaries", () =
   assert.equal(typeof metadata.description, "string");
 });
 
+test("unapproved Terms and Privacy notices stay reachable but are not indexable", () => {
+  for (const path of ["/terms", "/privacy"]) {
+    const metadata = createPageMetadata(path, { robots: { index: false, follow: true } });
+    assert.equal(metadata.alternates.canonical, path);
+    assert.equal(metadata.robots.index, false);
+    assert.equal(metadata.robots.follow, true);
+  }
+});
+
 test("protected route metadata keeps pages out of search indexes", () => {
   assert.deepEqual(protectedMetadata.robots, { index: false, follow: false });
 });

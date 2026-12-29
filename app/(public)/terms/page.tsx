@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = createPageMetadata("/terms");
+export const metadata: Metadata = createPageMetadata("/terms", { robots: { index: false, follow: true } });
 
 export default function TermsPage() {
   return (

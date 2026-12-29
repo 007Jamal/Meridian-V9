@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 204 — Keep unapproved legal notices out of search indexes
+
+### BUILD-186 — Noindex Terms/Privacy drafts and omit sitemap entries
+
+- **Before:** the public Terms and Privacy routes clearly stated they were unapproved, but inherited indexable metadata and were included in the public sitemap.
+- **Plan:** retain direct access and canonical URLs, set `noindex,follow`, and remove only the unapproved legal notices from the sitemap. Add metadata and browser checks; restore indexing only when approved publication exists.
+- **Result:** `VERIFIED` locally. Four SEO metadata tests pass, including the noindex canonical check; both focused public legal/sitemap browser tests pass; TypeScript and the production build pass. Legal pages remain directly reachable, and no legal approval or publication is claimed.
+
 ## Phase 203 — Disable unused generic Admin business APIs
 
 ### BUILD-185 — Block direct generic Admin reads and writes without workflow contracts

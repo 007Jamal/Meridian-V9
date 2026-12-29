@@ -216,6 +216,9 @@ test("public Privacy and Terms pages state review status and do not claim finali
     assert.ok(html.includes(unapproved));
     assert.ok(html.includes(limitation));
     assert.ok(html.includes(`<link rel="canonical" href="https://www.meridiansolutions.agency${path}"`));
+    assert.match(html, /<meta name="robots" content="noindex,\s*follow"/);
+    const sitemap = await (await page.request.get(`${origin}/sitemap.xml`)).text();
+    assert.equal(sitemap.includes(`https://www.meridiansolutions.agency${path}`), false);
   }
 });
 

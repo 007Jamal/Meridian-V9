@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = createPageMetadata("/privacy");
+export const metadata: Metadata = createPageMetadata("/privacy", { robots: { index: false, follow: true } });
 
 export default function PrivacyPage() {
   return (
