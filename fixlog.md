@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 206 — Show webhook helper and route status separately
+
+### BUILD-188 — Explain that the tested body cap is not wired to a route
+
+- **Before:** Admin's Paystack readiness note named local HMAC/payment-match coverage but did not mention the new streaming body cap or clarify that no route uses these helpers.
+- **Plan:** state the tested helper coverage and the absent webhook route separately, then assert that wording in the existing offline payment browser check. Keep payment initialization and settlement unavailable.
+- **Result:** `VERIFIED` locally. The focused Admin payment browser case passes against the rebuilt app, TypeScript passes, and the production build succeeds. The UI keeps the webhook gate unavailable and explains that the tested helper is not mounted. No provider or database operation ran.
+
 ## Phase 205 — Bound Paystack request streaming before webhook verification
 
 ### BUILD-187 — Read webhook bodies under a strict byte cap

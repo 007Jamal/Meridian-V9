@@ -1844,6 +1844,7 @@ test("Admin payment register shows recorded data and processing gaps without set
   await readiness.getByRole("heading", { name: "5. Reconcile provider settlement evidence", exact: true }).waitFor();
   await readiness.getByRole("heading", { name: "6. Produce traceable tax and finance reports", exact: true }).waitFor();
   await readiness.getByRole("heading", { name: "7. Pass sandbox and staging acceptance", exact: true }).waitFor();
+  await readiness.getByText("The HMAC, payment-match policies and 64 KiB streaming body reader have local test coverage, but no webhook route uses them yet.", { exact: false }).waitFor();
   assert.equal(await readiness.getByText("Not implemented", { exact: true }).count(), 6);
   assert.equal(await readiness.getByText("Not run", { exact: true }).count(), 1);
   await page.getByText("Server credential: Not configured", { exact: true }).waitFor();

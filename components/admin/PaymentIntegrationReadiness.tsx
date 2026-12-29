@@ -54,6 +54,6 @@ export default function PaymentIntegrationReadiness({ readiness }: { readiness: 
         </li>;
       })}
     </ol>
-    <p className="mt-4 text-xs leading-5 text-gray">The HMAC and payment-match policies have local test coverage. Checkout, signed webhook delivery, durable settlement, refunds, reconciliation and tax reporting are not connected in this checkout. No payment or refund is initiated from this page.</p>
+    <p className="mt-4 text-xs leading-5 text-gray">The HMAC, payment-match policies and 64 KiB streaming body reader have local test coverage, but no webhook route uses them yet. Checkout, durable settlement, refunds, reconciliation and tax reporting are not connected in this checkout. No payment or refund is initiated from this page.</p>
   </section>;
 }
