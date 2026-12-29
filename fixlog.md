@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 182 — Keep unverified portal replies local
+
+### BUILD-164 — Remove direct client message inserts
+
+- **Before:** the portal reply composer inserted directly into `messages` with the browser Supabase client, while generic communication API routes were gated and deployed membership, RLS, audit and notification delivery were not verified. The UI could still perform an unverified write.
+- **Plan:** replace direct insertion with bounded local message review, preserve editability and validation, disable send, and update the browser test to assert no request occurs. Keep message history read-only and do not change schema or stored records.
+- **Result:** `VERIFIED` locally. Six communication policy tests pass. Focused browser coverage confirms the reply draft can be reviewed and edited, send remains disabled, and no request is made. Source search finds no direct message insert in the portal composer. TypeScript and production build pass. No message or notification write occurred; live membership/RLS, audit and delivery acceptance remain open.
+
 ## Phase 181 — Show client-visible project update history
 
 ### BUILD-163 — Add a scoped, bounded update read to the client project

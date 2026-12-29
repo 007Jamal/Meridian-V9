@@ -1442,36 +1442,19 @@ test("conversation membership, organization and history failures never expose pr
   await other.getByRole("alert").filter({ hasText: "Conversations unavailable" }).waitFor();
 });
 
-test("existing reply integration preserves failed drafts, suppresses duplicate clicks and acknowledges only the save response", async t => {
-  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
-  await page.route("**/auth/v1/user", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "00000000-0000-4000-8000-000000000002", role: "authenticated", aud: "authenticated", email: "client@example.invalid", app_metadata: {}, user_metadata: {} }) }));
-  const posts = []; let release;
-  const gate = new Promise(resolve => { release = resolve; });
-  await page.route("**/rest/v1/messages*", async route => {
-    posts.push(route.request().postDataJSON());
-    if (posts.length === 1) { await gate; return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "42501", message: "PRIVATE-PROVIDER-ERROR" }) }); }
-    return route.fulfill({ status: 201, contentType: "application/json", body: "" });
-  });
+test("portal replies stay in local review until message and notification persistence are verified", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
   await page.goto(`${origin}/portal/messages/00000000-0000-4000-8000-000000001700`);
   await page.getByLabel("Message Meridian", { exact: true }).fill(" Please clarify the handover date. ");
-  const submitted = page.waitForRequest(request => request.method() === "POST" && new URL(request.url()).pathname === "/rest/v1/messages");
-  await page.getByLabel("Message Meridian", { exact: true }).evaluate(textarea => { textarea.form.requestSubmit(); textarea.form.requestSubmit(); });
-  await submitted;
-  assert.equal(await page.getByRole("button", { name: "Sending…", exact: true }).isDisabled(), true);
-  assert.equal(posts.length, 1);
-  release();
-  await page.getByRole("alert").filter({ hasText: "draft is still here" }).waitFor();
+  await page.getByRole("button", { name: "Review message", exact: true }).click();
+  await page.getByRole("heading", { name: "Review your message", exact: true }).waitFor();
+  await page.getByRole("status").filter({ hasText: "not sent or saved" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Send message unavailable", exact: true }).isDisabled(), true);
+  assert.equal(await page.getByText("Please clarify the handover date.", { exact: true }).count(), 1);
+  await page.getByRole("button", { name: "Edit message", exact: true }).click();
   assert.equal(await page.getByLabel("Message Meridian", { exact: true }).inputValue(), " Please clarify the handover date. ");
-  assert.equal((await page.content()).includes("PRIVATE-PROVIDER-ERROR"), false);
-  const refreshed = page.waitForResponse(response => new URL(response.url()).pathname.endsWith("/portal/messages/00000000-0000-4000-8000-000000001700") && response.request().method() === "GET");
-  await page.getByRole("button", { name: "Refresh conversation", exact: true }).click();
-  await refreshed;
-  assert.equal(await page.getByLabel("Message Meridian", { exact: true }).inputValue(), " Please clarify the handover date. ");
-  assert.equal(posts.length, 1);
-  await page.getByRole("button", { name: "Send message", exact: true }).click();
-  await page.getByRole("status").filter({ hasText: "message was saved" }).waitFor();
-  assert.equal(await page.getByLabel("Message Meridian", { exact: true }).inputValue(), "");
-  assert.deepEqual(posts, Array.from({ length: 2 }, () => ({ conversation_id: "00000000-0000-4000-8000-000000001700", sender_id: "00000000-0000-4000-8000-000000000002", body: "Please clarify the handover date.", message_type: "message" })));
+  assert.deepEqual(writes, []);
 });
 
 test("notification list, unread filter and details preserve read state and only link to safe Portal destinations", async t => {

@@ -12,6 +12,8 @@ Delivery approval preparation now requires separate local acknowledgements for a
 
 Client project detail now has a separate bounded read of the latest explicitly client-visible project updates. The projection validates project ownership key, visibility, title, body and timestamp; internal updates are excluded, and an unavailable or malformed history is shown as unavailable rather than empty. This read uses the existing project-owned record path but has not been live-verified against deployed RLS or schema; messaging and update writes remain deferred.
 
+Portal conversation replies now stop at a local review: the previous client component inserted directly into `messages`, bypassing the gated API and writing before membership/RLS/notification delivery had been reverified. The composer no longer creates a client Supabase client or performs a mutation. Sending remains visibly unavailable until the full message, membership, audit and notification transaction is verified.
+
 Admin reconciliation records now preserve an actual database `NULL` separately from malformed or missing timestamp values. Non-null dates must parse as a full ISO timestamp; invalid records fail closed instead of appearing to have no resolution date. This is a read-projection guard only and does not verify provider events or resolve a reconciliation item.
 
 Client support detail now has a local follow-up review for open, in-progress, waiting-for-client and escalated cases; resolved, closed, cancelled and unknown states fail closed. Send remains disabled and no conversation message, status change or notification is recorded. This closes the case-scoped UI preparation gap while durable support conversation and delivery workflows remain integration work.

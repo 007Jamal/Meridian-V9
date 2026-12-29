@@ -33,7 +33,7 @@ export default async function ConversationPage({ params, searchParams }: { param
         </article>) : <p className="py-8 text-center text-sm text-gray">No messages in this conversation yet.</p>}
       </div>
       <nav aria-label="Message history pages" className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5 text-sm font-semibold text-accent">{page > 1 ? <Link href={`/portal/messages/${id}?page=${page - 1}`} scroll={false}>Newer messages</Link> : <span/>}<span className="font-normal text-navy">Page {page}</span>{hasMore ? <Link href={`/portal/messages/${id}?page=${page + 1}`} scroll={false}>Older messages</Link> : <span/>}</nav>
-      {page > 1 ? <p className="mt-5 text-sm text-gray"><Link href={`/portal/messages/${id}`} className="font-semibold text-accent">Return to latest messages</Link> before replying.</p> : conversation.canReply ? <MessageComposer conversationId={conversation.id}/> : <p className="mt-6 rounded-xl bg-pale p-4 text-sm leading-7 text-navy">Replies are not available for this conversation. You can <Link href="/portal/support/new" className="font-semibold text-accent underline">prepare a support request</Link> if you need help.</p>}
+      {page > 1 ? <p className="mt-5 text-sm text-gray"><Link href={`/portal/messages/${id}`} className="font-semibold text-accent">Return to latest messages</Link> before replying.</p> : conversation.canReply ? <MessageComposer/> : <p className="mt-6 rounded-xl bg-pale p-4 text-sm leading-7 text-navy">Replies are not available for this conversation. You can <Link href="/portal/support/new" className="font-semibold text-accent underline">prepare a support request</Link> if you need help.</p>}
     </section>
   </div>;
 }
