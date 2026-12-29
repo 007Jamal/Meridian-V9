@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 229 — Wait for streamed records in browser checks
+
+### TEST-214 — Assert paginated content after it streams into loading states
+
+- **Before:** the full GitHub browser run found that the notification list, People directory and HR employee register occasionally had zero links immediately after `page.goto()`. These routes now stream their loading shell before the records; the test counted before the page data resolved. The records appeared when the same checks were run after waiting for the first link.
+- **Plan:** wait for the first row link before checking page counts on each affected list. Keep the expected bounded count and subsequent pagination/detail assertions unchanged.
+- **Result:** `VERIFIED` locally. Focused notification and People/HR browser checks pass (2/2). The complete GitHub browser suite needs a rerun after this test synchronization change. No application access logic or production behavior changed.
+
 ## Phase 228 — Batch multi-permission Admin access checks
 
 ### PERF-212 — Reuse authorization evidence across Admin workspace permissions

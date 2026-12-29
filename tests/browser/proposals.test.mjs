@@ -1629,7 +1629,9 @@ test("notification list, unread filter and details preserve read state and only 
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
   page.on("request", request => { if (["POST","PATCH","DELETE","PUT"].includes(request.method())) writes.push(request.url()); });
   await page.goto(`${origin}/portal/notifications`);
-  assert.equal(await page.getByRole("region", { name: "Account updates" }).getByRole("link").count(), 25);
+  const updateRows=page.getByRole("region", { name: "Account updates" }).getByRole("link");
+  await updateRows.first().waitFor();
+  assert.equal(await updateRows.count(), 25);
   await page.getByRole("navigation", { name: "Notification pages" }).getByRole("link", { name: "Next", exact: true }).click();
   await page.waitForURL(/page=2/);
   assert.equal(await page.getByRole("region", { name: "Account updates" }).getByRole("link").count(), 3);
@@ -2435,7 +2437,9 @@ test("mobile meeting and billing workspaces remain connected without horizontal 
 test("people and HR records are paginated and preserve separate directory, relationship and HR permissions",async t=>{
   const page=await authenticatedPage(t);
   await page.goto(`${origin}/admin/people`);
-  assert.equal(await page.getByRole("region",{name:"People records"}).getByRole("link").count(),25);
+  const peopleRows=page.getByRole("region",{name:"People records"}).getByRole("link");
+  await peopleRows.first().waitFor();
+  assert.equal(await peopleRows.count(),25);
   await page.getByRole("navigation",{name:"People pages"}).getByRole("link",{name:"Next",exact:true}).click();await page.waitForURL(/page=2/);
   assert.equal(await page.getByRole("region",{name:"People records"}).getByRole("link").count(),4);
   await page.goto(`${origin}/admin/people/00000000-0000-4000-8000-000000000005`);
@@ -2443,7 +2447,9 @@ test("people and HR records are paginated and preserve separate directory, relat
   await page.getByText("contractor",{exact:true}).waitFor();
   await page.screenshot({ path: join(screenshotDirectory, "meridian-people-offline-desktop.png"), fullPage: true });
   await page.goto(`${origin}/admin/hr`);
-  assert.equal(await page.getByRole("region",{name:"Employee records records"}).getByRole("link").count(),25);
+  const employeeRows=page.getByRole("region",{name:"Employee records records"}).getByRole("link");
+  await employeeRows.first().waitFor();
+  assert.equal(await employeeRows.count(),25);
   await page.goto(`${origin}/admin/hr/employees/00000000-0000-4000-8000-000000003300`);
   await page.getByRole("heading",{name:"Lifecycle record",exact:true}).waitFor();
   assert.equal(await page.getByRole("link",{name:"Open training resources",exact:true}).getAttribute("href"),"/admin/training");
