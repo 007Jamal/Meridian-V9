@@ -8,6 +8,8 @@ Payments and referrals remain required architecture workflows. Client payment hi
 
 The client payment return page now keeps recovery paths visible when a recorded status cannot be checked: it links to billing history and a prepared support question, and links a returned invoice to its payment/receipt history. This still reflects Meridian's authorized recorded data only; it does not prove Paystack settlement or enable another checkout attempt.
 
+The Admin Paystack gate panel now distinguishes three implementation gaps from the staging acceptance step that has not been run. These labels reflect the current checkout source, not provider connectivity or external deployment evidence.
+
 Delivery template preparation now includes explicit client acceptance criteria and a project handoff checklist in addition to milestones, starter tasks, role coverage and visibility guidance. Both are validated as bounded, unique line items and appear in the local review. Template storage, approval, version history and application to projects remain disabled pending verified data and transaction contracts; no project or client state changes.
 
 Delivery approval preparation now requires separate local acknowledgements for agreed scope/acceptance criteria, delivered work/files, handoff and open issues/change requests. The route still lacks a project-specific acceptance checklist, so the page says to check agreements, documents and updates and does not imply it can prove completion. Sending and durable client decision recording remain unavailable; the preview changes no project state.

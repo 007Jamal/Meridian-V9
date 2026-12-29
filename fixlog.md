@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 186 — Separate Paystack implementation and acceptance status
+
+### BUILD-168 — Label unfinished integration gates precisely
+
+- **Before:** the Admin Payments page labeled the checkout initializer, signed webhook, atomic settlement and sandbox/staging acceptance as “Not verified.” That phrasing obscured whether work was missing from this checkout or had been implemented but not accepted externally.
+- **Plan:** label the first three as not implemented and the final staging gate as not run, retaining a verified state for any future implemented gate. Update the offline browser assertion and document that these are source-level labels, not provider readiness evidence.
+- **Result:** `VERIFIED` locally. The focused offline Admin payment browser test confirms three “Not implemented” labels, one “Not run” label, and no payment or other write requests. The production build and TypeScript pass. No provider or database operation occurred; integration and staging acceptance remain open.
+
 ## Phase 185 — Give payment return errors safe next steps
 
 ### BUILD-167 — Link recorded and unavailable returns to billing follow-up

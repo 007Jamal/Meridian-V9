@@ -32,8 +32,9 @@ export default function PaymentIntegrationReadiness({ readiness }: { readiness: 
     <ol className="mt-5 grid gap-3">
       {steps.map(step => {
         const ready = readiness[step.key];
+        const status = ready ? "Verified" : step.key === "sandboxAcceptanceVerified" ? "Not run" : "Not implemented";
         return <li key={step.key} className="rounded-xl border border-line bg-pale/40 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-sm font-semibold text-navy">{step.title}</h3><span className={ready ? "rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800" : "rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900"}>{ready ? "Verified" : "Not verified"}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-sm font-semibold text-navy">{step.title}</h3><span className={ready ? "rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800" : "rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900"}>{status}</span></div>
           <p className="mt-2 text-sm leading-6 text-gray">{step.detail}</p>
         </li>;
       })}
