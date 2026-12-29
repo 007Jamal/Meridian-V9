@@ -16,6 +16,8 @@ Portal project detail now starts its bounded, client-visible milestone, update a
 
 Admin routes that need separate view and manage permissions now authenticate once, read the profile once, and fetch both permission keys and grants in two bounded parallel queries. The commercial workspace, project/activation workspaces and Admin overview reuse that authorization context; the overview no longer repeats it before loading counts. Streaming route loading can encode redirects or not-found results in the response body while returning HTTP 200; browser checks assert those Next.js markers as well as traditional 307/404 responses.
 
+Admin overview count queries remain parallel and now preserve failed, null or invalid count results as `Unavailable`; only a verified integer count is rendered numerically, including a real zero. This prevents query errors from looking like empty work queues.
+
 The Services, FAQs, Blog, Testimonials, Team, Portfolio, Meetings, Refund detail and Reconciliation workspaces request paired view/manage decisions in one Admin authorization pass. Each route still reads its own permission result independently; data remains behind the same view check, and manage-only preparation controls still use the manage result. Local typecheck, production build and focused browser coverage pass; full GitHub workflow is pending.
 
 Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and a target prefetch after hover; it does not assume one fixed request count because Next.js may emit multiple RSC requests.

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 256 — Preserve unknown Admin overview counts
+
+### DATA-239 — Distinguish failed counts from empty work queues
+
+- **Before:** Admin overview count reads ran in parallel, but an error or null count was presented as zero, making unavailable data look like an empty queue.
+- **Plan:** retain exact zero, map errors and malformed counts to an unavailable state, and keep the existing concurrent, authenticated queries.
+- **Result:** `VERIFIED` locally. Focused count-policy tests and TypeScript pass. No database access behavior or query scope changed.
+
 ## Phase 255 — Recheck dependency advisories
 
 ### SEC-238 — Confirm installed dependency audit status
