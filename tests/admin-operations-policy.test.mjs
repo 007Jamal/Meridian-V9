@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {personRecord,employmentRecord,leaveRecord,recruitmentOpeningRecord,recruitmentApplicantRecord,supportResponsePreparationAllowed,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord,permissionGrantRecord} from "../lib/admin-operations-policy.ts";
+import {personRecord,employmentRecord,leaveRecord,recruitmentOpeningRecord,recruitmentApplicantRecord,supportResponsePreparationAllowed,hasCurrentEngagement,internalWorkingRelationship,communicationScopeAllows,ownMembershipIds,internalConversation,internalChannel,resourceAudienceFilter,resourceVisible,resourceRecord,ownAcknowledgement,prepareResource,operationsPage,supportCaseRecord,permissionRequestRecord,permissionGrantRecord,notificationDeliveryRecord} from "../lib/admin-operations-policy.ts";
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 const employee={id:id(3),departmentId:id(3100),relationship:"employee",superAdmin:false,manage:false,engagementCurrent:false};
 const resource={id:id(3500),title:"Guide",audience:"staff",department_id:null,status:"published",created_by:id(1),version_number:2,requires_acknowledgement:true,content:"Approved content"};
@@ -14,6 +14,11 @@ test("support case projection bounds text and validates nullable relationship id
 test("support response preparation is limited to active workflow states",()=>{
   for(const status of ["open","in_progress","waiting_for_client","escalated"])assert.equal(supportResponsePreparationAllowed(status),true);
   for(const status of ["resolved","closed","cancelled","unknown",""])assert.equal(supportResponsePreparationAllowed(status),false);
+});
+test("notification delivery projection omits provider payload, recipient and error data",()=>{
+  const record=notificationDeliveryRecord({id:id(1808),notification_id:id(1807),channel:"email",status:"failed",attempt_count:5,created_at:"2026-01-01T00:00:00Z",updated_at:"2026-01-01T00:02:00Z",last_attempt_at:"2026-01-01T00:01:00Z",sent_at:null,provider:"resend",provider_message_id:"PROVIDER-MESSAGE-SECRET",error_message:"RECIPIENT-ERROR-SECRET",metadata:{email:"PRIVATE"},recipient_email:"PRIVATE-EMAIL"});
+  assert.deepEqual(record,{id:id(1808),notificationId:id(1807),channel:"email",status:"failed",attemptCount:5,createdAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:02:00Z",lastAttemptAt:"2026-01-01T00:01:00Z",sentAt:null,provider:"resend"});
+  for(const fields of [{attempt_count:6},{attempt_count:-1},{notification_id:"invalid"},{channel:""},{status:""},{created_at:"invalid"}])assert.throws(()=>notificationDeliveryRecord({id:id(1808),notification_id:id(1807),channel:"email",status:"failed",attempt_count:1,created_at:"2026-01-01T00:00:00Z",...fields}));
 });
 test("permission request projection validates scoped IDs, approver and requested review dates",()=>{
   const base={id:id(4200),requester_id:id(3),permission_key:"projects.edit",request_type:"request",scope_type:"project",scope_id:id(950),reason:"Edit project milestones for the assigned delivery team.",status:"pending",requested_starts_at:"2026-03-10T10:00:00Z",requested_expires_at:"2026-03-20T10:00:00Z",current_approver_id:id(1),resolved_at:null,resolution_note:null};

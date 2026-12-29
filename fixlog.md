@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 269 — Add a safe Admin notification delivery queue view
+
+### QUEUE-252 — Show bounded delivery status without provider secrets
+
+- **Before:** Admin could review notification content and provider configuration presence, but had no view of persisted delivery state, attempt count or send timestamps.
+- **Plan:** after an authenticated `notifications.manage` check, load one bounded page of delivery rows on the server and project only delivery/notification IDs, channel, status, attempt count and safe timestamps/provider label. Omit recipient addresses, body, metadata, provider message IDs and raw provider errors; provide no retry/send controls.
+- **Result:** `VERIFIED` locally. The Admin governance browser case confirms the queue renders with pending delivery and sensitive fixture fields do not appear. All 284 unit tests, TypeScript, production build and four focused browser cases pass. No DB mutation or provider call occurred.
+
 ## Phase 268 — Space notification retries with persisted backoff
 
 ### QUEUE-251 — Select only provider retries whose delay has elapsed
