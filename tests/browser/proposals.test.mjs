@@ -1943,6 +1943,17 @@ test("meeting details expose only scoped records, safe joins and approved client
   await page.getByRole("alert").filter({ hasText: "Meetings unavailable" }).waitFor();
 });
 
+test("Admin meeting minutes pass only the editor projection to the browser", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/meetings/00000000-0000-4000-8000-000000002700`);
+  await page.getByText("Minutes workflow", { exact: true }).waitFor();
+  assert.equal(await page.getByPlaceholder("Summary").inputValue(), "Approved client summary");
+  assert.equal((await page.content()).includes("MINUTES-ACTOR-SECRET"), false);
+  assert.equal((await page.content()).includes("published_at"), false);
+  assert.deepEqual(writes, []);
+});
+
 test("dashboard previews and project pages stay bounded and show independent failures instead of false zero metrics", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal`);

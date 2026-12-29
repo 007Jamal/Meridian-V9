@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireAdminAccess } from "@/lib/admin-core";
 import AdminMeetingMinutes from "@/components/admin/AdminMeetingMinutes";
+import { meetingMinutesProjection } from "@/lib/meeting-minutes-projection";
 
 function label(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()); }
 function formatDate(value: string, timezone: string) { try { return new Intl.DateTimeFormat("en", { dateStyle: "full", timeStyle: "short", timeZone: timezone }).format(new Date(value)); } catch { return new Date(value).toLocaleString(); } }
@@ -13,7 +14,7 @@ export default async function AdminMeetingDetail({ params }: { params: Promise<{
   if (!allowed) redirect("/admin/meetings");
   const { data: meeting } = await supabase.from("project_meetings").select("id,title,meeting_type,status,starts_at,ends_at,timezone,provider,meeting_url,agenda,internal_notes,client_notes,project_id,client_id").eq("id", id).maybeSingle();
   if (!meeting) { notFound(); return null; }
-  const { data: minutes } = await supabase.from("meeting_minutes").select("*").eq("meeting_id", id).maybeSingle();
+  const { data: minutes } = await supabase.from("meeting_minutes").select(meetingMinutesProjection).eq("meeting_id", id).maybeSingle();
   const { data: project } = meeting.project_id ? await supabase.from("projects").select("id,title").eq("id", meeting.project_id).maybeSingle() : { data: null };
   return <main className="min-h-screen bg-pale px-5 py-10 text-navy sm:px-8"><div className="mx-auto max-w-5xl">
     <Link href="/admin/meetings" className="text-xs font-semibold text-accent hover:underline">Back to meetings</Link>

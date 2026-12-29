@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 161 — Limit Admin meeting minutes data
+
+### BUILD-143 — Keep unused minute metadata out of the client component
+
+- **Before:** the Admin meeting detail and minute save/transition responses used `select("*")`, passing unused actor and publication metadata into a client component.
+- **Plan:** use one explicit minutes projection for the server read and all existing component responses; adapt the offline provider to honor selected columns and verify the Admin review does not receive unused actor metadata. Preserve current meeting/minute workflow behavior and do not run a live mutation or alter SQL.
+- **Result:** `VERIFIED` locally. The Admin meeting detail and the existing minutes draft/save/transition responses now share an explicit nine-column projection (`id`, meeting relationship, editor fields, client visibility and status); actor and publication metadata are not passed to the browser. The offline provider now honors selected columns, and the new Admin regression confirms saved summary visibility, actor metadata omission and no writes. Both the new Admin case and existing Client meeting scope/privacy regression pass. The production build (including TypeScript) passes. No live minutes mutation, approval or RLS behavior was exercised.
+
 ## Phase 160 — Minimize Admin finance overview projections
 
 ### BUILD-142 — Select only displayed finance summary fields

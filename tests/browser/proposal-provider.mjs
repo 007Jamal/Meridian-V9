@@ -35,7 +35,7 @@ const activation={id:ref(990),activation_status:"pending",reason:"Launch readine
 const project={id:ref(950),title:"Website delivery",status:"planning",service_type:"Website",client_id:clientId,organization_id:null,primary_pm_id:founderId,backup_pm_id:null,lead_id:founderId,client_facing_status:"Planning",client_status_message:"We are planning your delivery.",internal_status_explanation:"Internal delivery planning notes",next_action:"Confirm the kickoff date",created_at:timestamp,updated_at:timestamp};
 const organizations=[{id:ref(1100),name:"Client Company",legal_name:"Client Company Ltd",status:"active",website_url:"https://example.invalid",country_code:"NG"},{id:ref(1101),name:"FOREIGN ORGANIZATION",legal_name:"PRIVATE LEGAL NAME",status:"active",website_url:null,country_code:"NG"}];
 const memberships=[{organization_id:ref(1100),profile_id:clientId},{organization_id:ref(1101),profile_id:ref(4)}];
-const meeting = {id:ref(2700),client_id:clientId,organization_id:null,project_id:ref(950),title:"Client delivery review",status:" CONFIRMED ",starts_at:"2030-06-14T10:00:00Z",ends_at:"2030-06-14T11:00:00Z",timezone:"Africa/Lagos",meeting_url:"https://meet.example.invalid/client-review",agenda:"Review the delivery checklist.",client_notes:"Please bring your feedback.",internal_notes:"MEETING-INTERNAL-SECRET",created_by:"MEETING-ACTOR-SECRET"};
+const meeting = {id:ref(2700),client_id:clientId,organization_id:null,project_id:ref(950),title:"Client delivery review",meeting_type:"project_review",status:" CONFIRMED ",starts_at:"2030-06-14T10:00:00Z",ends_at:"2030-06-14T11:00:00Z",timezone:"Africa/Lagos",provider:"meet",meeting_url:"https://meet.example.invalid/client-review",agenda:"Review the delivery checklist.",client_notes:"Please bring your feedback.",internal_notes:"MEETING-INTERNAL-SECRET",created_by:"MEETING-ACTOR-SECRET"};
 const clientMeetings = [meeting,{...meeting,id:ref(2701),client_id:ref(4),organization_id:ref(1100),project_id:null,title:"Company handover",status:"completed"},
  {...meeting,id:ref(2702),organization_id:ref(1101),title:"REVOKED-MEETING-SECRET"},
  {...meeting,id:ref(2703),client_id:ref(4),project_id:null,title:"FOREIGN-MEETING-SECRET"},
@@ -195,7 +195,7 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/role_permissions")return response(communicationPage([
     ...["staff.view","communication.view","resources.view","finance.view"].map(permission_key=>({role_key:"staff",permission_key})),
-    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"content.view"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"hr.manage"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},{role_key:"super_admin",permission_key:"finance.manage"},
+    {role_key:"super_admin",permission_key:"ai.view"},{role_key:"super_admin",permission_key:"permissions.manage"},{role_key:"super_admin",permission_key:"projects.manage"},{role_key:"super_admin",permission_key:"audit.view"},{role_key:"super_admin",permission_key:"notifications.manage"},{role_key:"super_admin",permission_key:"settings.manage"},{role_key:"super_admin",permission_key:"content.view"},{role_key:"super_admin",permission_key:"hr.view"},{role_key:"super_admin",permission_key:"hr.manage"},{role_key:"super_admin",permission_key:"staff.view"},{role_key:"super_admin",permission_key:"content.manage"},{role_key:"super_admin",permission_key:"clients.view"},{role_key:"super_admin",permission_key:"finance.manage"},{role_key:"super_admin",permission_key:"bookings.manage"},
   ],url.searchParams));
   if(url.pathname==="/rest/v1/blog_posts"){
     if(url.searchParams.has("status")||url.searchParams.get("offset")==="50")return response({message:"Offline published blog unavailable"},503);
@@ -356,7 +356,9 @@ globalThis.fetch = async (input, init) => {
     const parent=url.searchParams.get("meeting_id");
     if (parent==="eq."+ref(2797)) return response({message:"Offline minutes unavailable"},503);
     if (parent==="eq."+ref(2796)) return response([{...sharedMinutes,meeting_id:ref(2796),client_visible:false,summary:"PRIVATE-MINUTES-SECRET"}]);
-    return response(communicationPage([sharedMinutes,{...sharedMinutes,id:ref(2751),client_visible:false,status:"draft",summary:"DRAFT-MINUTES-SECRET"}],url.searchParams));
+    const rows=communicationPage([sharedMinutes,{...sharedMinutes,id:ref(2751),meeting_id:ref(2701),client_visible:false,status:"draft",summary:"DRAFT-MINUTES-SECRET"}],url.searchParams);
+    const columns=url.searchParams.get("select");
+    return response(columns&&columns!=="*"?rows.map(row=>Object.fromEntries(columns.split(",").filter(column=>Object.hasOwn(row,column)).map(column=>[column,row[column]]))):rows);
   }
   if(["milestones","project_tasks","project_members","project_updates","documents","change_requests"].some(table=>url.pathname===`/rest/v1/${table}`)){
     if(url.searchParams.get("project_id")==="eq."+ref(959))return response({message:"Offline project child error"},503);
