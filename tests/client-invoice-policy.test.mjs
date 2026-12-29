@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseInvoiceList,parseInvoiceDetail,invoicePage,formatInvoiceMoney } from "../lib/client-invoice-policy.ts";
+import { parseInvoiceList,parseInvoiceDetail,invoicePage,formatInvoiceMoney,invoiceAmountIsPositive } from "../lib/client-invoice-policy.ts";
 import { invoiceId,invoiceHeader,invoiceDetail } from "./invoice-fixture.mjs";
 
 test("invoice pages and response lists are bounded and tied to the requested page",()=>{
@@ -35,4 +35,10 @@ test("invoice display preserves large decimal values without binary rounding",()
   assert.match(formatInvoiceMoney("999999999999999999.99","NGN"),/999,999,999,999,999,999\.99/);
   assert.match(formatInvoiceMoney("999.995","NGN"),/1,000\.00/);
   assert.match(formatInvoiceMoney("0.30","NGN"),/0\.30/);
+});
+test("invoice visibility checks preserve exact positive decimal strings",()=>{
+  assert.equal(invoiceAmountIsPositive("9007199254740993.01"),true);
+  assert.equal(invoiceAmountIsPositive("0.000000000001"),true);
+  assert.equal(invoiceAmountIsPositive("0.000"),false);
+  for(const value of [null,"-0.01","1e20","not-an-amount"])assert.equal(invoiceAmountIsPositive(value),false);
 });

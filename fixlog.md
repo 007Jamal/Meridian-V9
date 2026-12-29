@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 188 — Keep client invoice detail exact
+
+### BUILD-170 — Avoid floating-point conversion for finance display decisions
+
+- **Before:** Client invoice detail converted validated decimal totals, balances, discounts, tax and line-item quantities through JavaScript `Number` to decide what to show or render. Large quantities could display rounded, even though money itself used an exact formatter.
+- **Plan:** use validated decimal-string positivity checks for conditional finance sections, render quantity strings without numeric conversion, and add unit/browser coverage beyond the safe integer range. Preserve existing amounts and disabled checkout behavior.
+- **Result:** `VERIFIED` locally. Seven client-invoice policy tests pass, including exact positive/zero/invalid amount checks. The focused offline portal invoice test renders `Qty 9007199254740993.01` exactly, and existing payment review remains disabled with zero payment writes. TypeScript and the production build pass. No invoice, payment, database or provider state changed.
+
 ## Phase 187 — Page the Admin invoice register
 
 ### BUILD-169 — Add bounded invoice history navigation

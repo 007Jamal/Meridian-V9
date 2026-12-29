@@ -56,6 +56,9 @@ export function formatInvoiceMoney(value: string | null, code: string | null) {
   return new Intl.NumberFormat("en-NG", {style:"currency",currency:code || "NGN",minimumFractionDigits:2,maximumFractionDigits:2})
     .formatToParts(cents/BigInt(100)).map(part=>part.type==="fraction"?decimals:part.value).join("");
 }
+export function invoiceAmountIsPositive(value: string | null) {
+  return value !== null && /^(0|[1-9]\d{0,29})(\.\d{1,12})?$/.test(value) && /[1-9]/.test(value);
+}
 export function parseInvoiceList(value: unknown, page: number) {
   try {
     const source = row(value);

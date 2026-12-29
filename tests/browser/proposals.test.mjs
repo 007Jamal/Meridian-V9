@@ -840,6 +840,7 @@ test("the invoice read API renders issued details and paginated lists while reje
   await page.goto(`${origin}/portal/invoices/00000000-0000-4000-8000-000000000850`);
   await page.getByRole("heading",{name:"OFFLINE-INV-850",exact:true}).waitFor();
   await page.getByText("Website design",{exact:true}).waitFor();
+  await page.getByText("Qty 9007199254740993.01",{exact:true}).waitFor();
   assert.match(await page.locator("main").innerText(),/999\.80/);
   const paymentWrites=[];
   page.on("request",request=>{if(new URL(request.url()).pathname.includes("create_client_payment")||new URL(request.url()).pathname.includes("paystack-initialize"))paymentWrites.push(request.url());});
