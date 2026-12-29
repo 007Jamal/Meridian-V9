@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
-import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition, notificationRetryEligibilityFilter } from "@/lib/notification-dispatch-policy";
+import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition, notificationRetryEligibilityFilter, notificationStaleProcessingCutoff } from "@/lib/notification-dispatch-policy";
 import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit } from "@/lib/notification-dispatch-request";
 import { readBoundedResendJson, resendAcceptance, resendErrorMessage } from "@/lib/resend-response-policy";
 import { readBoundedJson } from "@/lib/request-body";
@@ -35,6 +35,28 @@ export async function POST(request: Request) {
   if (limit === null) return NextResponse.json({ error: "Dispatch limit must be a whole number from 1 to 100." }, { status: 400 });
   const service = createServiceClient();
   const dispatchStartedAt = new Date();
+  const staleCutoff = notificationStaleProcessingCutoff(dispatchStartedAt);
+  const { data: staleDeliveries, error: staleError } = await service.from("notification_deliveries")
+    .select("id,last_attempt_at")
+    .eq("status", "processing")
+    .lt("last_attempt_at", staleCutoff)
+    .order("last_attempt_at", { ascending: true })
+    .limit(limit);
+  if (staleError) return NextResponse.json({ error: "Unable to inspect stale notification deliveries." }, { status: 500 });
+  const results = [];
+  for (const delivery of staleDeliveries ?? []) {
+    if (typeof delivery.last_attempt_at !== "string") {
+      results.push({ id: delivery.id, status: "stale_claim_invalid" });
+      continue;
+    }
+    const finalized = await service.from("notification_deliveries").update({
+      status: "failed",
+      error_message: "Delivery processing stopped before finalization. Provider outcome may be unknown; review before retrying.",
+    }).eq("id", delivery.id).eq("status", "processing").eq("last_attempt_at", delivery.last_attempt_at)
+      .lt("last_attempt_at", staleCutoff).select("id").maybeSingle();
+    results.push({ id: delivery.id, status: notificationClaimed(finalized.data, finalized.error, delivery.id) ? "stale_outcome_needs_review" : finalized.error ? "stale_finalize_failed" : "stale_claim_changed" });
+  }
+
   const { data: deliveries, error } = await service
     .from("notification_deliveries")
     .select("id,notification_id,channel,status,attempt_count")
@@ -45,7 +67,6 @@ export async function POST(request: Request) {
     .limit(limit);
   if (error) return NextResponse.json({ error: "Unable to load notification queue." }, { status: 500 });
 
-  const results = [];
   for (const delivery of deliveries ?? []) {
     const currentAttemptCount = delivery.attempt_count;
     if (typeof currentAttemptCount !== "number" || !Number.isSafeInteger(currentAttemptCount) || currentAttemptCount < 0 || currentAttemptCount >= MAX_NOTIFICATION_DELIVERY_ATTEMPTS) {

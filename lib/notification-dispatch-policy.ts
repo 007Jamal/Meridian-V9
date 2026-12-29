@@ -1,4 +1,5 @@
 export const MAX_NOTIFICATION_DELIVERY_ATTEMPTS = 5;
+export const NOTIFICATION_PROCESSING_STALE_AFTER_MS = 10 * 60_000;
 const NOTIFICATION_RETRY_DELAYS_MS = [0, 60_000, 5 * 60_000, 30 * 60_000, 2 * 60 * 60_000] as const;
 
 export function notificationClaimed(row: unknown, error: unknown, expectedId: string): boolean {
@@ -19,6 +20,11 @@ export function notificationRetryEligibilityFilter(now = new Date()): string {
     clauses.push(`and(attempt_count.eq.${attempts},last_attempt_at.lt.${cutoff})`);
   }
   return clauses.join(",");
+}
+
+export function notificationStaleProcessingCutoff(now = new Date()): string {
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError("A valid stale-job reference time is required.");
+  return new Date(now.getTime() - NOTIFICATION_PROCESSING_STALE_AFTER_MS).toISOString();
 }
 
 export function emailPreferenceDecision(value: unknown, recipientId: string, priority: unknown): "enabled" | "disabled" | "unavailable" {

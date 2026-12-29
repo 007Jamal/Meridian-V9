@@ -129,7 +129,7 @@ test("Admin overview endpoint denies signed-out requests and is not cached", asy
   assert.deepEqual(await response.json(), { error: "Forbidden." });
 });
 
-test("notification dispatcher does not send when the recipient opted out of email", async t => {
+test("notification dispatcher reviews stale claims and does not send when a recipient opted out", async t => {
   const page = await authenticatedPage(t);
   const response = await page.request.post(`${origin}/api/internal/notifications/dispatch`, {
     headers: { "x-meridian-dispatch-secret": "offline-dispatch-secret" },
@@ -137,8 +137,11 @@ test("notification dispatcher does not send when the recipient opted out of emai
   });
   assert.equal(response.status(), 200);
   assert.deepEqual(await response.json(), {
-    processed: 1,
-    results: [{ id: "00000000-0000-4000-8000-000000001806", status: "preference_disabled" }],
+    processed: 2,
+    results: [
+      { id: "00000000-0000-4000-8000-000000001812", status: "stale_outcome_needs_review" },
+      { id: "00000000-0000-4000-8000-000000001806", status: "preference_disabled" },
+    ],
   });
 });
 

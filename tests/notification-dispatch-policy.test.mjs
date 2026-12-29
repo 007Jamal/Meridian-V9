@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition, notificationRetryEligibilityFilter } from "../lib/notification-dispatch-policy.ts";
+import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, NOTIFICATION_PROCESSING_STALE_AFTER_MS, notificationClaimed, notificationRetryDisposition, notificationRetryEligibilityFilter, notificationStaleProcessingCutoff } from "../lib/notification-dispatch-policy.ts";
 
 const id = "00000000-0000-4000-8000-000000000123";
 
@@ -42,4 +42,11 @@ test("notification retry query delays attempts with bounded backoff", () => {
     "and(attempt_count.eq.4,last_attempt_at.lt.2025-12-31T22:10:00.000Z)",
   ].join(","));
   assert.throws(() => notificationRetryEligibilityFilter(new Date("invalid")), TypeError);
+});
+
+test("stale notification claims become reviewable without automatic retry", () => {
+  const now = new Date("2026-01-01T00:10:00.000Z");
+  assert.equal(NOTIFICATION_PROCESSING_STALE_AFTER_MS, 10 * 60_000);
+  assert.equal(notificationStaleProcessingCutoff(now), "2026-01-01T00:00:00.000Z");
+  assert.throws(() => notificationStaleProcessingCutoff(new Date("invalid")), TypeError);
 });
