@@ -117,7 +117,7 @@ export async function getPortalProject(id: string) {
       .select("id,project_id,title,body,visibility,created_at")
       .eq("project_id", id).in("visibility", ["client", "public", "client_visible"])
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(25);
-    let updatesAvailable = !updateResult.error && (updateResult.data?.length ?? 0) <= 25;
+    let updatesAvailable = !updateResult.error && Array.isArray(updateResult.data) && updateResult.data.length <= 25;
     let updates: PortalProjectUpdate[] = [];
     if (updatesAvailable) {
       try { updates = (updateResult.data ?? []).map(row => clientProjectUpdate(row, id)); }

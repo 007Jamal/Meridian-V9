@@ -11,7 +11,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** the client project workspace showed a current status message and milestone/task list, while its dedicated project update records were absent. Clients could not review the sequence of updates Meridian explicitly shared with their project.
 - **Plan:** add a bounded query scoped to the current project and allowlisted client visibility values, validate each projected row and show an independent unavailable state; add unit and offline browser coverage proving internal update content is omitted. Do not add write operations or SQL.
-- **Result:** `VERIFIED` locally. Eight portal policy tests pass, including rejection of another project's row, internal visibility and missing content. The focused offline browser flow shows the client-visible update, omits the internal update, and the production build and typecheck pass. No SQL or update mutation occurred. Deployed project_updates schema, client RLS and live query behavior remain unverified.
+- **Result:** `VERIFIED` locally. Eight portal policy tests pass, including rejection of another project's row, internal visibility and missing content. Focused offline browser cases show the client-visible update, omit the internal update and prove a failed update query renders an unavailable state instead of an empty history. TypeScript and production build pass. No SQL or update mutation occurred. Deployed project_updates schema, client RLS and live query behavior remain unverified.
 
 ## Phase 180 — Require a structured client delivery review
 

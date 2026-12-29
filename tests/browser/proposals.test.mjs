@@ -1160,6 +1160,14 @@ test("delivery response preparation requires review and confirmation without cha
   const html=await page.content();assert.equal(html.includes("UNCLASSIFIED-TASK-SECRET"),false);assert.equal(await page.getByText("Prepare wireframes",{exact:true}).count(),0);
 });
 
+test("project update read failure is shown as unavailable instead of an empty history",async t=>{
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
+  await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000966`);
+  await page.getByRole("heading",{name:"Update history error fixture",exact:true}).waitFor();
+  await page.getByRole("heading",{name:"Project updates unavailable",exact:true}).waitFor();
+  assert.equal(await page.getByText("No client-visible project updates have been recorded yet.",{exact:true}).count(),0);
+});
+
 test("project change request preparation reviews scope, cost and timing without submitting",async t=>{
   const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");const writes=[];
   page.on("request",request=>{if(["POST","PUT","PATCH","DELETE"].includes(request.method()))writes.push(request.url());});
