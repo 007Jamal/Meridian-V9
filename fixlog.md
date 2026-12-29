@@ -21,6 +21,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** use an offline fixture account whose preference query returns a deliberate provider error; wait for the People page heading before asserting one mobile navigation summary. Do not change runtime behavior.
 - **Result:** `VERIFIED`. Both previously failing browser cases pass after the fixture and readiness assertion changes. The full suite’s other 132 cases passed before this correction; the production build had succeeded. No runtime behavior changed.
 
+## Phase 278 — Reconcile payment-provider evaluation into the blueprint
+
+### DOC-261 — Keep the Bachs decision optional and evidence-bounded
+
+- **Before:** the repository contained a public Bachs evaluation, but the main implementation order did not link its recommendation or the due-diligence gates. The user asked whether to consider it as a Paystack alternative.
+- **Plan:** link the existing evaluation from the blueprint and state that merchant eligibility, exact settlement/payment options and sandbox acceptance remain unverified. Do not implement or enable Bachs checkout.
+- **Result:** `VERIFIED` by checking the referenced evaluation exists and `git diff --check` is clean. No checkout, webhook, credential, schema, or provider behavior changed.
+
 ## Phase 275 — Extend the local public-route load sample
 
 ### PERF-258 — Exercise the capped route smoke tool at concurrency 10

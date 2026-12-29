@@ -440,6 +440,8 @@ Keep the existing application and Supabase project. Build usable functional scre
 
 Finance schemas are planned before commercial activation is considered complete, even where the full finance interface is delivered later. Develop prerequisite contracts and staging fixtures early so W03/W04 do not hard-code fake payment success. Likewise, legal acceptance belongs in W03 rather than waiting for W09.
 
+**Payment provider decision:** the [Paystack and Bachs evaluation](PAYMENT_PROVIDER_EVALUATION.md) recommends keeping Paystack as the initial provider and treating Bachs as an optional future provider. The public documentation review does not establish Meridian merchant eligibility, exact methods/fees/settlement, or sandbox acceptance. Build any later provider choice behind a shared payment-attempt contract with provider-specific signatures, references, currency rules, and event handling; do not enable Bachs checkout or present a customer-facing choice before merchant verification and isolated staging acceptance.
+
 ## Routes and functional UI
 
 Retain valid existing routes where they already serve the required function. Route aliases/grouping are implementation choices permitted by architecture section 58.
