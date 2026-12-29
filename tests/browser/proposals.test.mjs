@@ -1627,6 +1627,10 @@ test("Admin legal review exposes the supplied indemnification draft without publ
   assert.equal(await page.getByText("Terms · Ready for qualified counsel", { exact: true }).count(), 2);
   await page.getByText("Terms · Meridian details needed", { exact: true }).waitFor();
   await page.getByText("Privacy · Meridian details needed", { exact: true }).waitFor();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download unapproved counsel review copy", exact: true }).click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "meridian-terms-privacy-counsel-review.md");
   assert.equal(await page.getByRole("button", { name: "Approve or publish unavailable", exact: true }).isDisabled(), true);
   assert.deepEqual(writes, []);
   const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");

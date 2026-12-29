@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 201 — Export counsel checklist preparation
+
+### BUILD-183 — Download a local Terms and Privacy review checklist
+
+- **Before:** the Terms/Privacy counsel checklist could be reviewed on screen only; its labels and status disappeared when leaving the page.
+- **Plan:** provide a local Markdown copy that includes checklist states and explicitly says it is internal preparation, not legal advice, approval, publication, consent or accuracy evidence. Test content and browser download; keep approval/publication unavailable and make no request.
+- **Result:** `VERIFIED` locally. Three legal review policy tests pass, including export of the reviewed checklist and its non-approval disclaimer; TypeScript and production build pass; the focused Admin browser test confirms the named Markdown download, disabled approval/publication and no writes. No database or legal/provider operation ran.
+
 ## Phase 200 — Export an unapproved referral review copy
 
 ### BUILD-182 — Keep reviewed referral terms usable outside the page

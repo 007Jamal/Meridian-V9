@@ -4,6 +4,26 @@ export type LegalReviewDraft = Record<string, LegalReviewState>;
 
 const states: LegalReviewState[] = ["not_reviewed", "business_detail_needed", "ready_for_counsel"];
 const uuidLikeKey = /^[a-z][a-z0-9_]{1,63}$/;
+const stateLabels: Record<LegalReviewState, string> = {
+  not_reviewed: "Not reviewed",
+  business_detail_needed: "Meridian details needed",
+  ready_for_counsel: "Ready for qualified counsel",
+};
+
+export function legalReviewDraftMarkdown(items: LegalReviewItem[], draft: LegalReviewDraft) {
+  return [
+    "# Meridian Terms and Privacy counsel review checklist",
+    "",
+    "**Status: Internal preparation only.** This checklist is not legal advice, legal approval, publication, client consent or confirmation that any statement is accurate. Both source documents remain unapproved drafts.",
+    "",
+    ...items.flatMap(item => [
+      `## ${item.area === "terms" ? "Terms" : "Privacy"}: ${item.label}`,
+      "",
+      `Preparation state: ${stateLabels[draft[item.id]]}`,
+      "",
+    ]),
+  ].join("\n");
+}
 
 export function prepareLegalReview(input: { items: unknown; statesById: unknown }) {
   if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > 20 || !input.statesById || typeof input.statesById !== "object" || Array.isArray(input.statesById)) return { ok: false as const, error: "The legal review checklist is unavailable." };

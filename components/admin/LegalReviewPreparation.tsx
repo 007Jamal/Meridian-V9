@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { prepareLegalReview, type LegalReviewItem, type LegalReviewState } from "@/lib/legal-review-preparation-policy";
+import { legalReviewDraftMarkdown, prepareLegalReview, type LegalReviewItem, type LegalReviewState } from "@/lib/legal-review-preparation-policy";
 
 const options: Array<{ value: LegalReviewState; label: string }> = [
   { value: "not_reviewed", label: "Not reviewed" },
@@ -20,6 +20,16 @@ export default function LegalReviewPreparation({ items }: { items: LegalReviewIt
     if (!result.ok) { setError(result.error); setReview(null); return; }
     setReview(result.draft); setError("");
   }
+  function downloadReviewCopy() {
+    if (!review) return;
+    const blob = new Blob([legalReviewDraftMarkdown(items, review)], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "meridian-terms-privacy-counsel-review.md";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   const labelFor = (state: LegalReviewState) => options.find(option => option.value === state)?.label ?? "Unknown";
 
   return <section aria-labelledby="legal-review-preparation-heading" className="rounded-2xl border border-line bg-white p-5 sm:p-7">
@@ -28,7 +38,7 @@ export default function LegalReviewPreparation({ items }: { items: LegalReviewIt
     {review ? <>
       <p role="status" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6">Checklist prepared in this page only. No legal status, publication or acceptance changed.</p>
       <dl className="mt-4 divide-y divide-line rounded-xl border border-line px-4">{items.map(item => <div key={item.id} className="py-4"><dt className="text-sm font-semibold text-navy">{item.label}</dt><dd className="mt-1 text-xs text-gray">{item.area === "terms" ? "Terms" : "Privacy"} · {labelFor(review[item.id])}</dd></div>)}</dl>
-      <div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => setReview(null)} className="rounded-xl border border-line px-4 py-3 text-sm font-semibold">Edit checklist</button><button type="button" disabled className="rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white opacity-50">Approve or publish unavailable</button></div>
+      <div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => setReview(null)} className="rounded-xl border border-line px-4 py-3 text-sm font-semibold">Edit checklist</button><button type="button" onClick={downloadReviewCopy} className="rounded-xl border border-line px-4 py-3 text-sm font-semibold">Download unapproved counsel review copy</button><button type="button" disabled className="rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white opacity-50">Approve or publish unavailable</button></div>
     </> : <form onSubmit={submit} className="mt-4 space-y-4">
       {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
       {items.map(item => <label key={item.id} className="block rounded-xl border border-line p-4 text-sm font-semibold text-navy">{item.label}<span className="mt-1 block text-xs font-normal text-gray">{item.area === "terms" ? "Terms" : "Privacy"}</span><select aria-label={item.label} value={statesById[item.id]} onChange={event => setStatesById(current => ({ ...current, [item.id]: event.target.value as LegalReviewState }))} className={field}>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>)}
