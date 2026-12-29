@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 247 — Protect the Supabase service-role client module
+
+### SEC-230 — Prevent browser imports of the privileged Supabase client
+
+- **Before:** `lib/supabase/service.ts` reads `SUPABASE_SERVICE_ROLE_KEY` and creates a privileged client but lacked Next.js's explicit `server-only` marker. Its current call sites are server routes, yet an accidental future Client Component import had no build-time boundary.
+- **Plan:** mark the module server-only, preserve its existing key lookup and client settings, and verify the current server consumers still compile.
+- **Result:** `VERIFIED`. The module's imports are limited to `app/api/contact/route.ts` and `app/api/internal/notifications/dispatch/route.ts`. TypeScript and the production build pass. No key value, database grant, or business data changed.
+
 ## Phase 246 — Distinguish the provider client from checkout readiness
 
 ### FIN-229 — Report the Paystack route as disconnected
