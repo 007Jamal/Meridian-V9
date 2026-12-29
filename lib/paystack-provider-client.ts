@@ -1,3 +1,5 @@
+import "server-only";
+
 const PAYSTACK_API_ORIGIN = "https://api.paystack.co";
 const PAYSTACK_CHECKOUT_HOST = "checkout.paystack.com";
 const REQUEST_TIMEOUT_MS = 10_000;

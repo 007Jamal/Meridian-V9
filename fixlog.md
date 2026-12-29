@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 245 — Mark provider credentials and requests as server-only
+
+### SEC-228 — Prevent browser imports of the Paystack client
+
+- **Before:** the new provider client accepted its secret only as a function argument, but Next.js had no explicit module boundary preventing a future Client Component from importing it.
+- **Plan:** add Next.js's `server-only` marker to the client, declare the marker package, and run Node unit tests with the React server condition so the marker resolves safely in tests.
+- **Result:** `VERIFIED`. The full Node unit suite passes (257 tests) and TypeScript passes. The marker package is now a production dependency, and the client cannot be imported from a Client Component during Next.js bundling. No provider request or credential use occurred.
+
 ## Phase 244 — Add a bounded Paystack server client
 
 ### PAY-227 — Validate checkout initialization and transaction verification
