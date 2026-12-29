@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 250 — Bound Resend replies and handle uncertain provider outcomes
+
+### REL-233 — Limit provider response size and finalize timed-out sends for review
+
+- **Before:** the notification dispatcher called `response.json()` without a response-size bound or timeout. A network exception could leave a claimed delivery in `processing`; retrying an uncertain provider result automatically could send a duplicate.
+- **Plan:** cap parsed Resend replies at 16 KiB, validate provider message IDs and error text, apply an 8-second timeout, and mark a transport-uncertain attempt as failed with an explicit manual-review message using a conditional update. Preserve current retry behavior for explicit non-2xx provider responses.
+- **Result:** `VERIFIED` locally. Focused response and dispatch-policy tests pass; TypeScript and `git diff --check` pass. No provider call or database update was made. Durable stale-claim recovery, atomic delivery lifecycle, and provider idempotency remain open.
+
 ## Phase 249 — Bound internal notification dispatch requests
 
 ### SEC-232 — Strictly validate the privileged dispatch batch limit

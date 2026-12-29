@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
 import { notificationClaimed } from "@/lib/notification-dispatch-policy";
 import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit } from "@/lib/notification-dispatch-request";
+import { readBoundedResendJson, resendErrorMessage, resendMessageId } from "@/lib/resend-response-policy";
 import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
@@ -62,18 +63,30 @@ export async function POST(request: Request) {
       continue;
     }
 
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [profile.email], subject: notification.title, text: `${notification.body}${notification.action_url ? `\\n\\n${notification.action_url}` : ""}` }),
-    });
-    const responseBody = await response.json().catch(() => ({}));
+    let response: Response;
+    try {
+      response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [profile.email], subject: notification.title, text: `${notification.body}${notification.action_url ? `\\n\\n${notification.action_url}` : ""}` }),
+        signal: AbortSignal.timeout(8_000),
+        cache: "no-store",
+      });
+    } catch {
+      const { data: finalized, error: finalizeError } = await service.from("notification_deliveries").update({
+        status: "failed",
+        error_message: "Email outcome could not be confirmed. Review before retrying to avoid a duplicate.",
+      }).eq("id", delivery.id).eq("status", "processing").select("id").maybeSingle();
+      results.push({ id: delivery.id, status: notificationClaimed(finalized, finalizeError, delivery.id) ? "outcome_unconfirmed" : "finalize_failed" });
+      continue;
+    }
+    const responseBody = await readBoundedResendJson(response);
     if (!response.ok) {
-      await service.from("notification_deliveries").update({ status: "pending", error_message: String(responseBody?.message || "Email provider error.") }).eq("id", delivery.id);
+      await service.from("notification_deliveries").update({ status: "pending", error_message: resendErrorMessage(responseBody) }).eq("id", delivery.id);
       results.push({ id: delivery.id, status: "retry" });
       continue;
     }
-    await service.from("notification_deliveries").update({ status: "sent", sent_at: new Date().toISOString(), provider: "resend", provider_message_id: responseBody?.id || null, error_message: null }).eq("id", delivery.id);
+    await service.from("notification_deliveries").update({ status: "sent", sent_at: new Date().toISOString(), provider: "resend", provider_message_id: resendMessageId(responseBody), error_message: null }).eq("id", delivery.id);
     results.push({ id: delivery.id, status: "sent" });
   }
   return NextResponse.json({ processed: results.length, results });
