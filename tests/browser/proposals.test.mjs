@@ -1465,7 +1465,9 @@ test("booking lists and details are bounded, account-owned and separate guest re
 test("shared documents use account, organization or project scope and expose only client record details", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/documents`);
-  assert.equal(await page.getByRole("region", { name: "Shared documents" }).getByRole("link").count(), 25);
+  const documentRows=page.getByRole("region", { name: "Shared documents" }).getByRole("link");
+  await documentRows.first().waitFor();
+  assert.equal(await documentRows.count(), 25);
   for (const title of ["Account handover", "Project shared scope", "Company shared document"]) await page.getByRole("heading", { name: title, exact: true }).waitFor();
   let html = await page.content();
   for (const secret of ["DOCUMENT-STORAGE-SECRET", "DOCUMENT-METADATA-SECRET", "FOREIGN DOCUMENT", "REVOKED ORGANIZATION DOCUMENT", "INTERNAL DOCUMENT SECRET", "DRAFT DOCUMENT SECRET"]) assert.equal(html.includes(secret), false);
@@ -2420,7 +2422,9 @@ test("dashboard previews and project pages stay bounded and show independent fai
   for (const secret of ["FOREIGN PROJECT", "Internal delivery planning notes", "Confirm the kickoff date", "0% average progress"]) assert.equal(html.includes(secret), false);
   await page.screenshot({ path: join(screenshotDirectory, "meridian-overview-offline-desktop.png") });
   await page.goto(`${origin}/portal/projects`);
-  assert.equal(await page.getByRole("region", { name: "Your projects" }).getByRole("link").count(), 25);
+  const projectRows=page.getByRole("region", { name: "Your projects" }).getByRole("link");
+  await projectRows.first().waitFor();
+  assert.equal(await projectRows.count(), 25);
   await page.getByRole("navigation", { name: "Project pages" }).getByRole("link", { name: "Next", exact: true }).click();
   await page.waitForURL(/page=2/);
   assert.equal(await page.getByRole("region", { name: "Your projects" }).getByRole("link").count(), 5);

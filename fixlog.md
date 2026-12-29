@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 231 — Wait for Portal document and project rows
+
+### TEST-216 — Avoid counting list rows before streamed data arrives
+
+- **Before:** a full browser rerun found two list assertions that immediately counted Shared Documents and Portal project rows after navigation. The streamed pages sometimes reached the loading shell before their records, producing a transient zero; focused local checks confirm the records appear afterward.
+- **Plan:** wait for the first record link in each list before asserting the existing page-size and pagination behavior.
+- **Result:** `VERIFIED` locally. Focused Shared Documents and Portal project dashboard/list checks pass (2/2). No application behavior changed. The full browser workflow for this test synchronization is pending.
+
 ## Phase 230 — Prefetch large workspace menus on intent
 
 ### PERF-215 — Avoid warming every visible sidebar route
