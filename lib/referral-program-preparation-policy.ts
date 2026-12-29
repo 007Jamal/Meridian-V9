@@ -23,6 +23,21 @@ export const referralProgramFields: Array<{ key: Field; label: string; help: str
   { key: "disputesAndAbuse", label: "Disputes, abuse review and appeals", help: "Define fraud review, evidence, dispute windows, decision authority, appeal handling and audit requirements." },
 ];
 
+export function referralProgramDraftMarkdown(draft: ReferralProgramDraft) {
+  const sections = referralProgramFields.map(field => `## ${field.label}\n\n${draft[field.key]}`);
+  return [
+    "# Referral program terms proposal",
+    "",
+    "**Status: Unapproved local preparation.** This copy is not saved, approved, published, active or evidence of a payout. A separate authorized reviewer must approve any future terms.",
+    "",
+    `**Proposed version:** ${draft.versionLabel}`,
+    `**Proposed effective date:** ${draft.effectiveDate}`,
+    `**Proposed approval route:** ${draft.approvalRoute}`,
+    "",
+    ...sections.flatMap(section => [section, ""]),
+  ].join("\n");
+}
+
 export function reviewReferralProgramDraft(input: unknown) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false as const, error: "Complete each program decision before reviewing." };
   const source = input as Record<string, unknown>;

@@ -2082,6 +2082,10 @@ test("Admin referral program terms stay local until business rules are approved"
   await page.getByText("Approval route", { exact: true }).waitFor();
   await page.getByText("2026-08-01", { exact: true }).waitFor();
   await page.getByText(/preparer cannot approve their own terms/i).waitFor();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download unapproved review copy", exact: true }).click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "meridian-referral-terms-v1.0.md");
   assert.equal(await page.getByRole("button", { name: "Save and activate unavailable", exact: true }).isDisabled(), true);
   assert.deepEqual(writes, []);
   const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");

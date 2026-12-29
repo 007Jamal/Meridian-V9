@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reviewReferralProgramDraft } from "../lib/referral-program-preparation-policy.ts";
+import { referralProgramDraftMarkdown, reviewReferralProgramDraft } from "../lib/referral-program-preparation-policy.ts";
 
 const complete = {
   eligibility: "Owner supplied participant and customer eligibility.",
@@ -30,4 +30,18 @@ test("referral program draft rejects short or oversized terms", () => {
   assert.equal(reviewReferralProgramDraft({ ...complete, approvalRoute: "same" }).ok, false);
   assert.equal(reviewReferralProgramDraft({ ...complete, effectiveDate: "2026-02-30" }).ok, false);
   assert.equal(reviewReferralProgramDraft({ ...complete, effectiveDate: "0000-00-00" }).ok, false);
+});
+
+test("local referral review copy contains every decision and remains explicitly unapproved", () => {
+  const result = reviewReferralProgramDraft(complete);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const markdown = referralProgramDraftMarkdown(result.draft);
+  assert.match(markdown, /Status: Unapproved local preparation/);
+  assert.match(markdown, /not saved, approved, published, active or evidence of a payout/);
+  assert.match(markdown, /\*\*Proposed version:\*\* v1\.0/);
+  assert.match(markdown, /## Participant and customer eligibility/);
+  assert.match(markdown, /## Payout threshold, trigger and timing/);
+  assert.match(markdown, /## Disputes, abuse review and appeals/);
+  assert.match(markdown, /Owner supplied reward and currency terms\./);
 });

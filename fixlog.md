@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 200 — Export an unapproved referral review copy
+
+### BUILD-182 — Keep reviewed referral terms usable outside the page
+
+- **Before:** the complete referral terms proposal existed only in browser memory and disappeared when leaving or reloading the page, limiting counsel/business review while persistence remains deferred.
+- **Plan:** add a user-triggered Markdown download containing every validated term and an explicit unapproved/non-active notice. Test generated content and browser download; preserve disabled save/activation and make no network request.
+- **Result:** `VERIFIED` locally. Three referral preparation policy tests pass, including every exported decision and the unapproved warning; TypeScript and production build pass; the focused Admin browser test confirms the named Markdown download and no mutation requests. The copy is a client-generated review artifact only. No database or provider operation ran.
+
 ## Phase 199 — Make finance integration gates explicit
 
 ### BUILD-181 — Show refund, reconciliation and tax gates separately
