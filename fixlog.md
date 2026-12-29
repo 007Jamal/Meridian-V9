@@ -11,7 +11,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** there were no route loading boundaries, Admin layout and page could independently verify the same identity, and the Client Portal awaited an exact unread-notification count before returning every page.
 - **Plan:** add root/Admin/Portal loading feedback; cache Admin session and permission results only within a React request; move the Portal count behind a private, no-store endpoint requested after the shell mounts. Preserve notification counts and permission checks. Delay the count in an isolated browser fixture and verify the Portal destination is available while that request remains pending.
-- **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass. The focused browser case delays the scoped count for 15 seconds and confirms the payment page heading is available while the badge request remains pending, then confirms the badge appears when the count resolves. The unread count remains scoped to the signed-in profile and is not cached. No SQL or provider operation ran; actual production latency still needs a staged measurement.
+- **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass. The focused browser case delays the scoped count for 15 seconds and confirms the payment page heading is available while the badge request remains pending, then confirms the badge appears when the count resolves. The count is refreshed after each Portal route change, remains scoped to the signed-in profile and is not cached. No SQL or provider operation ran; actual production latency still needs a staged measurement.
 
 ## Phase 224 — Hide unneeded referrer identity from finance-only review
 

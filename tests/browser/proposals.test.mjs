@@ -2153,15 +2153,21 @@ test("mobile communication and notification navigation remains usable without ho
 
 test("Portal navigation renders its page while the unread notification badge request is still pending", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000006");
-  let badgeRequestStarted = false;
+  const badgeRequests = [];
   let badgeRequestFinished = false;
-  page.on("request", request => { if (new URL(request.url()).pathname === "/api/portal/unread-count") badgeRequestStarted = true; });
+  page.on("request", request => { if (new URL(request.url()).pathname === "/api/portal/unread-count") badgeRequests.push(request); });
   page.on("requestfinished", request => { if (new URL(request.url()).pathname === "/api/portal/unread-count") badgeRequestFinished = true; });
   await page.goto(`${origin}/portal/payments`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Payments and receipts", exact: true }).waitFor();
-  assert.equal(badgeRequestStarted, true, "the badge request should start from the mounted shell");
+  const firstBadgeRequest = await page.waitForRequest(request => new URL(request.url()).pathname === "/api/portal/unread-count");
+  assert.ok(badgeRequests.includes(firstBadgeRequest), "the badge request should start from the mounted shell");
   assert.equal(badgeRequestFinished, false, "page content should be available before the deliberately delayed badge request finishes");
   await page.getByLabel("1 unread notifications", { exact: true }).waitFor();
+  const nextBadgeRequest = page.waitForRequest(request => new URL(request.url()).pathname === "/api/portal/unread-count");
+  await page.getByRole("navigation", { name: "Portal navigation" }).getByRole("link", { name: "Referrals", exact: true }).click();
+  await page.getByRole("heading", { name: "Referrals", exact: true }).waitFor();
+  await nextBadgeRequest;
+  assert.equal(badgeRequests.length, 2, "the count refreshes after a Portal route change");
 });
 
 test("payment history stays invoice-authorized, paginated and exact without exposing provider metadata", async t => {

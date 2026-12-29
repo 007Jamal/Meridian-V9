@@ -52,7 +52,7 @@ export default function PortalShell({ children, name }: { children: React.ReactN
       .then(count => { if (active && count !== null) setUnreadNotifications(count); })
       .catch(() => {});
     return () => { active = false; controller.abort(); };
-  }, []);
+  }, [pathname]);
   useEffect(()=>{
     if(!open)return;
     const close=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);toggle.current?.focus();}};
