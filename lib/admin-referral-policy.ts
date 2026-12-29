@@ -10,12 +10,11 @@ function recordedDate(value: unknown, required = false) {
 export function adminReferralRecord(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Referral record unavailable");
   const row = value as Row;
-  if (typeof row.id !== "string" || !uuid.test(row.id) || typeof row.referrer_id !== "string" || !uuid.test(row.referrer_id)) throw new Error("Referral record unavailable");
+  if (typeof row.id !== "string" || !uuid.test(row.id)) throw new Error("Referral record unavailable");
   if (typeof row.status !== "string" || row.status.trim().length > 80) throw new Error("Referral record unavailable");
   const status = row.status.trim() || "Status not recorded";
   return {
     id: row.id,
-    referrerId: row.referrer_id,
     status: status || "Status not recorded",
     createdAt: recordedDate(row.created_at, true),
     paidAt: recordedDate(row.paid_at),

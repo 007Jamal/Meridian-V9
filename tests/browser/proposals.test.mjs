@@ -2252,7 +2252,9 @@ test("Admin referral register enforces finance access, bounds rows and omits unv
   await page.getByRole("heading", { name: "Referral commissions", exact: true }).waitFor();
   await page.getByRole("heading", { name: "Referral rules are not verified", exact: true }).waitFor();
   assert.equal(await page.getByRole("region", { name: "Referral commission records" }).getByRole("article").count(), 25);
+  await page.getByText(/referrer profile IDs are hidden until identity access is verified/).waitFor();
   assert.equal((await page.content()).includes("9007199254740993.01"), false);
+  assert.equal((await page.content()).includes("00000000-0000-4000-8000-000000000002"), false);
   assert.equal((await page.content()).includes("00000000-0000-4000-8000-000000000965"), false);
   await page.getByRole("navigation", { name: "Referral commission pages" }).getByRole("link", { name: "Next", exact: true }).click();
   await page.waitForURL(/page=2/);

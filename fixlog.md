@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 224 — Hide unneeded referrer identity from finance-only review
+
+### PRIV-208 — Omit referrer profile IDs until identity access is verified
+
+- **Before:** the `finance.view` referral commission register selected and rendered `referrer_id` even though commission eligibility, attribution and payout flows are not verified and finance-to-client identity access has not been reconciled.
+- **Plan:** remove the profile ID from the query, safe projection and UI; retain record status/dates and exact permission checks. Verify that the offline fixture's referrer ID is absent from the rendered finance page and no writes occur.
+- **Result:** `VERIFIED` locally. All 245 unit tests and TypeScript pass; the optimized production build succeeds, and the focused referral browser case confirms the referrer profile ID and exact amount are absent, pagination and the finance gate remain intact, and no writes occur. Referral attribution and payout remain unavailable.
+
 ## Phase 223 — Restore newest-first fix-log ordering
 
 ### DOC-207 — Keep phase history in descending order
