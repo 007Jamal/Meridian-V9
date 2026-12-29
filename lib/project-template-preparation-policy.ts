@@ -5,6 +5,8 @@ export type ProjectTemplateDraft = {
   milestones: string[];
   tasks: string[];
   teamRoles: string[];
+  acceptanceCriteria: string[];
+  handoffChecklist: string[];
   clientVisibility: string;
   versionNote: string;
 };
@@ -42,12 +44,16 @@ export function prepareProjectTemplate(input: Record<string, unknown>) {
   if (!tasks.ok) return tasks;
   const teamRoles = lines(input.teamRoles, "Team roles", 1, 10, 100);
   if (!teamRoles.ok) return teamRoles;
+  const acceptanceCriteria = lines(input.acceptanceCriteria, "Client acceptance criteria", 1, 12, 200);
+  if (!acceptanceCriteria.ok) return acceptanceCriteria;
+  const handoffChecklist = lines(input.handoffChecklist, "Handoff checklist", 1, 12, 200);
+  if (!handoffChecklist.ok) return handoffChecklist;
   const clientVisibility = text(input.clientVisibility, "Client visibility guidance", 10, 800);
   if (!clientVisibility.ok) return clientVisibility;
   const versionNote = text(input.versionNote, "Version rationale", 5, 240);
   if (!versionNote.ok) return versionNote;
   return {
     ok: true as const,
-    draft: { title: title.value, service: service.value, outcome: outcome.value, milestones: milestones.items, tasks: tasks.items, teamRoles: teamRoles.items, clientVisibility: clientVisibility.value, versionNote: versionNote.value } satisfies ProjectTemplateDraft,
+    draft: { title: title.value, service: service.value, outcome: outcome.value, milestones: milestones.items, tasks: tasks.items, teamRoles: teamRoles.items, acceptanceCriteria: acceptanceCriteria.items, handoffChecklist: handoffChecklist.items, clientVisibility: clientVisibility.value, versionNote: versionNote.value } satisfies ProjectTemplateDraft,
   };
 }

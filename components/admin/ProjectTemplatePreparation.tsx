@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { prepareProjectTemplate, type ProjectTemplateDraft } from "@/lib/project-template-preparation-policy";
 
-const initial = { title: "", service: "", outcome: "", milestones: "", tasks: "", teamRoles: "", clientVisibility: "", versionNote: "" };
+const initial = { title: "", service: "", outcome: "", milestones: "", tasks: "", teamRoles: "", acceptanceCriteria: "", handoffChecklist: "", clientVisibility: "", versionNote: "" };
 const field = "mt-2 block w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-navy outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 export default function ProjectTemplatePreparation() {
@@ -19,7 +19,7 @@ export default function ProjectTemplatePreparation() {
     setDraft(result.draft);
   }
 
-  const outlines: Array<[string, string[]]> = draft ? [["Milestone sequence", draft.milestones], ["Starter tasks", draft.tasks], ["Team-role coverage", draft.teamRoles]] : [];
+  const outlines: Array<[string, string[]]> = draft ? [["Milestone sequence", draft.milestones], ["Starter tasks", draft.tasks], ["Team-role coverage", draft.teamRoles], ["Client acceptance criteria", draft.acceptanceCriteria], ["Handoff checklist", draft.handoffChecklist]] : [];
 
   return <section aria-labelledby="project-template-heading" className="rounded-2xl border border-line bg-white p-5 sm:p-7">
     <h2 id="project-template-heading" className="font-serif text-2xl text-navy">{draft ? "Review delivery template outline" : "Prepare a delivery template"}</h2>
@@ -45,6 +45,8 @@ export default function ProjectTemplatePreparation() {
         <label className="block text-sm font-semibold">Milestone sequence <span className="font-normal text-gray">(one per line, up to 12)</span><textarea required value={values.milestones} onChange={event => setValues(current => ({ ...current, milestones: event.target.value }))} maxLength={1800} rows={5} className={field}/></label>
         <label className="block text-sm font-semibold">Starter tasks <span className="font-normal text-gray">(one per line, up to 30)</span><textarea required value={values.tasks} onChange={event => setValues(current => ({ ...current, tasks: event.target.value }))} maxLength={5000} rows={5} className={field}/></label>
         <label className="block text-sm font-semibold">Team-role coverage <span className="font-normal text-gray">(roles only, one per line)</span><textarea required value={values.teamRoles} onChange={event => setValues(current => ({ ...current, teamRoles: event.target.value }))} maxLength={1000} rows={4} className={field}/></label>
+        <label className="block text-sm font-semibold">Client acceptance criteria <span className="font-normal text-gray">(one observable criterion per line)</span><textarea required value={values.acceptanceCriteria} onChange={event => setValues(current => ({ ...current, acceptanceCriteria: event.target.value }))} maxLength={2400} rows={4} className={field}/></label>
+        <label className="block text-sm font-semibold">Handoff checklist <span className="font-normal text-gray">(one closeout item per line)</span><textarea required value={values.handoffChecklist} onChange={event => setValues(current => ({ ...current, handoffChecklist: event.target.value }))} maxLength={2400} rows={4} className={field}/></label>
         <label className="block text-sm font-semibold">Client visibility guidance<textarea required value={values.clientVisibility} onChange={event => setValues(current => ({ ...current, clientVisibility: event.target.value }))} minLength={10} maxLength={800} rows={4} className={field}/></label>
         <label className="block text-sm font-semibold sm:col-span-2">Version rationale<input required value={values.versionNote} onChange={event => setValues(current => ({ ...current, versionNote: event.target.value }))} minLength={5} maxLength={240} className={field}/></label>
       </div>

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 179 — Add acceptance and handoff criteria to delivery templates
+
+### BUILD-161 — Prepare client review and closeout checkpoints
+
+- **Before:** delivery template preparation captured outcomes, milestones, starter tasks, role coverage and client visibility but did not capture how client acceptance would be evaluated or what must be handed over at project closeout.
+- **Plan:** add bounded, unique line-item fields for observable client acceptance criteria and handoff checklist; validate and show them in the local review; extend unit and offline browser coverage; update the implementation blueprint. Keep template save/copy unavailable and do not write project or database state.
+- **Result:** `VERIFIED` locally. The template preview now displays both new lists, and preparation rejects a missing criterion or more than 12 closeout items. Both policy tests, the focused offline template browser case, TypeScript and production build pass. The browser case confirms editability and that no write request occurs. No SQL, project mutation or provider operation occurred; durable template versioning, approval and project application remain open.
+
 ## Current integration gate
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.

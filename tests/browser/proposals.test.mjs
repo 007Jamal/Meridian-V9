@@ -504,12 +504,16 @@ test("project template outline stays in preparation until template storage and c
   await page.getByLabel(/Milestone sequence/).fill("Discovery and scope\nDesign review\nBuild and acceptance");
   await page.getByLabel(/Starter tasks/).fill("Confirm access boundaries\nReview responsive screens\nPrepare handover notes");
   await page.getByLabel(/Team-role coverage/).fill("Primary project manager\nBackup project manager\nProduct designer\nDelivery engineer");
+  await page.getByLabel(/Client acceptance criteria/).fill("All agreed portal pages work at supported screen sizes\nClient can access only their own project records");
+  await page.getByLabel(/Handoff checklist/).fill("Share approved operating guide\nTransfer agreed source and credentials securely");
   await page.getByLabel("Client visibility guidance").fill("Share approved milestone names, dates and client-ready updates only.");
   await page.getByLabel("Version rationale").fill("Initial outline for structured delivery planning.");
   await page.getByRole("button", { name: "Review template outline", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "no template was saved, approved or copied into a project" }).waitFor();
   await page.getByText("Discovery and scope", { exact: true }).waitFor();
   await page.getByText("Backup project manager", { exact: true }).waitFor();
+  await page.getByText("Client acceptance criteria", { exact: true }).waitFor();
+  await page.getByText("Handoff checklist", { exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Save template unavailable", exact: true }).isDisabled(), true);
   await page.getByRole("button", { name: "Edit template outline", exact: true }).click();
   assert.equal(await page.getByLabel("Template name").inputValue(), "Client portal launch");
