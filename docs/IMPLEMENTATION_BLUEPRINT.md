@@ -18,6 +18,8 @@ Admin routes that need separate view and manage permissions now authenticate onc
 
 Admin overview count queries remain parallel and now preserve failed, null or invalid count results as `Unavailable`; only a verified integer count is rendered numerically, including a real zero. This prevents query errors from looking like empty work queues. The count grid loads from a separate private `admin.view`-authorized endpoint, so those reads no longer hold the initial page content behind them. The client validates the response and shows an accessible skeleton until counts arrive.
 
+The Admin overview endpoint has a signed-out browser regression: requests without a session receive 403 with no counts and `no-store` caching. This verifies the local route boundary only; live permission grants and RLS remain part of the deferred database verification gate.
+
 The Services, FAQs, Blog, Testimonials, Team, Portfolio, Meetings, Refund detail and Reconciliation workspaces request paired view/manage decisions in one Admin authorization pass. Each route still reads its own permission result independently; data remains behind the same view check, and manage-only preparation controls still use the manage result. Local typecheck, production build and focused browser coverage pass; full GitHub workflow is pending.
 
 Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and a target prefetch after hover; it does not assume one fixed request count because Next.js may emit multiple RSC requests.

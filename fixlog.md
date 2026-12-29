@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 260 — Guard the Admin overview endpoint against signed-out access
+
+### SEC-243 — Add a signed-out and cache-control regression
+
+- **Before:** the overview route already checked `admin.view` and set private no-store headers, but browser coverage only exercised an authenticated dashboard load with delayed counts.
+- **Plan:** verify an unauthenticated request receives no operational counts and a non-cacheable response.
+- **Result:** `VERIFIED` locally. The focused offline browser regression receives HTTP 403, `{ error: "Forbidden." }`, and a `no-store` cache directive. Next adds its own `max-age=0` directive in this runtime; the test checks the essential no-store property. No live Supabase access was used.
+
 ## Phase 259 — Align the dashboard browser assertion with its heading
 
 ### QA-242 — Correct a stale Portal activity heading expectation

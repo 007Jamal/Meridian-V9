@@ -120,6 +120,15 @@ test("Admin overview renders its shell without waiting for the count API", async
   assert.equal(await page.getByRole("status", { name: "Loading overview counts", exact: true }).count(), 0);
 });
 
+test("Admin overview endpoint denies signed-out requests and is not cached", async t => {
+  const context = await browser.newContext();
+  t.after(() => context.close());
+  const response = await context.request.get(`${origin}/api/admin/overview`);
+  assert.equal(response.status(), 403);
+  assert.match(response.headers()["cache-control"], /no-store/);
+  assert.deepEqual(await response.json(), { error: "Forbidden." });
+});
+
 test("client commercial responses remain local until their transaction is verified", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   const commercialPosts = [];
