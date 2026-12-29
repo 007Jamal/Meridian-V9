@@ -1977,8 +1977,12 @@ test("payment return checks validate ownership and invoice membership without tr
   await page.route("**/api/client/payment-status?reference=offline-unknown", route => { checks++; return route.fulfill({ status: checks === 1 ? 503 : 200, contentType: "application/json", body: JSON.stringify(checks === 1 ? { error: "Unavailable" } : { status: "successful", invoiceId: "00000000-0000-4000-8000-000000000850" }) }); });
   await page.goto(`${origin}/portal/payments?reference=offline-unknown`);
   await page.getByRole("heading", { name: "Payment status unavailable", exact: true }).waitFor();
+  const returnStatus = page.getByRole("region", { name: "Payment return status" });
+  assert.equal(await returnStatus.getByRole("link", { name: "Billing history", exact: true }).getAttribute("href"), "/portal/payments");
+  assert.equal(await returnStatus.getByRole("link", { name: "Prepare a billing question", exact: true }).getAttribute("href"), "/portal/support/new");
   await page.getByRole("button", { name: "Check again", exact: true }).click();
   await page.getByRole("heading", { name: "Recorded successful", exact: true }).waitFor();
+  assert.equal(await returnStatus.getByRole("link", { name: "Review payment and receipt records", exact: true }).getAttribute("href"), "/portal/payments/invoice/00000000-0000-4000-8000-000000000850");
   assert.equal(checks, 2); assert.deepEqual(writes, []);
 });
 

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 185 — Give payment return errors safe next steps
+
+### BUILD-167 — Link recorded and unavailable returns to billing follow-up
+
+- **Before:** the payment-return status component could report that an authorized record was unavailable but did not point to billing history or a support channel. When a matching invoice ID was available, it linked to the general invoice page rather than the recorded payment and receipt history.
+- **Plan:** link a returned invoice to its payment/receipt history; keep billing history available; offer a support preparation link only for unavailable or exhausted checks. Add focused offline browser assertions and keep all payment state read-only.
+- **Result:** `VERIFIED` locally. The focused payment-return browser check confirms billing history and support recovery links on an unavailable response, payment/receipt history on a recorded invoice, recovery on manual recheck, and zero write requests. `npm run build` passes TypeScript and the production build. No database, invoice, payment or provider state changed. Paystack settlement and live acceptance remain unverified.
+
 ## Phase 184 — Show scoped project change request history
 
 ### BUILD-166 — Add a client-safe change order register to project detail
