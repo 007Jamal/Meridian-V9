@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 255 — Recheck dependency advisories
+
+### SEC-238 — Confirm installed dependency audit status
+
+- **Before:** dependency security status was recorded in an earlier repository audit and could have changed since then.
+- **Plan:** query the current lockfile dependency tree with npm audit at the low severity threshold; do not change packages unless the audit identifies a concrete issue.
+- **Result:** `VERIFIED` locally. `npm audit --audit-level=low` reports zero vulnerabilities. No dependency or lockfile changes were needed.
+
 ## Phase 254 — Verify the cumulative server-hardening batch
 
 ### QA-237 — Run the complete unit suite and production build
