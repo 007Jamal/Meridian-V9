@@ -22,6 +22,6 @@ export default async function AdminMeetingDetail({ params }: { params: Promise<{
       {meeting.agenda ? <div className="mt-7 rounded-xl bg-[#fafbfd] p-4"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">Agenda</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray">{meeting.agenda}</p></div> : null}
       <div className="mt-7 grid gap-4 md:grid-cols-2"><div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">Internal notes</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray">{meeting.internal_notes || "No internal notes."}</p></div><div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">Client notes</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray">{meeting.client_notes || "No client notes."}</p></div></div>
     </section>
-    <AdminMeetingMinutes meetingId={meeting.id} initial={minutes} />
+    <AdminMeetingMinutes initial={minutes} />
   </div></main>;
 }

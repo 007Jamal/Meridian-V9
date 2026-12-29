@@ -1,22 +1,27 @@
 "use client";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { meetingMinutesProjection } from "@/lib/meeting-minutes-projection";
 
 type Minutes = { id: string; meeting_id: string; summary: string | null; discussion_points: string | null; decisions: string | null; action_items: string | null; next_steps: string | null; client_visible: boolean; status: string } | null;
-const transitions: Record<string, {label:string,next:string}[]> = {
-  draft: [{label:"Submit for review",next:"review"}],
-  review: [{label:"Return to draft",next:"draft"},{label:"Approve",next:"approved"}],
-  approved: [{label:"Publish to client",next:"published"}],
-  published: [{label:"Archive",next:"archived"}],
-  archived: [],
+const fields = [
+  ["summary", "Summary"],
+  ["discussion_points", "Discussion points"],
+  ["decisions", "Decisions"],
+  ["action_items", "Action items"],
+  ["next_steps", "Next steps"],
+] as const;
+const transitionLabels: Record<string, string[]> = {
+  draft: ["Submit for review"],
+  review: ["Return to draft", "Approve"],
+  approved: ["Publish to client"],
+  published: ["Archive"],
 };
-export default function AdminMeetingMinutes({ meetingId, initial }: { meetingId: string; initial: Minutes }) {
-  const [minutes,setMinutes]=useState(initial); const [form,setForm]=useState({summary:initial?.summary??"",discussion_points:initial?.discussion_points??"",decisions:initial?.decisions??"",action_items:initial?.action_items??"",next_steps:initial?.next_steps??""}); const [busy,setBusy]=useState(false); const [error,setError]=useState("");
-  async function save() { setBusy(true);setError("");const s=createClient();let id=minutes?.id; if(!id){const {data,error:e}=await s.from("meeting_minutes").insert({meeting_id:meetingId,...form,status:"draft",client_visible:false}).select(meetingMinutesProjection).single();if(e){setError(e.message);setBusy(false);return;} id=data.id;setMinutes(data);} else {const {data,error:e}=await s.from("meeting_minutes").update(form).eq("id",id).select(meetingMinutesProjection).single();if(e){setError(e.message);setBusy(false);return;}setMinutes(data);}setBusy(false); }
-  async function transition(next:string){if(!minutes)return;setBusy(true);setError("");const s=createClient();const payload:any={status:next};if(next==="published")payload.client_visible=true; if(next!=="published")payload.client_visible=false;const {data,error:e}=await s.from("meeting_minutes").update(payload).eq("id",minutes.id).select(meetingMinutesProjection).single();if(e)setError(e.message);else setMinutes(data);setBusy(false);}
-  return <section className="mt-8 rounded-2xl border border-line bg-white p-6 sm:p-8"><div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Minutes workflow</p><h2 className="mt-1 font-serif text-3xl">{minutes ? minutes.status.replaceAll("_"," ") : "Draft"}</h2><p className="mt-2 text-xs text-gray">Draft internally → review → approve → publish to the client.</p></div><span className="rounded-full bg-pale px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-accent">{minutes?.client_visible ? "Client visible" : "Internal"}</span></div>
-    <div className="mt-7 grid gap-4"><textarea value={form.summary} onChange={e=>setForm({...form,summary:e.target.value})} placeholder="Summary" className="min-h-28 rounded-xl border border-line px-4 py-3 text-sm"/><textarea value={form.discussion_points} onChange={e=>setForm({...form,discussion_points:e.target.value})} placeholder="Discussion points" className="min-h-28 rounded-xl border border-line px-4 py-3 text-sm"/><textarea value={form.decisions} onChange={e=>setForm({...form,decisions:e.target.value})} placeholder="Decisions" className="min-h-28 rounded-xl border border-line px-4 py-3 text-sm"/><textarea value={form.action_items} onChange={e=>setForm({...form,action_items:e.target.value})} placeholder="Action items" className="min-h-28 rounded-xl border border-line px-4 py-3 text-sm"/><textarea value={form.next_steps} onChange={e=>setForm({...form,next_steps:e.target.value})} placeholder="Next steps" className="min-h-28 rounded-xl border border-line px-4 py-3 text-sm"/></div>
-    {error?<p className="mt-4 text-xs text-red-700">{error}</p>:null}<div className="mt-5 flex flex-wrap gap-3"><button disabled={busy} onClick={save} className="min-h-10 rounded-xl bg-navy px-4 text-xs font-semibold text-white disabled:opacity-50">{busy?"Saving…":"Save draft"}</button>{minutes && transitions[minutes.status]?.map(t=><button key={t.next} disabled={busy} onClick={()=>transition(t.next)} className="min-h-10 rounded-xl border border-line px-4 text-xs font-semibold text-navy disabled:opacity-50">{t.label}</button>)}</div>
+export default function AdminMeetingMinutes({ initial }: { initial: Minutes }) {
+  const [form,setForm]=useState({summary:initial?.summary??"",discussion_points:initial?.discussion_points??"",decisions:initial?.decisions??"",action_items:initial?.action_items??"",next_steps:initial?.next_steps??""});
+  const [review,setReview]=useState<typeof form|null>(null);
+  const currentStatus=initial?.status.replaceAll("_"," ")??"Draft preparation";
+  return <section className="mt-8 rounded-2xl border border-line bg-white p-6 sm:p-8"><div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Minutes workflow preparation</p><h2 className="mt-1 font-serif text-3xl">{currentStatus}</h2><p className="mt-2 text-xs text-gray">Draft internally → review → approve → publish to the client.</p></div><span className="rounded-full bg-pale px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-accent">{initial?.client_visible ? "Recorded client-visible" : "Internal"}</span></div>
+    {review ? <div className="mt-6 space-y-5"><p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6">Local preparation only. Nothing was saved, approved, published or shared with the client.</p><dl className="divide-y divide-line rounded-xl border border-line px-4">{fields.map(([key,label])=><div key={key} className="py-3"><dt className="text-xs font-semibold text-gray">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm text-navy">{review[key]||"Not entered"}</dd></div>)}</dl><div className="flex flex-wrap gap-3"><button type="button" onClick={()=>setReview(null)} className="min-h-10 rounded-xl border border-line px-4 text-xs font-semibold text-navy">Edit preparation</button><button type="button" disabled className="min-h-10 rounded-xl bg-navy px-4 text-xs font-semibold text-white opacity-50">Save draft unavailable</button></div></div> : <><div className="mt-7 grid gap-4">{fields.map(([key,label])=><textarea key={key} aria-label={label} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})} placeholder={label} className="min-h-28 rounded-xl border border-line px-4 py-3 text-sm"/>)}</div><div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={()=>setReview({...form})} className="min-h-10 rounded-xl bg-navy px-4 text-xs font-semibold text-white">Review minutes preparation</button><button type="button" disabled className="min-h-10 rounded-xl border border-line px-4 text-xs font-semibold text-navy opacity-50">Save draft unavailable</button></div></>}
+    <p className="mt-4 text-xs leading-5 text-gray">Recorded state: {currentStatus} · {initial?.client_visible ? "recorded as client-visible" : "not recorded as client-visible"}. Durable drafting, approval, publishing, audit and RLS checks are deferred.</p>
+    {initial && transitionLabels[initial.status] && <div className="mt-5 flex flex-wrap gap-3">{transitionLabels[initial.status].map(label=><button key={label} type="button" disabled aria-label={`${label} unavailable`} className="min-h-10 rounded-xl border border-line px-4 text-xs font-semibold text-navy opacity-50">{label} unavailable</button>)}</div>}
   </section>;
 }

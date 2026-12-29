@@ -1947,10 +1947,16 @@ test("Admin meeting minutes pass only the editor projection to the browser", asy
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
   await page.goto(`${origin}/admin/meetings/00000000-0000-4000-8000-000000002700`);
-  await page.getByText("Minutes workflow", { exact: true }).waitFor();
+  await page.getByText("Minutes workflow preparation", { exact: true }).waitFor();
   assert.equal(await page.getByPlaceholder("Summary").inputValue(), "Approved client summary");
   assert.equal((await page.content()).includes("MINUTES-ACTOR-SECRET"), false);
   assert.equal((await page.content()).includes("published_at"), false);
+  await page.getByPlaceholder("Summary").fill("Prepared replacement summary");
+  await page.getByRole("button", { name: "Review minutes preparation", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "Nothing was saved, approved, published or shared" }).waitFor();
+  await page.getByText("Prepared replacement summary", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Save draft unavailable", exact: true }).isDisabled(), true);
+  assert.equal(await page.getByRole("button", { name: "Archive unavailable", exact: true }).isDisabled(), true);
   assert.deepEqual(writes, []);
 });
 

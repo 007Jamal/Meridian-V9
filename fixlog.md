@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 162 — Defer unverified meeting minutes writes
+
+### BUILD-144 — Keep Admin minutes workflow local during structure-first work
+
+- **Before:** the Admin minutes editor still called Supabase directly to save and transition draft/review/approval/publication states, even though this phase defers unverified workflow writes and live RLS acceptance.
+- **Plan:** retain the bounded safe read and editor fields, convert save to an explicit local review state, disable persistence and all workflow transitions, and verify the proposed text can be reviewed without any write request. Keep no status/approval/publication claims and make no SQL changes.
+- **Result:** `VERIFIED` locally. The editor now retains changes only in component memory and offers a local review that says no draft was saved or shared. The Save draft control and only the transitions relevant to the recorded state are disabled; the component no longer imports a Supabase client or calls a write method. The focused Admin meeting browser regression verifies local review, visible prepared text, disabled save/archive actions and zero write requests. The production build (including TypeScript) passes. No SQL, live RLS, durable approval or publication behavior was exercised.
+
 ## Phase 161 — Limit Admin meeting minutes data
 
 ### BUILD-143 — Keep unused minute metadata out of the client component

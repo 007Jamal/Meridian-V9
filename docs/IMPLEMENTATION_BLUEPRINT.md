@@ -371,7 +371,7 @@ Retain valid existing routes where they already serve the required function. Rou
 - `/admin/projects/[id]` already provides overview, delivery, team, updates, changes and documents tabs; `/admin/people/[id]`, `/admin/inquiries/[id]` and commercial details also exist. Complete these workspaces with verified CRM relationships, transactional operator actions, assignment controls and deployed access enforcement rather than creating duplicate routes.
 - Build functional editors/review actions for services, portfolio, blog, testimonials, public team, FAQs/home/about/legal/SEO/settings. Reuse shared validated forms without exposing unrestricted JSON/table writes as business operations.
 - Continue completing the existing internal communication, AI operations, governance, HR lifecycle and reporting screens. Meetings and meeting minutes have dedicated creation/detail components; integrate them with verified project permissions, attendee mappings and availability.
-- The Admin meeting detail and minutes editor now share a narrow projection of the editor fields and status, keeping unused actor/publication metadata outside the browser component. Existing minute workflow writes remain untested against live RLS and approval/audit requirements.
+- The Admin meeting detail and minutes editor now share a narrow projection of the editor fields and status, keeping unused actor/publication metadata outside the browser component. Admins can review minute text locally, while draft persistence and review/approval/publication actions are disabled until authorization, transactional audit and RLS are verified.
 
 ## Continuous SEO, performance and operational tracks
 
