@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 169 — Reconcile role evidence in implementation docs
+
+### BUILD-151 — Remove stale live-role and helper divergence claims
+
+- **Before:** the schema document labelled application compatibility aliases as observed live roles and described candidate migration helpers without making their unapplied status clear. Blueprint B02 still described divergent Admin role checks and omitted employment-state enforcement, despite current finance and workflow paths sharing `access-policy.ts` checks.
+- **Plan:** label role aliases and migration helpers as application/candidate evidence only, remove unsupported live-role assertions, and update B02 to match current global guard behavior and its remaining scope limits. Do not query or change Supabase.
+- **Result:** `VERIFIED` by source inspection and `git diff --check`. The schema documentation now distinguishes app aliases and unapplied migration helpers from live evidence. B02 records shared global checks and the remaining scoped/conditional-grant integration gaps. No SQL or database access occurred.
+
 ## Phase 168 — Gate generic Admin finance operations
 
 ### BUILD-150 — Close generic resource and state-transition finance paths

@@ -37,21 +37,25 @@
 There is **no** `client_admin` / `client_member` split. Multiple people can be attached to one
 client through `client_users` (see §4) without inventing a client hierarchy.
 
-### Discovered live roles
+### Application role compatibility
 
-`lib/admin-core.ts` and `lib/admin-finance.ts` read `profiles.role` and match `founder` / `ceo`,
-then fall back to `role_permissions` + `permission_grants`. The revised four roles therefore need
-a **mapping**, not a destructive rename:
+These are application mappings in `lib/access-policy.ts`, not verified live role rows. The
+structure-first phase defers database inspection and changes. Preserve these aliases for
+compatibility while using the approved four-role model in product behavior:
 
-| Live value (observed) | Revised role |
+| Application role value | Canonical role |
 | --- | --- |
 | `founder` | `super_admin` |
 | `ceo` | `admin` |
-| (internal staff roles) | `staff` |
-| (client portal users) | `client` |
+| `lead`, `contractor` | `staff` |
+| `super_admin`, `admin`, `staff`, `client` | Same value |
 
-The foundation migration defines helpers that recognise **both** vocabularies so old and new rows
-coexist during the transition (`public.is_staff()`, `public.is_super_admin()`).
+Live role enum values, profile rows, grants and deployed policies still require reconciliation
+before database integration. Do not treat these application aliases as a finding about production.
+
+The unapplied candidate foundation migration defines helpers that recognise both vocabularies
+(`public.is_staff()`, `public.is_super_admin()`). This does not establish their live presence,
+ownership, grants or behavior.
 
 ---
 
