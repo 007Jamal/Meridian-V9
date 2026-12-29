@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 214 — Prefill referral program support drafts
+
+### BUILD-196 — Keep referral questions tied to the correct workflow
+
+- **Before:** the Client Portal clearly stated that referral sharing is inactive, but its support link opened a blank request with no referral context.
+- **Plan:** prefill a “Referral program question” subject while keeping the draft unsent and the program inactive. Verify the support preparation field and existing account-scoped referral list/detail behavior; do not create referral attribution, commissions or payouts.
+- **Result:** `VERIFIED` locally. The focused referral browser test confirms the support path opens with “Referral program question” prefilled, and existing pagination/account-scoped record behavior remains intact. TypeScript and the production build pass. No referral link, attribution, commission, payout, database or provider operation occurred.
+
 ## Phase 213 — Give clients a billing recovery path
 
 ### BUILD-195 — Prepare a support question when checkout is unavailable

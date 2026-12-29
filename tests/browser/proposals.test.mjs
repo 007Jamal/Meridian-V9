@@ -2169,6 +2169,10 @@ test("referrals are account-owned and paginated without invented currency or ref
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/referrals`);
   await page.getByRole("heading", { name: "Referral sharing is not active", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Prepare a referral question", exact: true }).click();
+  await page.getByRole("heading", { name: "Prepare a support request", exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Subject", { exact: true }).inputValue(), "Referral program question");
+  await page.goto(`${origin}/portal/referrals`);
   assert.equal(await page.getByRole("region", { name: "Your referral records" }).getByRole("link").count(), 25);
   await page.getByRole("navigation", { name: "Referral pages" }).getByRole("link", { name: "Next", exact: true }).click();
   await page.waitForURL(/page=2/);
