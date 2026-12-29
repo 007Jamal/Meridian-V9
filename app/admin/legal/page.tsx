@@ -16,6 +16,8 @@ const termsChecks = [
   { id: "terms_entity_jurisdiction", area: "terms" as const, label: "Resolve governing country, jurisdiction, effective date, update date and contact email placeholders." },
   { id: "terms_commercial_alignment", area: "terms" as const, label: "Review payment, tax, refund, milestone and project acceptance language against the approved commercial agreement templates." },
   { id: "terms_indemnity_liability", area: "terms" as const, label: "Review the indemnity and liability limits together, including scope, exclusions, caps and applicable law." },
+  { id: "terms_indemnity_scope", area: "terms" as const, label: "Have counsel define which third-party claims and losses the indemnity covers, and check how client-provided content, misuse and breach are treated." },
+  { id: "terms_indemnity_process", area: "terms" as const, label: "Have counsel review notice, cooperation, defense control, settlement consent and how the clause interacts with Meridian's own acts and liability limits." },
   { id: "terms_acceptance_version", area: "terms" as const, label: "Confirm account acceptance, material-change notice, exact-version recording and withdrawal/re-acceptance behavior." },
 ];
 const legalChecks = [...termsChecks, ...privacyChecks];

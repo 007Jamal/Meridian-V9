@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 164 — Make indemnity review questions explicit
+
+### BUILD-146 — Split indemnification scope and procedure for counsel review
+
+- **Before:** the Admin legal page displayed the supplied unapproved indemnification clause and one broad indemnity/liability checklist item, without separate prompts for claim scope and defense/settlement process.
+- **Plan:** add specific counsel-review questions for covered claims/losses and treatment of supplied content/misuse/breach, plus notice/cooperation, defense control, settlement consent and the interaction with Meridian's own acts/liability limits. Keep them as questions only; do not draft new operative language, approve, publish or record consent. Verify Admin rendering and a local checklist review with zero writes.
+- **Result:** `VERIFIED` locally. The checklist now asks counsel separately about covered third-party claims/losses and supplied-content, misuse and breach treatment, then notice/cooperation, defense control, settlement consent and interaction with Meridian's acts/liability limits. The clause itself is unchanged and remains visibly unapproved. TypeScript, the production build, all 224 unit tests and the focused Admin browser case pass; the browser review remains local and sends zero write requests. No legal interpretation, approval, publication, acceptance or durable record was produced.
+
 ## Phase 163 — Defer unverified meeting creation
 
 ### BUILD-145 — Prepare a client meeting without inserting a booking

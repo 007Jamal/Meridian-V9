@@ -1504,10 +1504,13 @@ test("Admin legal review exposes the supplied indemnification draft without publ
   await page.getByText(/You agree to indemnify and hold Meridian Solutions harmless/).waitFor();
   await page.getByText(/not presented as an active promise/).waitFor();
   await page.getByLabel("Review the indemnity and liability limits together, including scope, exclusions, caps and applicable law.", { exact: true }).selectOption("ready_for_counsel");
+  await page.getByLabel("Have counsel define which third-party claims and losses the indemnity covers, and check how client-provided content, misuse and breach are treated.", { exact: true }).selectOption("business_detail_needed");
+  await page.getByLabel("Have counsel review notice, cooperation, defense control, settlement consent and how the clause interacts with Meridian's own acts and liability limits.", { exact: true }).selectOption("ready_for_counsel");
   await page.getByLabel("Review hosting, email, payment, anti-abuse and AI providers, international transfers and any processor terms.", { exact: true }).selectOption("business_detail_needed");
   await page.getByRole("button", { name: "Review checklist", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "No legal status, publication or acceptance changed" }).waitFor();
-  await page.getByText("Terms · Ready for qualified counsel", { exact: true }).waitFor();
+  assert.equal(await page.getByText("Terms · Ready for qualified counsel", { exact: true }).count(), 2);
+  await page.getByText("Terms · Meridian details needed", { exact: true }).waitFor();
   await page.getByText("Privacy · Meridian details needed", { exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Approve or publish unavailable", exact: true }).isDisabled(), true);
   assert.deepEqual(writes, []);
