@@ -25,6 +25,14 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** retain authentication or the existing Admin permission check, then return private/no-store `410` before business data or provider operations. Leave the separate secret-protected notification dispatcher unchanged. Add offline route coverage and update the blueprint. Do not send email or change SQL/data.
 - **Result:** `VERIFIED` locally. All 25 authorized calls across the project, HR, AI, communications, membership, meeting invite, notification and preference endpoints return private/no-store `410`; a client without the required Admin permission still receives `403`. The focused browser regression, TypeScript and production build pass. The secret-protected notification dispatcher was not invoked. No business data, SQL, email or provider state changed. Repo search found no app callers for the gated routes; external callers cannot be inventoried from this checkout.
 
+## Phase 176 — Prepare task assignee within project roster
+
+### BUILD-158 — Add a bounded, local assignee choice to task preparation
+
+- **Before:** project task preparation covered milestone, visibility, titles, description and due date but had no assignee field, despite assignments being a required delivery feature.
+- **Plan:** load at most 50 active member profile IDs for the current project only when the actor can manage projects. Offer a local assignee choice only when the bounded roster and every required profile name load and validate; otherwise keep task drafting available but disable assignment. State that employment/contractor engagement, department, capacity and assignment eligibility remain unverified. Add an offline browser assertion and update the blueprint. Do not write a task, assignment or SQL.
+- **Result:** `VERIFIED` locally. Task preparation now offers a planned assignee from a bounded list of active project membership records, using profile names; missing/oversized roster or incomplete name lookup disables assignment while preserving the unassigned draft path. The focused browser case selects a real fixture roster member in the local review and confirms no write request. TypeScript and production build pass. No task, assignment, SQL or live state changed; employment/contractor, department, scope and capacity checks remain open.
+
 ## Phase 173 — Gate generic content publication
 
 ### BUILD-155 — Disable the unused public-content state endpoint

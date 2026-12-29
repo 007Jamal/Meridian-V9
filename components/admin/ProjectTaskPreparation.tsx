@@ -3,11 +3,12 @@
 import { useState, type FormEvent } from "react";
 
 type MilestoneOption = { id: string; title: string };
-type Draft = { milestoneId: string; title: string; clientTitle: string; description: string; dueDate: string; visibility: "internal" | "client" };
-const empty: Draft = { milestoneId: "", title: "", clientTitle: "", description: "", dueDate: "", visibility: "internal" };
+type AssigneeOption = { id: string; label: string };
+type Draft = { milestoneId: string; assigneeId: string; title: string; clientTitle: string; description: string; dueDate: string; visibility: "internal" | "client" };
+const empty: Draft = { milestoneId: "", assigneeId: "", title: "", clientTitle: "", description: "", dueDate: "", visibility: "internal" };
 const field = "mt-2 block w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-navy outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 
-export default function ProjectTaskPreparation({ milestones }: { milestones: MilestoneOption[] }) {
+export default function ProjectTaskPreparation({ milestones, assignees, assignmentAvailable }: { milestones: MilestoneOption[]; assignees: AssigneeOption[]; assignmentAvailable: boolean }) {
   const [draft, setDraft] = useState<Draft>(empty);
   const [review, setReview] = useState(false);
   const [error, setError] = useState("");
@@ -35,6 +36,7 @@ export default function ProjectTaskPreparation({ milestones }: { milestones: Mil
       <p role="status" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6">Preparation only: no task was saved, assigned or shared.</p>
       <dl className="mt-4 grid gap-4 rounded-xl border border-line p-4 text-sm sm:grid-cols-2">
         <div><dt className="text-xs text-gray">Milestone</dt><dd className="mt-1 font-semibold">{milestones.find(milestone => milestone.id === draft.milestoneId)?.title}</dd></div>
+        <div><dt className="text-xs text-gray">Planned assignee</dt><dd className="mt-1 font-semibold">{draft.assigneeId ? assignees.find(person => person.id === draft.assigneeId)?.label || "Assignee unavailable" : "Unassigned"}</dd></div>
         <div><dt className="text-xs text-gray">Visibility</dt><dd className="mt-1 font-semibold">{draft.visibility === "client" ? "Client visible after authorized save" : "Internal"}</dd></div>
         <div><dt className="text-xs text-gray">Internal task title</dt><dd className="mt-1 font-semibold">{draft.title.trim()}</dd></div>
         {draft.visibility === "client" && <div><dt className="text-xs text-gray">Client-facing title</dt><dd className="mt-1 font-semibold">{draft.clientTitle.trim()}</dd></div>}
@@ -46,6 +48,7 @@ export default function ProjectTaskPreparation({ milestones }: { milestones: Mil
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label htmlFor="project-task-milestone" className="text-sm font-semibold">Milestone</label><select id="project-task-milestone" required value={draft.milestoneId} onChange={event => setDraft({ ...draft, milestoneId: event.target.value })} className={field}><option value="">Choose a milestone</option>{milestones.map(milestone => <option key={milestone.id} value={milestone.id}>{milestone.title}</option>)}</select></div>
+        <div><label htmlFor="project-task-assignee" className="text-sm font-semibold">Planned assignee <span className="font-normal text-gray">(optional)</span></label><select id="project-task-assignee" value={draft.assigneeId} onChange={event => setDraft({ ...draft, assigneeId: event.target.value })} disabled={!assignmentAvailable} className={field}><option value="">Leave unassigned</option>{assignees.map(person => <option key={person.id} value={person.id}>{person.label}</option>)}</select>{!assignmentAvailable && <p className="mt-2 text-xs leading-5 text-gray">Project roster could not be verified, so no assignee can be prepared.</p>}{assignmentAvailable && <p className="mt-2 text-xs leading-5 text-gray">Options are current project-member records only. Employment, contractor engagement, department, capacity and assignment eligibility are not verified.</p>}</div>
         <div><label htmlFor="project-task-visibility" className="text-sm font-semibold">Visibility</label><select id="project-task-visibility" value={draft.visibility} onChange={event => setDraft({ ...draft, visibility: event.target.value as Draft["visibility"] })} className={field}><option value="internal">Internal</option><option value="client">Client visible after authorized save</option></select></div>
         <div><label htmlFor="project-task-title" className="text-sm font-semibold">Internal task title</label><input id="project-task-title" required minLength={3} maxLength={160} value={draft.title} onChange={event => setDraft({ ...draft, title: event.target.value })} className={field}/></div>
         {draft.visibility === "client" && <div><label htmlFor="project-task-client-title" className="text-sm font-semibold">Client-facing title</label><input id="project-task-client-title" required minLength={3} maxLength={160} value={draft.clientTitle} onChange={event => setDraft({ ...draft, clientTitle: event.target.value })} className={field}/></div>}
