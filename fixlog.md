@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 266 — Stop notification retries at the configured attempt limit
+
+### QUEUE-249 — Mark a fifth definite provider rejection as terminal
+
+- **Before:** the dispatcher selected pending deliveries only while `attempt_count < 5`, but after the fifth definite Resend rejection it wrote `pending`. That row was then skipped forever while appearing retryable.
+- **Plan:** centralize the five-attempt limit, validate the count before claiming, retry definite provider failures only before the limit, and mark the fifth failure terminal. Add unit and offline route coverage using a synthetic HTTP 429; do not call the live provider.
+- **Result:** `APPLIED`; local verification is in progress. The route now writes `failed` with `attempts_exhausted` on the fifth definite rejection and preserves retries below the limit. Live mail, durable backoff/scheduling and abandoned-processing recovery remain unverified.
+
 ## Phase 265 — Enforce email preferences before notification delivery
 
 ### PRIV-248 — Fail closed when recipient email preference is disabled or unknown

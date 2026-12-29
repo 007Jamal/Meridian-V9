@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { emailPreferenceDecision, notificationClaimed } from "../lib/notification-dispatch-policy.ts";
+import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition } from "../lib/notification-dispatch-policy.ts";
 
 const id = "00000000-0000-4000-8000-000000000123";
 
@@ -23,4 +23,11 @@ test("notification dispatch honors routine and urgent email preferences and fail
   assert.equal(emailPreferenceDecision(null, id, "normal"), "unavailable");
   assert.equal(emailPreferenceDecision({ ...preferences, profile_id: "other" }, id, "normal"), "unavailable");
   assert.equal(emailPreferenceDecision({ ...preferences, email_enabled: null }, id, "normal"), "unavailable");
+});
+
+test("notification provider failures stop retrying at the configured attempt limit", () => {
+  assert.equal(notificationRetryDisposition(1), "retry");
+  assert.equal(notificationRetryDisposition(MAX_NOTIFICATION_DELIVERY_ATTEMPTS - 1), "retry");
+  assert.equal(notificationRetryDisposition(MAX_NOTIFICATION_DELIVERY_ATTEMPTS), "exhausted");
+  for (const invalid of [0, -1, 1.5, "5", null]) assert.equal(notificationRetryDisposition(invalid), "invalid");
 });

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
-import { emailPreferenceDecision, notificationClaimed } from "@/lib/notification-dispatch-policy";
+import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition } from "@/lib/notification-dispatch-policy";
 import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit } from "@/lib/notification-dispatch-request";
 import { readBoundedResendJson, resendAcceptance, resendErrorMessage } from "@/lib/resend-response-policy";
 import { readBoundedJson } from "@/lib/request-body";
@@ -38,16 +38,22 @@ export async function POST(request: Request) {
     .from("notification_deliveries")
     .select("id,notification_id,channel,status,attempt_count")
     .eq("status", "pending")
-    .lt("attempt_count", 5)
+    .lt("attempt_count", MAX_NOTIFICATION_DELIVERY_ATTEMPTS)
     .order("created_at", { ascending: true })
     .limit(limit);
   if (error) return NextResponse.json({ error: "Unable to load notification queue." }, { status: 500 });
 
   const results = [];
   for (const delivery of deliveries ?? []) {
+    const currentAttemptCount = delivery.attempt_count;
+    if (typeof currentAttemptCount !== "number" || !Number.isSafeInteger(currentAttemptCount) || currentAttemptCount < 0 || currentAttemptCount >= MAX_NOTIFICATION_DELIVERY_ATTEMPTS) {
+      results.push({ id: delivery.id, status: "attempt_count_invalid" });
+      continue;
+    }
+    const attemptCount = currentAttemptCount + 1;
     const now = new Date().toISOString();
     const { data: claim, error: claimError } = await service.from("notification_deliveries").update({
-      status: "processing", last_attempt_at: now, attempt_count: Number(delivery.attempt_count || 0) + 1
+      status: "processing", last_attempt_at: now, attempt_count: attemptCount
     }).eq("id", delivery.id).eq("status", "pending").select("id").maybeSingle();
     if (!notificationClaimed(claim, claimError, delivery.id)) { results.push({ id: delivery.id, status: claimError ? "claim_failed" : "claim_lost" }); continue; }
 
@@ -104,8 +110,17 @@ export async function POST(request: Request) {
     }
     const responseBody = await readBoundedResendJson(response);
     if (!response.ok) {
-      const finalized = await finalizeDelivery(service, delivery.id, { status: "pending", error_message: resendErrorMessage(responseBody) });
-      results.push({ id: delivery.id, status: finalized ? "retry" : "finalize_failed" });
+      const disposition = notificationRetryDisposition(attemptCount);
+      const providerError = resendErrorMessage(responseBody);
+      const errorMessage = disposition === "exhausted"
+        ? `Maximum delivery attempts reached. ${providerError.slice(0, 450)}`
+        : disposition === "invalid" ? "Delivery attempt count is invalid. Review before retrying." : providerError;
+      const finalized = await finalizeDelivery(service, delivery.id, {
+        status: disposition === "retry" ? "pending" : "failed",
+        error_message: errorMessage,
+      });
+      const resultStatus = disposition === "retry" ? "retry" : disposition === "exhausted" ? "attempts_exhausted" : "attempt_count_invalid";
+      results.push({ id: delivery.id, status: finalized ? resultStatus : "finalize_failed" });
       continue;
     }
     const acceptance = resendAcceptance(responseBody);

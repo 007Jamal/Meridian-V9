@@ -142,6 +142,19 @@ test("notification dispatcher does not send when the recipient opted out of emai
   });
 });
 
+test("notification dispatcher closes a delivery after its fifth definite provider failure", async t => {
+  const page = await authenticatedPage(t);
+  const response = await page.request.post(`${origin}/api/internal/notifications/dispatch`, {
+    headers: { "x-meridian-dispatch-secret": "offline-dispatch-secret" },
+    data: { limit: 1 },
+  });
+  assert.equal(response.status(), 200);
+  assert.deepEqual(await response.json(), {
+    processed: 1,
+    results: [{ id: "00000000-0000-4000-8000-000000001808", status: "attempts_exhausted" }],
+  });
+});
+
 test("client commercial responses remain local until their transaction is verified", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   const commercialPosts = [];
