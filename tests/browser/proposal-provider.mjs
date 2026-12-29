@@ -391,7 +391,7 @@ globalThis.fetch = async (input, init) => {
     }
     return response({ code: "42501", message: "permission denied for table invoices" }, 403);
   }
-  if (url.pathname === "/rest/v1/invoice_items") return response([]);
+  if (url.pathname === "/rest/v1/invoice_items") return url.searchParams.get("invoice_id") === "eq.00000000-0000-4000-8000-000000000802" ? response([{ id: "00000000-0000-4000-8000-000000000803", invoice_id: "00000000-0000-4000-8000-000000000802", description: "Offline design milestone", quantity: "1.500", unit_price: "2000.00", tax_amount: "0.00", line_total: "3000.00", internal_note: "INVOICE-ITEM-PRIVATE-SECRET" }]) : response([]);
   if (url.pathname === "/rest/v1/payment_receipts") return url.searchParams.get("invoice_id") === "eq.00000000-0000-4000-8000-000000000801" ? response({ message: "Offline receipts unavailable" }, 503) : response([]);
   if (url.pathname === "/rest/v1/payments") {
     const reference=url.searchParams.get("provider_reference")?.slice(3);

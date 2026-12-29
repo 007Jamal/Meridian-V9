@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 167 — Narrow Admin invoice detail reads
+
+### BUILD-149 — Render validated exact invoice line items
+
+- **Before:** Admin invoice detail used `select("*")` on invoice, item, payment and receipt tables, passed unused raw item data to the page, and did not display the fetched line items.
+- **Plan:** select only displayed invoice/payment/receipt fields and explicit invoice-item fields; validate line item IDs/parent relationship, bounded description and exact decimal quantity/money; show the validated values without binary rounding or provider/actor metadata. Add focused policy/browser coverage; do not mutate invoices or change SQL.
+- **Result:** `VERIFIED` locally. The Admin detail now selects explicit invoice, invoice-item, payment and receipt columns instead of `*`. Invoice items must match the requested invoice, pass ID/text bounds and use exact decimal strings before rendering quantity, unit price, tax and line total. The focused browser case confirms those exact values render while the fixture's private item field stays out of the page. TypeScript, production build and all 226 unit tests pass. No invoice, payment, receipt, SQL or live database state changed.
+
 ## Phase 166 — Defer unverified invoice issuing and generation
 
 ### BUILD-148 — Keep Admin invoice actions read-only until their contracts are verified

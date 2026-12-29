@@ -1796,6 +1796,9 @@ test("Admin invoice views preserve decimal strings and distinguish query errors 
   await page.getByRole("region", { name: "Invoice action readiness" }).getByRole("heading", { name: "Invoice issuing and document generation are unavailable", exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Issue invoice", exact: true }).count(), 0);
   assert.equal(await page.getByRole("button", { name: "Generate invoice", exact: true }).count(), 0);
+  await page.getByText("Offline design milestone", { exact: true }).waitFor();
+  await page.getByText("NGN 3,000.00", { exact: true }).waitFor();
+  assert.equal((await page.content()).includes("INVOICE-ITEM-PRIVATE-SECRET"), false);
   const retiredGeneration = await page.request.post(`${origin}/api/admin/invoices/00000000-0000-4000-8000-000000000802/generate`);
   assert.equal(retiredGeneration.status(), 410);
   assert.deepEqual(writes, []);
