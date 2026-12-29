@@ -244,6 +244,8 @@ Structure-first finance boundary update: generic `/api/admin/resources/[resource
 
 Structure-first operations boundary update: unused generic `/api/admin/project-ops`, `/api/admin/tasks`, and `/api/admin/hr` endpoints, plus `/api/admin/ai/settings` and `/api/admin/ai/alerts`, now return permission-aware private/no-store `410` responses before business table or provider operations. Repository search found no app callers. Admin projects, HR and AI screens remain explicitly read-only/preparatory. This does not verify project assignment/membership enforcement, HR lifecycle ownership, AI usage/balance ledgers, provider behavior, or production RLS. Dedicated workflow contracts and staging acceptance remain required.
 
+Structure-first communications boundary update: unused generic `/api/communications`, `/api/communications/membership`, `/api/meetings/invite`, `/api/notifications`, `/api/notifications/preferences` and `/api/ai/escalate` routes now require an authenticated user or the existing Admin permission, then return private/no-store `410` before message, membership, attendee, notification, support-case or email operations. Current screens use scoped server loaders and local preparation, and no app caller was found for these generic routes. Existing notification dispatch remains a separate secret-protected integration and was not invoked or changed. Message sending, read-state writes, preferences, invitation delivery and AI-to-support handoff remain unfinished pending dedicated contracts, database/RLS checks and delivery evidence.
+
 These are static findings. Whether database constraints or deployed functions mitigate a path is unverified.
 
 | ID | Evidence and impact | Required resolution |

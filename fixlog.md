@@ -17,6 +17,14 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** preserve each route's relevant Admin permission check, then return private/no-store `410` before business-table or provider operations. Keep `401`/`403` for unsigned or unauthorized callers. Add offline browser coverage and document the integration gates. Do not change SQL, data, provider settings, or the visible preparation screens.
 - **Result:** `VERIFIED` locally. All 13 authorized GET/POST/PATCH/DELETE route checks return private/no-store `410`; a client without the required permission receives `403`. The focused browser regression, TypeScript, production build, and all 226 unit tests pass. No project/HR/AI business operation, SQL change, or provider call occurred. Repo search found no application callers; external callers cannot be inventoried from this checkout.
 
+## Phase 175 — Gate unverified communication and notification APIs
+
+### BUILD-157 — Disable unconsumed messaging, preference, invitation and escalation routes
+
+- **Before:** generic messaging routes could create/edit/delete messages, memberships, mentions and notifications; separate routes could add meeting attendees and send Resend email, update notification read state/preferences, or create AI escalation/support records. Repository search found no app callers; the visible screens use scoped server loaders and local preparation. Their live RLS and atomic delivery contracts are unverified.
+- **Plan:** retain authentication or the existing Admin permission check, then return private/no-store `410` before business data or provider operations. Leave the separate secret-protected notification dispatcher unchanged. Add offline route coverage and update the blueprint. Do not send email or change SQL/data.
+- **Result:** `VERIFIED` locally. All 25 authorized calls across the project, HR, AI, communications, membership, meeting invite, notification and preference endpoints return private/no-store `410`; a client without the required Admin permission still receives `403`. The focused browser regression, TypeScript and production build pass. The secret-protected notification dispatcher was not invoked. No business data, SQL, email or provider state changed. Repo search found no app callers for the gated routes; external callers cannot be inventoried from this checkout.
+
 ## Phase 173 — Gate generic content publication
 
 ### BUILD-155 — Disable the unused public-content state endpoint

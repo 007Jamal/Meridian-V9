@@ -1674,7 +1674,7 @@ test("Admin finance keeps decimal values exact and separates query failures from
   assert.equal((await client.request.post(`${origin}/api/admin/workflows`, { data: { table: "refunds", id: "00000000-0000-4000-8000-000000000001", status: "approved" } })).status(), 403);
 });
 
-test("unverified project, HR and AI routes stay permission-gated and perform no operations", async t => {
+test("unverified project, HR, AI, communication and notification routes stay gated", async t => {
   const admin = await authenticatedPage(t);
   const checks = [
     ["/api/admin/ai/settings", "GET"], ["/api/admin/ai/settings", "PATCH"],
@@ -1683,6 +1683,10 @@ test("unverified project, HR and AI routes stay permission-gated and perform no 
     ["/api/admin/project-ops", "PATCH"], ["/api/admin/project-ops", "DELETE"],
     ["/api/admin/tasks", "POST"], ["/api/admin/tasks", "PATCH"],
     ["/api/admin/hr", "GET"], ["/api/admin/hr", "POST"], ["/api/admin/hr", "PATCH"],
+    ["/api/communications", "GET"], ["/api/communications", "POST"], ["/api/communications", "PATCH"], ["/api/communications", "DELETE"],
+    ["/api/communications/membership", "POST"], ["/api/communications/membership", "DELETE"],
+    ["/api/meetings/invite", "POST"], ["/api/notifications", "GET"], ["/api/notifications", "PATCH"],
+    ["/api/notifications/preferences", "GET"], ["/api/notifications/preferences", "PATCH"], ["/api/ai/escalate", "POST"],
   ];
   for (const [path, method] of checks) {
     const response = await admin.request.fetch(`${origin}${path}`, { method, data: method === "GET" ? undefined : { id: "00000000-0000-4000-8000-000000000001" } });
