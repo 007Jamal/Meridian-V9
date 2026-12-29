@@ -1926,6 +1926,13 @@ test("Admin invoice views preserve decimal strings and distinguish query errors 
   const retiredGeneration = await page.request.post(`${origin}/api/admin/invoices/00000000-0000-4000-8000-000000000802/generate`);
   assert.equal(retiredGeneration.status(), 410);
   assert.deepEqual(writes, []);
+
+  const reader = await authenticatedPage(t, "00000000-0000-4000-8000-000000000003");
+  await reader.goto(`${origin}/admin/invoices`);
+  await reader.getByText("OFFLINE-ADMIN-INVOICE-1", { exact: true }).waitFor();
+  await reader.goto(`${origin}/admin/invoices/00000000-0000-4000-8000-000000000800`);
+  await reader.getByRole("heading", { name: "OFFLINE-DEPENDENCY", exact: true }).waitFor();
+  assert.equal(await reader.getByRole("button", { name: "Issue invoice", exact: true }).count(), 0);
 });
 
 test("failed or foreign notification reads do not masquerade as a caught-up inbox", async t => {

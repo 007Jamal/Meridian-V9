@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 189 — Align invoice reads with finance.view
+
+### BUILD-171 — Separate invoice review from finance management
+
+- **Before:** Admin invoice list and detail reads used the shared `requireFinanceAccess()` helper, which requires `finance.manage`. The screens are read-only, while the Admin payment register already uses the narrower `finance.view` permission.
+- **Plan:** introduce a read-only finance access helper and use it for Admin invoice list/detail loaders; keep the Finance overview's existing manage permission. Extend offline browser coverage to confirm a staff profile with `finance.view` can read invoices while mutation controls remain absent.
+- **Result:** `VERIFIED` locally. The focused Admin invoice browser case confirms pagination, error/empty distinctions and that the `finance.view` staff fixture can read invoice list and detail without write controls. The invoice-generation route remains a private/no-store `410`; no invoice record changed. TypeScript and production build pass. Deployed role grants, table privileges and RLS remain unverified.
+
 ## Phase 188 — Keep client invoice detail exact
 
 ### BUILD-170 — Avoid floating-point conversion for finance display decisions
