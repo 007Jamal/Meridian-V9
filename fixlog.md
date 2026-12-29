@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 254 — Verify the cumulative server-hardening batch
+
+### QA-237 — Run the complete unit suite and production build
+
+- **Before:** recent request-boundary, provider-timeout, and settlement-adapter changes had focused checks, but the combined branch had not yet been verified end to end.
+- **Plan:** run the complete Node unit suite and production Next.js build against the clean pushed branch; record any gaps without implying deployed-provider or database acceptance.
+- **Result:** `VERIFIED` locally. `npm test` passes all 272 tests. `npm run build` compiles, completes TypeScript, and generates all 141 static pages. Authenticated staging, live Supabase/RLS, Paystack, Resend, and Turnstile acceptance were not exercised.
+
 ## Phase 253 — Cap generic Admin mutation request bodies
 
 ### SEC-236 — Bound disabled workflow and commercial mutation parsing
