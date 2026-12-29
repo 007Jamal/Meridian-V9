@@ -649,6 +649,10 @@ test("incident preparation requires separate response owners and cannot record o
   });
   await page.goto(`${origin}/admin/incidents`);
   await page.getByRole("heading", { name: "Prepare an incident response", exact: true }).waitFor();
+  const leadOwner=page.getByLabel("Proposed incident lead role or team");const communicationsOwner=page.getByLabel("Proposed communications owner role or team");
+  const leadDescription=await leadOwner.getAttribute("aria-describedby");const communicationsDescription=await communicationsOwner.getAttribute("aria-describedby");
+  assert.ok(leadDescription);assert.ok(communicationsDescription);assert.notEqual(leadDescription,communicationsDescription);
+  assert.equal(await page.locator(`#${leadDescription}`).count(),1);assert.equal(await page.locator(`#${communicationsDescription}`).count(),1);
   await page.getByLabel("Severity").selectOption("Critical");
   await page.getByLabel("Affected service or system").fill("Client portal availability");
   await page.getByLabel("Short summary").fill("Portal requests are timing out");

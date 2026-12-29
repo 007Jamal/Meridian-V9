@@ -13,6 +13,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** add stable project-detail anchors and direct links from approval preparation to client-visible milestones/tasks, updates, change-request history and documents. Keep all review actions local and unsent; verify link targets, anchor presence and absence of writes.
 - **Result:** `VERIFIED` locally. All 245 unit tests pass, TypeScript and the optimized production build pass, and the complete 127-case offline browser suite passes. The delivery-review case confirms all four links resolve to the intended project anchors/documents, sends no writes, and leaves completion unchanged. No database or provider operation ran.
 
+## Phase 220 — Give both incident owners distinct accessible help
+
+### ACCESS-204 — Associate each incident owner with its own guidance
+
+- **Before:** the incident form used one `id` for both the lead and communications-owner descriptions. Both fields pointed at it, leaving a duplicate document ID and ambiguous screen-reader descriptions.
+- **Plan:** give each field a unique, relevant `aria-describedby` target and verify each target resolves exactly once in the browser. Preserve the separate-owner and no-write safeguards.
+- **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass; the focused incident browser case confirms both owner fields reference a unique help element, still requires distinct role/team owners, and sends no writes. Incident recording and notification remain unavailable.
+
 ## Phase 218 — Require access boundary review before decision preparation
 
 ### GOV-202 — Confirm requested permission scope and duration
