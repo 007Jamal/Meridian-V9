@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 227 — Keep Admin authorization checks request-local
+
+### PERF-211 — Remove cached Admin identity and permission decisions
+
+- **Before:** the navigation optimization wrapped the Admin session and permission checks with React `cache`. Although intended to avoid duplicate reads during a render, the subsequent GitHub and local full browser runs reported signed-out Admin requests returning `200` where they expected redirects. The behavior is not safe to leave as a caching optimization without a green security regression suite.
+- **Plan:** remove the cache and restore direct session reads in the Admin layout and permission helper. Keep the loading boundaries, deferred Portal unread count and batched project workspace reads. Re-run browser coverage and record unresolved failures without labeling this change verified.
+- **Result:** `NEEDS-RECHECK`. The cache is removed. The full browser run completed with 122/128 passing; failures include three signed-out/client Admin redirect assertions, a refund scope assertion, a booking fixture count and an HR pagination fixture count. The delayed Portal badge regression passed. The failures also remain in the local run after removing the cache, so they need isolated diagnosis before the navigation series can be called fully verified. TypeScript/build succeeded as part of the browser command. No database or provider writes ran.
+
 ## Phase 226 — Batch Admin project workspace reads
 
 ### PERF-210 — Reduce serial project roster lookups
@@ -18,8 +26,8 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 ### PERF-209 — Stream loading states and defer the Portal badge count
 
 - **Before:** there were no route loading boundaries, Admin layout and page could independently verify the same identity, and the Client Portal awaited an exact unread-notification count before returning every page.
-- **Plan:** add root/Admin/Portal loading feedback; cache Admin session and permission results only within a React request; move the Portal count behind a private, no-store endpoint requested after the shell mounts. Preserve notification counts and permission checks. Delay the count in an isolated browser fixture and verify the Portal destination is available while that request remains pending.
-- **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass. The focused browser case delays the scoped count for 15 seconds and confirms the payment page heading is available while the badge request remains pending, then confirms the badge appears when the count resolves. The count is refreshed after each Portal route change, remains scoped to the signed-in profile and is not cached. No SQL or provider operation ran; actual production latency still needs a staged measurement.
+- **Plan:** add root/Admin/Portal loading feedback; move the Portal count behind a private, no-store endpoint requested after the shell mounts. Preserve notification counts and permission checks. Delay the count in an isolated browser fixture and verify the Portal destination is available while that request remains pending.
+- **Result:** `NEEDS-RECHECK` for the full suite. TypeScript and the optimized production build pass. The focused browser case delays the scoped count for 15 seconds and confirms the payment page heading is available while the badge request remains pending, then confirms the badge appears when the count resolves. The count is refreshed after each Portal route change, remains scoped to the signed-in profile and is not cached. Admin caching was removed and tracked in Phase 227. No SQL or provider operation ran; actual production latency still needs a staged measurement.
 
 ## Phase 224 — Hide unneeded referrer identity from finance-only review
 
