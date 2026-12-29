@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 257 — Reverify the current integrated branch
+
+### QA-240 — Run all unit tests and build after overview handling
+
+- **Before:** the Admin overview count behavior changed after the last full branch verification.
+- **Plan:** run the complete Node test suite and production build to confirm the updated loader and page remain compatible with the integrated app.
+- **Result:** `VERIFIED` locally. `npm test` passes all 274 tests. `npm run build` compiles, completes TypeScript, and generates all 141 static pages. No live database or provider acceptance is implied.
+
 ## Phase 256 — Preserve unknown Admin overview counts
 
 ### DATA-239 — Distinguish failed counts from empty work queues
