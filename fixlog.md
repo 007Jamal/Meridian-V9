@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 258 — Keep Admin overview counts off the shell request
+
+### PERF-241 — Load dashboard counts through a private endpoint
+
+- **Before:** the Admin dashboard awaited six parallel exact-count reads before returning its heading and workspace content. A slow count query therefore delayed the entire page response.
+- **Plan:** keep the authenticated shell independent of the count reads, load counts through a private `admin.view`-authorized endpoint, validate its response in the client, and show an accessible loading state while it resolves.
+- **Result:** `VERIFIED` locally. A focused offline browser test delays the endpoint and confirms the page heading and skeleton render first, then the six counts replace the skeleton. The endpoint preserves the existing parallel queries and authorization; no live data behavior changed.
+
 ## Phase 257 — Reverify the current integrated branch
 
 ### QA-240 — Run all unit tests and build after overview handling

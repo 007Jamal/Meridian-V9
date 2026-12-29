@@ -189,6 +189,13 @@ globalThis.fetch = async (input, init) => {
     const token = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: founderId, role: "authenticated", aud: "authenticated", exp, iat: exp - 3600 })}.b2ZmbGluZQ`;
     return response({ access_token: token, refresh_token: "offline-refreshed", token_type: "bearer", expires_in: 3600, user: { id: founderId, email: founder.email, app_metadata: {}, user_metadata: {} } });
   }
+  const overviewCountTables = new Map([
+    ["/rest/v1/projects", 28], ["/rest/v1/profiles", people.length], ["/rest/v1/inquiries", inquiries.length],
+    ["/rest/v1/invoices", 3], ["/rest/v1/support_cases", clientSupport.length], ["/rest/v1/permission_requests", 2],
+  ]);
+  if ((request.method === "HEAD" || request.headers.get("prefer")?.includes("count=exact")) && overviewCountTables.has(url.pathname)) {
+    return new Response(null, { headers: { "content-range": `0-0/${overviewCountTables.get(url.pathname)}` } });
+  }
   if (url.pathname === "/rest/v1/profiles") {
     if(url.searchParams.get("offset")==="50")return response({message:"Offline directory unavailable"},503);
     const rows = url.searchParams.get("role") === "eq.client" ? [client] : communicationPage(people,url.searchParams);

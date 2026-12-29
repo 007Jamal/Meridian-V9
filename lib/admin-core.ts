@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { applicationRole, authorizeGlobalPermission, isActiveProfile, permissionRoleKeys, type PermissionGrant } from "./access-policy";
-import { adminOverviewCount } from "./admin-overview-policy";
+import { ADMIN_OVERVIEW_TABLES, adminOverviewCount } from "./admin-overview-policy";
 
 export async function requireAdminAccessMany(permissionKeys: string[]) {
   const supabase = await createClient();
@@ -46,15 +46,7 @@ export async function requireAdminAccess(permissionKey = "admin.view") {
 }
 
 export async function getAdminOverview(supabase: Awaited<ReturnType<typeof createClient>>) {
-  const tables = [
-    ["projects", "Projects"],
-    ["profiles", "People"],
-    ["inquiries", "Open enquiries"],
-    ["invoices", "Invoices"],
-    ["support_cases", "Support cases"],
-    ["permission_requests", "Permission requests"],
-  ] as const;
-  const counts = await Promise.all(tables.map(async ([table, label]) => {
+  const counts = await Promise.all(ADMIN_OVERVIEW_TABLES.map(async ({ table, label }) => {
     const result = await supabase.from(table).select("id", { count: "exact", head: true });
     return adminOverviewCount(label, result);
   }));

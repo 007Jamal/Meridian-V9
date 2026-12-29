@@ -107,6 +107,19 @@ test("contact success confirms the saved enquiry and shows its returned referenc
   assert.deepEqual(writes, ["POST"]);
 });
 
+test("Admin overview renders its shell without waiting for the count API", async t => {
+  const page = await authenticatedPage(t);
+  await page.route(`${origin}/api/admin/overview`, async route => {
+    await new Promise(resolve => setTimeout(resolve, 1400));
+    await route.continue();
+  });
+  await page.goto(`${origin}/admin`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Overview", exact: true }).waitFor();
+  await page.getByRole("status", { name: "Loading overview counts", exact: true }).waitFor();
+  await page.getByText("28", { exact: true }).first().waitFor();
+  assert.equal(await page.getByRole("status", { name: "Loading overview counts", exact: true }).count(), 0);
+});
+
 test("client commercial responses remain local until their transaction is verified", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   const commercialPosts = [];
