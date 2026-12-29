@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 172 — Gate unverified document mutations
+
+### BUILD-154 — Disable unused document/version and acknowledgement APIs
+
+- **Before:** the repository had no UI callers for `/api/documents` or document version routes, but authenticated users could list documents with `select("*")`, upload to several buckets, and append/update version records in separate writes. The unused acknowledgement API accepted a caller-selected version without checking it matched the currently published version. Storage and direct RLS contracts are unverified in this phase.
+- **Plan:** preserve existing authorized file opening, but require authentication then return private/no-store `410` from generic document list/upload/version endpoints and the acknowledgement write before any table/storage operation. Add offline browser coverage and reconcile all affected docs. Do not change SQL, storage policies or existing records.
+- **Result:** `VERIFIED` locally. Authenticated requests to document list, upload, version reads/writes and resource acknowledgement now receive non-cacheable `410` before table or storage operations; unsigned requests receive `401`. The focused browser test covers all five calls with offline auth. The production build and TypeScript compilation pass. Static caller search found no in-repository consumers of these disabled APIs. Existing authorized document opening is preserved. External callers cannot be inventoried from this checkout; no SQL, storage policy or live record was inspected or changed.
+
 ## Phase 171 — Add isolated browser CI coverage
 
 ### BUILD-153 — Run browser regressions in GitHub Actions

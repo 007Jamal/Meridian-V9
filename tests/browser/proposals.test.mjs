@@ -1307,6 +1307,23 @@ test("file opening recovers from transport, malformed and unsafe responses witho
   assert.deepEqual(bodies, Array.from({ length: 4 }, () => ({ document_id: "00000000-0000-4000-8000-000000001400", download: false })));
 });
 
+test("unverified generic document and acknowledgement APIs cannot read or mutate records", async t => {
+  const page = await authenticatedPage(t);
+  const versionId = "00000000-0000-4000-8000-000000001400";
+  const cases = [
+    page.request.get(`${origin}/api/documents`),
+    page.request.post(`${origin}/api/documents`, { data: { title: "Unverified upload" } }),
+    page.request.get(`${origin}/api/documents/${versionId}/versions`),
+    page.request.post(`${origin}/api/documents/${versionId}/versions`, { data: { version_number: 99 } }),
+    page.request.post(`${origin}/api/resources/acknowledge`, { data: { resource_id: "00000000-0000-4000-8000-000000003500", version: 99 } }),
+  ];
+  const responses = await Promise.all(cases);
+  for (const response of responses) {
+    assert.equal(response.status(), 410);
+    assert.match(response.headers()["cache-control"] || "", /no-store/);
+  }
+});
+
 test("mobile account and call screens remain reachable and fit a narrow viewport", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.setViewportSize({ width: 390, height: 844 });
