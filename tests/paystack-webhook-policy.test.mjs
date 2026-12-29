@@ -32,10 +32,18 @@ test("altered, malformed and absent signatures fail closed", () => {
   assert.deepEqual(verifyPaystackChargeWebhook(signedInvalidJson, signed(signedInvalidJson), secret), { ok: false, reason: "payload" });
 });
 
-test("oversized signed webhook bodies fail before JSON parsing", () => {
-  const body = `{"event":"charge.success","padding":"${"x".repeat(MAX_PAYSTACK_WEBHOOK_BYTES)}"}`;
-  assert.ok(Buffer.byteLength(body, "utf8") > MAX_PAYSTACK_WEBHOOK_BYTES);
-  assert.deepEqual(verifyPaystackChargeWebhook(body, signed(body), secret), { ok: false, reason: "payload" });
+test("webhook byte cap accepts the exact boundary and rejects multibyte overflow", () => {
+  const template = JSON.stringify({ ...event, padding: "" });
+  const remaining = MAX_PAYSTACK_WEBHOOK_BYTES - Buffer.byteLength(template, "utf8");
+  const padding = `${remaining % 2 ? "x" : ""}${"é".repeat(Math.floor(remaining / 2))}`;
+  const exact = JSON.stringify({ ...event, padding });
+  assert.equal(Buffer.byteLength(exact, "utf8"), MAX_PAYSTACK_WEBHOOK_BYTES);
+  assert.equal(verifyPaystackChargeWebhook(exact, signed(exact), secret).ok, true);
+
+  const oversized = JSON.stringify({ ...event, padding: "é".repeat(MAX_PAYSTACK_WEBHOOK_BYTES / 2) });
+  assert.ok(oversized.length < MAX_PAYSTACK_WEBHOOK_BYTES);
+  assert.ok(Buffer.byteLength(oversized, "utf8") > MAX_PAYSTACK_WEBHOOK_BYTES);
+  assert.deepEqual(verifyPaystackChargeWebhook(oversized, signed(oversized), secret), { ok: false, reason: "payload" });
 });
 
 test("only successful charge events with safe exact minor-unit and identity fields are accepted", () => {
