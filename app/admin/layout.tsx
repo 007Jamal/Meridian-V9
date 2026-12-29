@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { protectedMetadata } from "@/lib/seo";
-import { createClient } from "@/lib/supabase/server";
+import { getAdminSession } from "@/lib/admin-core";
 
 export const metadata: Metadata = {
   ...protectedMetadata,
@@ -16,8 +16,7 @@ export const metadata: Metadata = {
  * identity only — never a blanket permission.
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { user } = await getAdminSession();
   if (!user) redirect("/login?next=/admin");
   return children;
 }

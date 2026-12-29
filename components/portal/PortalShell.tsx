@@ -33,10 +33,26 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-export default function PortalShell({ children, name, unreadNotifications = 0 }: { children: React.ReactNode; name?: string; unreadNotifications?: number }) {
+export default function PortalShell({ children, name }: { children: React.ReactNode; name?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState<number | null>(null);
   const toggle=useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+    void fetch("/api/portal/unread-count", { cache: "no-store", signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) return null;
+        const body: unknown = await response.json();
+        if (!body || typeof body !== "object" || !Number.isSafeInteger((body as { count?: unknown }).count) || (body as { count: number }).count < 0) return null;
+        return (body as { count: number }).count;
+      })
+      .then(count => { if (active && count !== null) setUnreadNotifications(count); })
+      .catch(() => {});
+    return () => { active = false; controller.abort(); };
+  }, []);
   useEffect(()=>{
     if(!open)return;
     const close=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);toggle.current?.focus();}};
@@ -58,7 +74,7 @@ export default function PortalShell({ children, name, unreadNotifications = 0 }:
                 <Link key={item.href} href={item.href} aria-current={active?"page":undefined} onClick={() => setOpen(false)} className={`group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}>
                   <Icon size={17} />
                   <span className="flex-1">{item.label}</span>
-                  {item.label === "Notifications" && unreadNotifications > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}
+                  {item.label === "Notifications" && unreadNotifications !== null && unreadNotifications > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}
                 </Link>
               );
             })}
@@ -89,7 +105,7 @@ export default function PortalShell({ children, name, unreadNotifications = 0 }:
           {nav.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
-            return <Link key={item.href} href={item.href} aria-current={active?"page":undefined} onClick={() => setOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}><Icon size={17}/><span className="flex-1">{item.label}</span>{item.label === "Notifications" && unreadNotifications > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}</Link>;
+            return <Link key={item.href} href={item.href} aria-current={active?"page":undefined} onClick={() => setOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}><Icon size={17}/><span className="flex-1">{item.label}</span>{item.label === "Notifications" && unreadNotifications !== null && unreadNotifications > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}</Link>;
           })}
         </nav>
         <div className="shrink-0 border-t border-white/10 px-6 py-4"><p className="mb-2 truncate text-xs text-white/60">{name||"Client"}</p><SignOutButton/></div>
@@ -105,7 +121,7 @@ export default function PortalShell({ children, name, unreadNotifications = 0 }:
             </div>
             <div className="ml-auto flex items-center gap-2">
               <Link href="/portal/support" className="hidden rounded-xl border border-line bg-white px-3 py-2 text-xs font-semibold text-navy hover:bg-pale md:inline-flex">Help & support</Link>
-              <Link href="/portal/notifications" aria-label="Notifications" className="relative rounded-xl border border-line p-2.5 text-gray hover:bg-pale"><BellIcon size={18}/>{unreadNotifications > 0 ? <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[9px] font-bold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}</Link>
+              <Link href="/portal/notifications" aria-label="Notifications" className="relative rounded-xl border border-line p-2.5 text-gray hover:bg-pale"><BellIcon size={18}/>{unreadNotifications !== null && unreadNotifications > 0 ? <span aria-label={`${unreadNotifications} unread notifications`} className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[9px] font-bold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}</Link>
               <ThemeControl compact />
               <div className="hidden h-9 w-9 place-items-center rounded-full bg-pale text-xs font-semibold text-navy sm:grid">{(name || "Client").split(" ").map((part) => part[0]).slice(0,2).join("").toUpperCase()}</div>
             </div>

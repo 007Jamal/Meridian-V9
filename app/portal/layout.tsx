@@ -13,7 +13,6 @@ export default async function PortalLayout({ children }: { children: React.React
   const { supabase, user, profile, allowed } = await getPortalAccess();
   if (!user) redirect("/login?next=/portal");
   if (!allowed) redirect("/auth/complete");
-  const { count: unreadNotifications } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null).is("dismissed_at", null);
 
-  return <PortalShell name={profile?.full_name || user.email?.split("@")[0] || "Client"} unreadNotifications={unreadNotifications ?? 0}>{children}</PortalShell>;
+  return <PortalShell name={profile?.full_name || user.email?.split("@")[0] || "Client"}>{children}</PortalShell>;
 }

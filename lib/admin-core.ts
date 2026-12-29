@@ -1,9 +1,18 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { authorizeGlobalPermission, permissionRoleKeys, type PermissionGrant } from "./access-policy";
 
-export async function requireAdminAccess(permissionKey = "admin.view") {
+// Share the signed-in identity read between the Admin layout and page for this
+// render. React scopes this cache to the request; it never persists an identity
+// or permission decision across visitors.
+export const getAdminSession = cache(async () => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  return { supabase, user };
+});
+
+const adminAccessFor = cache(async (permissionKey: string) => {
+  const { supabase, user } = await getAdminSession();
   if (!user) return { supabase, user: null, profile: null, allowed: false };
 
   const { data: profile } = await supabase
@@ -25,6 +34,10 @@ export async function requireAdminAccess(permissionKey = "admin.view") {
     };
   });
   return { supabase, user, profile, allowed };
+});
+
+export function requireAdminAccess(permissionKey = "admin.view") {
+  return adminAccessFor(permissionKey);
 }
 
 export async function getAdminOverview() {

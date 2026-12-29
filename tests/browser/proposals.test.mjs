@@ -2151,6 +2151,19 @@ test("mobile communication and notification navigation remains usable without ho
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 });
 
+test("Portal navigation renders its page while the unread notification badge request is still pending", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000006");
+  let badgeRequestStarted = false;
+  let badgeRequestFinished = false;
+  page.on("request", request => { if (new URL(request.url()).pathname === "/api/portal/unread-count") badgeRequestStarted = true; });
+  page.on("requestfinished", request => { if (new URL(request.url()).pathname === "/api/portal/unread-count") badgeRequestFinished = true; });
+  await page.goto(`${origin}/portal/payments`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Payments and receipts", exact: true }).waitFor();
+  assert.equal(badgeRequestStarted, true, "the badge request should start from the mounted shell");
+  assert.equal(badgeRequestFinished, false, "page content should be available before the deliberately delayed badge request finishes");
+  await page.getByLabel("1 unread notifications", { exact: true }).waitFor();
+});
+
 test("payment history stays invoice-authorized, paginated and exact without exposing provider metadata", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/payments`);

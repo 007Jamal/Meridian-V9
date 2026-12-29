@@ -12,13 +12,14 @@ const timestamp = "2026-01-01T00:00:00.000Z";
 const founder = { id: founderId, email: "founder@example.invalid", role: "super_admin", full_name: "Test super administrator", employment_status: "active", suspended_at: null };
 const client = { id: clientId, email: "client@example.invalid", username: "client_demo", role: "client", full_name: "Client Demo", employment_status: "active", suspended_at: null };
 const clientWithoutPreferences = { ...client, id: "00000000-0000-4000-8000-000000000004", email: "other@example.invalid", username: "other_client" };
+const delayedBadgeClient = { ...client, id: "00000000-0000-4000-8000-000000000006", email: "badge@example.invalid", username: "badge_client" };
 const records = new Map([[issuedId, { id: issuedId, title: "Issued proposal", proposal_number: "OFFLINE-ISSUED", status: "issued", issued_at: timestamp, updated_at: timestamp, client_id: clientId, organization_id: null, deliverables: ["Existing terms"], exclusions: [], summary: "Issued summary", scope: "Original issued scope", currency: "NGN", total_amount: "1000.00", expires_at: null }], ["00000000-0000-4000-8000-000000000202", { id: "00000000-0000-4000-8000-000000000202", title: "Website proposal", proposal_number: "OFFLINE-CHANGES-1", status: "changes_requested", issued_at: timestamp, updated_at: timestamp, client_id: clientId, organization_id: null, deliverables: ["Existing launch plan"], exclusions: [], summary: "Current launch scope", scope: "Original schedule", currency: "NGN", total_amount: "2500.00", expires_at: null }]]);
 const ref=number=>`00000000-0000-4000-8000-${String(number).padStart(12,"0")}`;
 Object.assign(founder,{relationship_type:"internal",department_id:null});Object.assign(client,{relationship_type:"client",department_id:null});Object.assign(clientWithoutPreferences,{relationship_type:"client",department_id:null});
 const operationsReader={id:ref(3),email:"reader@example.invalid",full_name:"Operations Reader",role:"staff",relationship_type:"employee",department_id:ref(3100),employment_status:"active",suspended_at:null};
 const contractorReader={...operationsReader,id:ref(5),email:"contractor@example.invalid",full_name:"Contractor Reader",relationship_type:"contractor"};
 const expiredContractor={...contractorReader,id:ref(7),full_name:"Expired Contractor",email:"expired-contractor@example.invalid"};
-const people=[founder,client,clientWithoutPreferences,operationsReader,contractorReader,expiredContractor,...Array.from({length:22},(_,index)=>({...operationsReader,id:ref(3200+index),full_name:`Directory person ${String(index+1).padStart(2,"0")}`}))];
+const people=[founder,client,clientWithoutPreferences,delayedBadgeClient,operationsReader,contractorReader,expiredContractor,...Array.from({length:22},(_,index)=>({...operationsReader,id:ref(3200+index),full_name:`Directory person ${String(index+1).padStart(2,"0")}`}))];
 const employees=Array.from({length:28},(_,index)=>({id:ref(3300+index),profile_id:ref(3),employee_number:`EMP-${String(index+1).padStart(3,"0")}`,job_title:"Delivery specialist",employment_status:index===27?"pending":"active",start_date:"2026-01-01",end_date:null,created_at:timestamp,private_compensation:"HR-PAYROLL-SECRET"}));
 const leaveRecords=[{id:ref(4600),profile_id:ref(3),leave_type:"annual",start_date:"2026-06-10",end_date:"2026-06-12",status:"pending",created_at:timestamp,reason:"LEAVE-PRIVATE-REASON-SECRET"},{id:ref(4601),profile_id:ref(3),leave_type:"medical",start_date:"2026-05-01",end_date:"2026-05-02",status:"approved",created_at:timestamp,reason:"MEDICAL-PRIVATE-REASON-SECRET"},{id:ref(4602),profile_id:ref(1),leave_type:"annual",start_date:"2026-06-10",end_date:"2026-06-12",status:"approved",created_at:timestamp,reason:"PM-LEAVE-PRIVATE-SECRET"}];
 const recruitmentOpenings=[{id:ref(4700),title:"Delivery coordinator",status:"open",employment_type:"Full-time",department_id:ref(3100),description:"Coordinate client delivery reviews and internal handoffs.",created_at:timestamp,created_by:founderId,updated_at:timestamp}];
@@ -75,7 +76,7 @@ const adminPermission={key:"projects.edit",name:"Edit projects",domain:"projects
 const adminGrant={id:ref(4102),user_id:clientId,permission_key:"projects.edit",grant_type:"temporary",scope_type:"project",scope_id:ref(950),starts_at:timestamp,expires_at:null,revoked_at:null,reason:"Assigned delivery support.",created_at:timestamp,internal:"GRANT-PRIVATE-SECRET"};
 const financePayment={id:ref(880),amount:"9007199254740993.01",currency:"NGN",status:"success",provider:"paystack",provider_reference:"FINANCE-REFERENCE-SECRET",paid_at:timestamp,created_at:timestamp};
 const adminRefund={id:ref(883),payment_id:financePayment.id,amount:"2500.00",currency:"NGN",status:"pending_approval",reason:"Duplicate charge review",created_at:timestamp,approved_at:null,processed_at:null,requested_by:"REFUND-REQUESTER-SECRET",approved_by:"REFUND-APPROVER-SECRET",provider_reference:"REFUND-PROVIDER-SECRET"};
-const clientNotifications = [notification,
+const clientNotifications = [notification, {...notification,id:ref(1804),recipient_id:delayedBadgeClient.id,title:"Delayed badge fixture",read_at:null},
  {...notification,id:ref(1801),title:"Action needed",priority:"urgent",body:"Review your account update.",action_url:"javascript:alert(1)",read_at:null},
  {...notification,id:ref(1802),recipient_id:ref(4),title:"FOREIGN-NOTIFICATION-SECRET",read_at:null},
  {...notification,id:ref(1803),dismissed_at:timestamp,title:"DISMISSED-NOTIFICATION-SECRET"},
@@ -290,6 +291,7 @@ globalThis.fetch = async (input, init) => {
     return response(communicationPage(threadMessages,url.searchParams));
   }
   if (url.pathname === "/rest/v1/notifications") {
+    if (request.method === "HEAD" && url.searchParams.get("recipient_id") === "eq." + delayedBadgeClient.id) await new Promise(resolve => setTimeout(resolve, 15000));
     if (request.method==="HEAD" && url.searchParams.get("recipient_id")==="eq."+ref(4)) return response({message:"Offline unread count unavailable"},503);
     if (url.searchParams.get("offset")==="50") return response({message:"Offline notifications unavailable"},503);
     if (url.searchParams.get("id")==="eq."+ref(1899)) return response([{...notification,id:ref(1899),recipient_id:ref(4),body:"FOREIGN-UPDATE-SECRET"}]);
