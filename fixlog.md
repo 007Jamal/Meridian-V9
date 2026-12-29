@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 283 — Refresh live Supabase API baseline and retry SQL transport
+
+### DB-266 — Record current API metadata and PostgreSQL connectivity evidence
+
+- **Before:** the checked-in schema snapshot listed 88 entities and 18 RPCs. The configured `DATABASE_URL` had not produced a direct PostgreSQL session, so catalog/RLS/index/function-body inventory and production SQL remained unverified.
+- **Plan:** refresh sanitized PostgREST metadata, rerun zero-row service-role reads, retry direct connections to the configured Supabase pooler after the environment restart, and rerun isolated SQL contract tests. Do not print credentials, retrieve customer rows, or apply production SQL without catalog evidence.
+- **Result:** `VERIFIED` for metadata/API and local contracts: the refreshed snapshot lists 88 entities and 20 RPCs, including `meridian_client_invoices(p_id, p_page)` and `meridian_profile_actor_active()`; `npm run check:supabase` passes the Auth administrator check and all eight checked zero-row reads; `npm run test:database` passes 55/55 isolated PostgreSQL tests. `NEEDS-DB` for direct SQL: pooler DNS resolves, but connection attempts on ports 5432 and 6543 fail before authentication. No production SQL or data changes were made. Details are in `supabase/baseline/STATUS.md` and `docs/DATABASE_PERFORMANCE.md`; the evidence snapshot was pushed in commit `d264c58`.
+
 ## Phase 282 — Restore newest-first Fixlog order
 
 ### DOC-265 — Keep recent phases in descending order
