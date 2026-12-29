@@ -17,9 +17,9 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 ### QA-260 — Make preference failure and mobile navigation checks deterministic
 
-- **Before:** the full production browser suite built successfully but passed 132/134 cases. The preference error case used a fixture account that returned a valid preference row, and the mobile Admin navigation check matched duplicate responsive navigation summaries.
-- **Plan:** use an offline fixture account whose preference query returns a deliberate provider error; scope the mobile click to the first (mobile-visible) navigation summary. Do not change runtime behavior.
-- **Result:** `VERIFIED`. Both previously failing browser cases pass with the corrected fixtures/locator. The full suite’s other 132 cases passed before this correction; the production build had succeeded. No runtime behavior changed.
+- **Before:** the full production browser suite built successfully but passed 132/134 cases. The preference error case used a fixture account that returned a valid preference row. The mobile Admin navigation test could observe its loading shell before the page was ready, then matched responsive navigation summaries ambiguously.
+- **Plan:** use an offline fixture account whose preference query returns a deliberate provider error; wait for the People page heading before asserting one mobile navigation summary. Do not change runtime behavior.
+- **Result:** `VERIFIED`. Both previously failing browser cases pass after the fixture and readiness assertion changes. The full suite’s other 132 cases passed before this correction; the production build had succeeded. No runtime behavior changed.
 
 ## Phase 275 — Extend the local public-route load sample
 
