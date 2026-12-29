@@ -1943,6 +1943,28 @@ test("meeting details expose only scoped records, safe joins and approved client
   await page.getByRole("alert").filter({ hasText: "Meetings unavailable" }).waitFor();
 });
 
+test("Admin meeting scheduler prepares a local plan without creating or inviting anyone", async t => {
+  const page = await authenticatedPage(t), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/admin/meetings`);
+  await page.getByRole("button", { name: "Prepare client meeting", exact: true }).click();
+  await page.getByLabel("Meeting title", { exact: true }).fill("Delivery review call");
+  await page.locator('select[name="project_id"]').selectOption("00000000-0000-4000-8000-000000000950");
+  await page.locator('select[name="meeting_type"]').selectOption("review");
+  await page.locator('select[name="provider"]').selectOption("zoom");
+  await page.getByLabel("Proposed start · local time", { exact: true }).fill("2030-06-14T10:00");
+  await page.getByLabel("Proposed end · local time", { exact: true }).fill("2030-06-14T11:00");
+  await page.getByLabel("IANA time zone", { exact: true }).fill("Africa/Lagos");
+  await page.getByLabel("Meeting link · optional", { exact: true }).fill("https://meet.example.invalid/delivery-review");
+  await page.getByLabel("Proposed client agenda", { exact: true }).fill("Review the delivery checklist.");
+  await page.getByRole("button", { name: "Review meeting preparation", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "has not created a meeting, reserved availability" }).waitFor();
+  await page.getByText("Delivery review call", { exact: true }).waitFor();
+  await page.getByText("Review the delivery checklist.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Create meeting unavailable", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("Admin meeting minutes pass only the editor projection to the browser", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

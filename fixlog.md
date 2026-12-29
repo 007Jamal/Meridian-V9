@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 163 — Defer unverified meeting creation
+
+### BUILD-145 — Prepare a client meeting without inserting a booking
+
+- **Before:** the Admin meeting scheduler inserted directly into `project_meetings`, mapping project ownership and storing local datetime input as UTC without verified project membership, availability, notification or RLS contracts.
+- **Plan:** replace direct Supabase work with a bounded local meeting draft; validate project selection against current choices, allowed meeting/provider values, ordered local wall-clock date/time, IANA timezone and safe optional HTTPS link; state explicitly that preparation does not reserve a slot, notify attendees or create/update a record. Test valid/invalid drafts and the Admin no-write flow. Do not change SQL or make availability claims.
+- **Result:** `VERIFIED` locally. The scheduler no longer imports a Supabase client or performs a read/write. Its local review validates the chosen current project, meeting/provider, ordered local date/time, IANA timezone, safe optional HTTPS join URL, title and agenda; it says no record, reservation or invitation was created. Three policy tests pass, TypeScript and the production build pass, and the focused Admin browser flow passes with zero POST/PUT/PATCH/DELETE requests. No availability, attendee scope, SQL, live RLS, booking, invitation or provider behavior was exercised.
+
 ## Phase 162 — Defer unverified meeting minutes writes
 
 ### BUILD-144 — Keep Admin minutes workflow local during structure-first work
