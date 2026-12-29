@@ -4,29 +4,12 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { contactInquiryInsert, hasDraftNoticeAcknowledgement } from "@/lib/contact-notice-policy";
 import { parseContactFields } from "@/lib/contact-request-policy";
 import { readBoundedJson } from "@/lib/request-body";
+import { verifyTurnstile } from "@/lib/turnstile-verification";
 
 const MAX_REQUEST_BYTES = 16 * 1024;
 
 function validEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
-async function verifyTurnstile(token: string, ip: string | null) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret || !token) return false;
-  const form = new FormData();
-  form.append("secret", secret);
-  form.append("response", token);
-  if (ip) form.append("remoteip", ip);
-
-  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    body: form,
-    cache: "no-store",
-  });
-  if (!response.ok) return false;
-  const result = (await response.json()) as { success?: boolean };
-  return result.success === true;
 }
 
 export const runtime = "nodejs";

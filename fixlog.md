@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 251 — Bound and time-limit Turnstile verification
+
+### SEC-234 — Fail closed on untrusted Turnstile provider responses
+
+- **Before:** public enquiry verification used `FormData`, had no timeout, parsed an unbounded JSON reply, and a network exception escaped to the route's generic invalid-request response.
+- **Plan:** move verification to a reusable helper with injectable fetch, fixed Cloudflare endpoint, URL-encoded fields, an 8-second timeout, and a 16 KiB response limit. Return false for missing secret/token, non-success HTTP, malformed or oversized replies, and network/timeout errors.
+- **Result:** `VERIFIED` locally. Focused Turnstile unit tests and TypeScript pass; no provider request or contact submission was made.
+
 ## Phase 250 — Bound Resend replies and handle uncertain provider outcomes
 
 ### REL-233 — Limit provider response size and finalize timed-out sends for review
