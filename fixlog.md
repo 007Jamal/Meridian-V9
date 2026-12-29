@@ -45,6 +45,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** run `npm audit --audit-level=low` against the checked-in lockfile without changing package versions.
 - **Result:** `VERIFIED` locally: npm reports zero vulnerabilities. No dependency or lockfile files changed.
 
+## Phase 281 — Recheck local environment bindings
+
+### ENV-264 — Validate required application configuration without reading secret values
+
+- **Before:** dependency and database tests had run since the last environment-binding validation.
+- **Plan:** run the repository's required-variable checker; do not print or inspect secret values.
+- **Result:** `VERIFIED` locally: `npm run check:env` passes with nine required variables and the Supabase public key configured. This validates local app bindings, not Supabase connection or provider acceptance.
+
 ## Phase 275 — Extend the local public-route load sample
 
 ### PERF-258 — Exercise the capped route smoke tool at concurrency 10
