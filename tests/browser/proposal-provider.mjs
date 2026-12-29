@@ -404,7 +404,7 @@ globalThis.fetch = async (input, init) => {
   }
   if(url.pathname==="/rest/v1/refunds"){
     if(url.searchParams.get("offset")==="25")return response({message:"Offline Admin refunds unavailable"},503);
-    if(url.searchParams.get("select")?.includes("provider_reference"))return response({message:"Offline Finance refund overview unavailable"},503);
+    if(url.searchParams.get("limit")==="50")return response({message:"Offline Finance refund overview unavailable"},503);
     return response([adminRefund]);
   }
   if(url.pathname==="/rest/v1/payment_reconciliation_events"){

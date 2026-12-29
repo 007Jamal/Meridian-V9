@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 160 — Minimize Admin finance overview projections
+
+### BUILD-142 — Select only displayed finance summary fields
+
+- **Before:** `/admin/finance` fetched provider references, refund reasons and expense/adjustment descriptions that the overview did not display. These extra fields were not needed for any rendered section.
+- **Plan:** narrow each existing bounded read to the exact IDs, amount/currency/status and date/category fields actually rendered; preserve per-section failures and exact decimal display. Update the offline failure fixture to identify the bounded overview request without depending on an unnecessary private field. Verify the finance browser regression and check the source query projections. Do not alter schemas, financial values or any write path.
+- **Result:** `VERIFIED` locally. The Finance overview now requests only `id`, exact amount/currency, status, created date and the rendered category/type fields; unused provider references and free-text reason/description fields are no longer selected. The targeted Admin Finance browser regression passes after its simulated refund failure was decoupled from the removed `provider_reference` projection. The production build (including TypeScript) passes. No live Supabase query, RLS behavior or financial mutation was tested.
+
 ## Phase 159 — Fail closed on malformed reconciliation dates
 
 ### BUILD-141 — Keep uncertain timestamps out of finance review

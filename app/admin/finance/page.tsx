@@ -10,10 +10,10 @@ export default async function FinancePage() {
   const { supabase, allowed } = await requireFinanceAccess();
   if (!allowed) return <AdminShell title="Finance"><div className="rounded-2xl border border-line bg-white p-8"><h1 className="font-serif text-3xl">Finance</h1><p className="mt-2 text-sm text-gray">You do not have permission to view financial operations.</p></div></AdminShell>;
   const [payments, refunds, expenses, adjustments] = await Promise.all([
-    supabase.from("payments").select("id,amount,currency,status,provider,provider_reference,paid_at,created_at").order("created_at", { ascending: false }).limit(50),
-    supabase.from("refunds").select("id,amount,currency,status,reason,provider_reference,created_at").order("created_at", { ascending: false }).limit(50),
-    supabase.from("expenses").select("id,amount,currency,status,category,description,incurred_at,created_at").order("created_at", { ascending: false }).limit(50),
-    supabase.from("financial_adjustments").select("id,amount,currency,status,adjustment_type,reason,created_at").order("created_at", { ascending: false }).limit(50),
+    supabase.from("payments").select("id,amount,currency,status,created_at").order("created_at", { ascending: false }).limit(50),
+    supabase.from("refunds").select("id,amount,currency,status,created_at").order("created_at", { ascending: false }).limit(50),
+    supabase.from("expenses").select("id,amount,currency,status,category,created_at").order("created_at", { ascending: false }).limit(50),
+    supabase.from("financial_adjustments").select("id,amount,currency,status,adjustment_type,created_at").order("created_at", { ascending: false }).limit(50),
   ]);
   const groups: FinanceGroup[] = [
     { title: "Recent payments", rows: (payments.data ?? []) as FinanceRow[], unavailable: Boolean(payments.error) },
