@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 243 — Add a trusted-attempt settlement orchestration boundary
+
+### PAY-226 — Match verified charges before the atomic store contract
+
+- **Before:** the signature and exact amount-match policies were standalone. No application service required a trusted payment attempt before a verified charge could request settlement.
+- **Plan:** add an orchestration service that accepts only normalized verified charge facts, validates their runtime shape, looks up a server-trusted Paystack attempt by reference, compares exact reference/amount/currency, and delegates a matching charge to an explicitly atomic repository operation. Keep it unmounted until a verified transaction-backed store exists.
+- **Result:** `VERIFIED` locally. Focused payment amount, webhook and settlement-service tests pass (15 tests); `npx tsc --noEmit` and `git diff --check` pass. The fake adapter confirms invalid signatures remain the upstream HMAC policy's concern, mismatches do not invoke settlement, and store outcomes are not upgraded to success. No route, Supabase write, provider call or live settlement was added.
+
 ## Phase 242 — Convert invoice amounts exactly for provider requests
 
 ### PAY-225 — Add a safe decimal-to-minor-unit policy
