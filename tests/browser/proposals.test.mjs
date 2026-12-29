@@ -2176,6 +2176,18 @@ test("Portal navigation renders its page while the unread notification badge req
   assert.equal(badgeRequests.length, 2, "the count refreshes after a Portal route change");
 });
 
+test("Portal sidebar prefetches on pointer intent instead of prefetching every route", async t => {
+  const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002"),prefetches=[];
+  page.on("request",request=>{const url=new URL(request.url());if(url.pathname==="/portal/projects"&&request.headers().rsc==="1")prefetches.push(request);});
+  await page.goto(`${origin}/portal/payments`);
+  await page.getByRole("heading",{name:"Payments and receipts",exact:true}).waitFor();
+  await page.waitForLoadState("networkidle");
+  assert.equal(prefetches.length,0,"visible sidebar links should not prefetch before the user targets one");
+  await page.getByRole("navigation",{name:"Portal navigation"}).getByRole("link",{name:"Projects",exact:true}).hover();
+  await page.waitForRequest(request=>new URL(request.url()).pathname==="/portal/projects"&&request.headers().rsc==="1");
+  assert.equal(prefetches.length,1,"the targeted destination should prefetch on hover");
+});
+
 test("payment history stays invoice-authorized, paginated and exact without exposing provider metadata", async t => {
   const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
   await page.goto(`${origin}/portal/payments`);

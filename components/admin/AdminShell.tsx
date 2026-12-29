@@ -1,4 +1,5 @@
 import Link from "next/link";
+import IntentLink from "@/components/IntentLink";
 
 const groups = [
   { label: "Work", links: [["Dashboard", "/admin"], ["Projects", "/admin/projects"], ["Meetings", "/admin/meetings"], ["Communication", "/admin/communications"], ["Support", "/admin/support"], ["AI operations", "/admin/ai"]] },
@@ -10,7 +11,7 @@ const groups = [
 ];
 
 export default function AdminShell({ children, title = "Administration" }: { children: React.ReactNode; title?: string }) {
-  const navigation=groups.map(group=><div key={group.label}><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-gray">{group.label}</p><nav aria-label={group.label} className="space-y-1">{group.links.map(([label,href])=><Link key={href} href={href} className="block rounded-lg px-3 py-2 text-xs font-medium hover:bg-white">{label}</Link>)}</nav></div>);
+  const navigation=groups.map(group=><div key={group.label}><p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-gray">{group.label}</p><nav aria-label={group.label} className="space-y-1">{group.links.map(([label,href])=><IntentLink key={href} href={href} className="block rounded-lg px-3 py-2 text-xs font-medium hover:bg-white">{label}</IntentLink>)}</nav></div>);
   return <div className="min-h-screen bg-pale text-navy">
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">

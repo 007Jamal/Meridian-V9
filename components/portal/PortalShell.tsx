@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import PortalLogo from "./PortalLogo";
+import IntentLink from "@/components/IntentLink";
 import ThemeControl from "@/components/ThemeControl";
 import SignOutButton from "./SignOutButton";
 import { BellIcon, CalendarIcon, FileIcon, FolderIcon, GridIcon, MenuIcon, MessageIcon, ReceiptIcon, UserIcon } from "./icons";
@@ -71,11 +72,11 @@ export default function PortalShell({ children, name }: { children: React.ReactN
               const Icon = item.icon;
               const active = isActive(pathname, item.href);
               return (
-                <Link key={item.href} href={item.href} aria-current={active?"page":undefined} onClick={() => setOpen(false)} className={`group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}>
+                <IntentLink key={item.href} href={item.href} aria-current={active?"page":undefined} onClick={() => setOpen(false)} className={`group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}>
                   <Icon size={17} />
                   <span className="flex-1">{item.label}</span>
                   {item.label === "Notifications" && unreadNotifications !== null && unreadNotifications > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}
-                </Link>
+                </IntentLink>
               );
             })}
           </nav>
@@ -105,7 +106,7 @@ export default function PortalShell({ children, name }: { children: React.ReactN
           {nav.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
-            return <Link key={item.href} href={item.href} aria-current={active?"page":undefined} onClick={() => setOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}><Icon size={17}/><span className="flex-1">{item.label}</span>{item.label === "Notifications" && unreadNotifications !== null && unreadNotifications > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}</Link>;
+            return <IntentLink key={item.href} href={item.href} aria-current={active?"page":undefined} onClick={() => setOpen(false)} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${active ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}><Icon size={17}/><span className="flex-1">{item.label}</span>{item.label === "Notifications" && unreadNotifications !== null && unreadNotifications > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span> : null}</IntentLink>;
           })}
         </nav>
         <div className="shrink-0 border-t border-white/10 px-6 py-4"><p className="mb-2 truncate text-xs text-white/60">{name||"Client"}</p><SignOutButton/></div>

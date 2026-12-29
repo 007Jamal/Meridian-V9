@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 230 — Prefetch large workspace menus on intent
+
+### PERF-215 — Avoid warming every visible sidebar route
+
+- **Before:** the Admin and Portal sidebars contain dozens of workspace links. Default Next.js link behavior can prefetch route shells as those links enter the viewport, even when the user does not open those workspaces. That adds background requests to authenticated navigation.
+- **Plan:** render sidebar links with viewport prefetch disabled, and use a shared accessible link that prefetches on pointer entry or keyboard focus. Preserve native link behavior and check that a target is not prefetched before intent but is warmed on hover.
+- **Result:** `VERIFIED` locally. TypeScript, the optimized production build, all 245 unit tests, and the focused pointer-intent browser check pass. The browser check confirms zero `/portal/projects` prefetches before intent and one after hover. Full GitHub CI for this increment is pending. Staging latency and prefetch request counts still need production-like measurement.
+
 ## Phase 229 — Wait for streamed records in browser checks
 
 ### TEST-214 — Assert paginated content after it streams into loading states
