@@ -1,20 +1,32 @@
 import { NextResponse } from "next/server";
-import { transitionWorkflow } from "@/lib/workflow-service";
+import { adminUnverifiedOperation } from "@/lib/admin-unverified-operation";
 import { jsonObject } from "@/lib/request-utils";
-import { requireAdminAccess } from "@/lib/admin-core";
+
 export const runtime = "nodejs";
+
+const permissionByTable: Record<string, string> = {
+  inquiries: "crm.manage",
+  proposals: "crm.manage",
+  agreements: "crm.manage",
+  projects: "projects.edit",
+  change_requests: "projects.manage",
+  support_cases: "clients.manage",
+  client_activation_records: "clients.manage",
+  permission_requests: "permissions.approve",
+  invoices: "finance.manage",
+  expenses: "finance.manage",
+  financial_adjustments: "finance.manage",
+  refunds: "finance.manage",
+  leave_records: "hr.manage",
+};
+const unavailable = "Generic workflow transitions are unavailable until a dedicated state, approval, audit and outbox transaction is verified.";
+const privateError = { "Cache-Control": "private, no-store" };
+
 export async function POST(request: Request) {
-  try {
-    const body = jsonObject(await request.json().catch(() => null));
-    if (!body) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-    const table = String(body.table || "");
-    if (["invoices", "expenses", "financial_adjustments", "refunds"].includes(table)) {
-      const auth = await requireAdminAccess("finance.manage");
-      if (!auth.user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
-      if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
-      return NextResponse.json({ error: "Finance state changes require a verified dedicated workflow." }, { status: 410, headers: { "Cache-Control": "private, no-store" } });
-    }
-    const result = await transitionWorkflow(table, String(body.id || ""), String(body.status || ""), body.fields && typeof body.fields === "object" ? body.fields : {});
-    return NextResponse.json(result.body, { status: result.status });
-  } catch { return NextResponse.json({ error: "Workflow request failed." }, { status: 500 }); }
+  const body = jsonObject(await request.json().catch(() => null));
+  if (!body) return NextResponse.json({ error: "Invalid request." }, { status: 400, headers: privateError });
+  const table = typeof body.table === "string" ? body.table : "";
+  const permission = permissionByTable[table];
+  if (!permission) return NextResponse.json({ error: "Unsupported workflow." }, { status: 400, headers: privateError });
+  return adminUnverifiedOperation(permission, unavailable);
 }

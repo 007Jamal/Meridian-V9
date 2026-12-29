@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 203 — Disable unused generic Admin business APIs
+
+### BUILD-185 — Block direct generic Admin reads and writes without workflow contracts
+
+- **Before:** repository search found no UI callers for `/api/admin/projects`, `/api/admin/support`, `/api/admin/commercial`, `/api/admin/resources/[resource]` or `/api/admin/workflows`, while these routes could still read broadly or mutate project, support, commercial, content and operational records through generic paths. Live ownership/RLS and transaction/audit evidence is absent under the approved structure-first sequence.
+- **Plan:** return permission-aware private/no-store `410` before database operations from these unused generic routes. Keep current scoped server loaders and local preparation screens. Add offline browser checks for authorized `410`, denied-client `403`, no-store headers and existing workflow-specific API guards.
+- **Result:** `VERIFIED` locally. TypeScript and production build pass; focused offline browser coverage confirms authorized generic-route requests return no-store `410`, clients receive `403`, and finance guards retain their behavior. Repository search found no app callers. No database query or mutation occurred through these endpoints; no SQL or provider operation ran.
+
 ## Phase 201 — Export counsel checklist preparation
 
 ### BUILD-183 — Download a local Terms and Privacy review checklist

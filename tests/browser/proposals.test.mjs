@@ -1791,6 +1791,10 @@ test("Admin finance keeps decimal values exact and separates query failures from
 test("unverified project, HR, AI, communication and notification routes stay gated", async t => {
   const admin = await authenticatedPage(t);
   const checks = [
+    ["/api/admin/projects", "GET"], ["/api/admin/projects", "POST"], ["/api/admin/projects", "PATCH"],
+    ["/api/admin/support", "GET"], ["/api/admin/support", "POST"], ["/api/admin/support", "PATCH"],
+    ["/api/admin/commercial?table=agreements", "GET"],
+    ["/api/admin/resources/services", "GET"], ["/api/admin/resources/services", "POST"], ["/api/admin/resources/services?id=00000000-0000-4000-8000-000000000001", "PATCH"],
     ["/api/admin/ai/settings", "GET"], ["/api/admin/ai/settings", "PATCH"],
     ["/api/admin/ai/alerts", "GET"], ["/api/admin/ai/alerts", "PATCH"],
     ["/api/admin/project-ops", "GET"], ["/api/admin/project-ops", "POST"],
@@ -1807,7 +1811,18 @@ test("unverified project, HR, AI, communication and notification routes stay gat
     assert.equal(response.status(), 410, `${method} ${path}`);
     assert.match(response.headers()["cache-control"] || "", /no-store/);
   }
+  for (const response of [
+    await admin.request.post(`${origin}/api/admin/commercial`, { data: { table: "agreements", payload: { title: "Prepared agreement" } } }),
+    await admin.request.patch(`${origin}/api/admin/commercial`, { data: { table: "agreements", id: "00000000-0000-4000-8000-000000000001", fields: { title: "Prepared agreement" } } }),
+    await admin.request.post(`${origin}/api/admin/workflows`, { data: { table: "projects", id: "00000000-0000-4000-8000-000000000001", status: "planning" } }),
+  ]) {
+    assert.equal(response.status(), 410);
+    assert.match(response.headers()["cache-control"] || "", /no-store/);
+  }
   const client = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  assert.equal((await client.request.get(`${origin}/api/admin/projects`)).status(), 403);
+  assert.equal((await client.request.post(`${origin}/api/admin/commercial`, { data: { table: "agreements" } })).status(), 403);
+  assert.equal((await client.request.get(`${origin}/api/admin/resources/services`)).status(), 403);
   assert.equal((await client.request.get(`${origin}/api/admin/ai/settings`)).status(), 403);
   assert.equal((await client.request.post(`${origin}/api/admin/hr`, { data: { table: "employee_records" } })).status(), 403);
 });
