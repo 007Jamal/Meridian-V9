@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 252 — Validate runtime settlement adapter outcomes
+
+### PAY-235 — Fail closed on unknown atomic adapter responses
+
+- **Before:** the settlement service typed the atomic store response as a closed union, but passed its runtime value directly into the result. An adapter returning an unexpected value could be surfaced as an unrecognized settlement kind.
+- **Plan:** inspect the actual response against the five supported outcomes and map every other runtime value to `unavailable`, without changing the atomic adapter contract.
+- **Result:** `VERIFIED` locally. Focused Paystack settlement service tests and TypeScript pass; an unknown adapter response now fails closed. No database adapter, payment or provider request was exercised.
+
 ## Phase 251 — Bound and time-limit Turnstile verification
 
 ### SEC-234 — Fail closed on untrusted Turnstile provider responses

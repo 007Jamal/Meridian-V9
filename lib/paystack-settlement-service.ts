@@ -75,17 +75,21 @@ export async function processVerifiedPaystackSettlement(input: {
   if (charge.amountMinor !== attempt.amountMinor) return { kind: "payment_mismatch", reason: "amount-mismatch" };
 
   try {
+    const outcome: unknown = await input.store.applyVerifiedChargeAtomically({
+      attemptId: attempt.id,
+      invoiceId: attempt.invoiceId,
+      provider: "paystack",
+      providerEventId: String(charge.providerTransactionId),
+      eventType: charge.event,
+      reference: charge.reference,
+      amountMinor: charge.amountMinor,
+      currency: charge.currency,
+    });
+    if (outcome !== "applied" && outcome !== "duplicate" && outcome !== "conflict" && outcome !== "rejected" && outcome !== "unavailable") {
+      return { kind: "unavailable" };
+    }
     return {
-      kind: await input.store.applyVerifiedChargeAtomically({
-        attemptId: attempt.id,
-        invoiceId: attempt.invoiceId,
-        provider: "paystack",
-        providerEventId: String(charge.providerTransactionId),
-        eventType: charge.event,
-        reference: charge.reference,
-        amountMinor: charge.amountMinor,
-        currency: charge.currency,
-      }),
+      kind: outcome,
     };
   } catch {
     return { kind: "unavailable" };

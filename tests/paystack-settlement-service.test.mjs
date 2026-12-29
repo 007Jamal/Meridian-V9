@@ -44,6 +44,11 @@ test("reports duplicate, conflict and unavailable transaction outcomes without c
   }
 });
 
+test("fails closed when the atomic settlement adapter returns an unknown runtime value", async () => {
+  const repository = store({ async applyVerifiedChargeAtomically() { return "settled-ish"; } });
+  assert.deepEqual(await processVerifiedPaystackSettlement({ charge, store: repository }), { kind: "unavailable" });
+});
+
 test("fails closed when a trusted attempt has invalid identity or the adapter fails", async () => {
   const invalid = store({ async findAttemptByReference() { this.calls.lookup += 1; return { ...attempt, invoiceId: "not-a-uuid" }; } });
   assert.deepEqual(await processVerifiedPaystackSettlement({ charge, store: invalid }), { kind: "attempt_invalid" });
