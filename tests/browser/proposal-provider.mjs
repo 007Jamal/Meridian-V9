@@ -386,6 +386,9 @@ globalThis.fetch = async (input, init) => {
     if (url.searchParams.get("id") === "eq.00000000-0000-4000-8000-000000000801") {
       return response({ id: "00000000-0000-4000-8000-000000000801", invoice_number: "OFFLINE-CHILD-ERROR", billing_name: "Offline client", billing_email: null, description: "Invoice with unavailable child reads", status: "issued", amount: "15.00", total_amount: "15.00", currency: "NGN", project_id: null, payment_mode: "full", document_id: null });
     }
+    if (url.searchParams.get("id") === "eq.00000000-0000-4000-8000-000000000802") {
+      return response({ id: "00000000-0000-4000-8000-000000000802", invoice_number: "OFFLINE-DRAFT-INVOICE", billing_name: "Offline client", billing_email: null, description: "Draft invoice", status: "draft", amount: "15.00", total_amount: "15.00", currency: "NGN", project_id: null, payment_mode: "full", document_id: null });
+    }
     return response({ code: "42501", message: "permission denied for table invoices" }, 403);
   }
   if (url.pathname === "/rest/v1/invoice_items") return response([]);

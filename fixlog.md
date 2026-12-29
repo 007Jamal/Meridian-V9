@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 166 — Defer unverified invoice issuing and generation
+
+### BUILD-148 — Keep Admin invoice actions read-only until their contracts are verified
+
+- **Before:** the Admin invoice detail directly invoked the recovered `issue_invoice` RPC and a proxy to the externally deployed `generate-invoice-document` Edge Function. The baseline confirms only the RPC signature; its body/grants were not executed for recovery, and the Edge Function implementation is absent in this checkout.
+- **Plan:** remove both active UI actions, display an explicit unavailable state, and make the authorized generation proxy return private/no-store `410` without contacting Supabase. Keep invoice/receipt reads and already-linked authorized document opening. Add browser coverage for draft invoice action absence and proxy rejection; do not change SQL, grants or invoice records.
+- **Result:** `VERIFIED` locally. Draft and issued invoice pages render read-only action status; no Issue/Generate controls remain, and already-linked document opening is preserved. The generation API returns `410` for an authorized finance user without contacting the Edge Function. The focused invoice browser case confirms the draft warning, action absence, API response and no page-triggered writes. TypeScript, production build and all 224 unit tests pass. The `issue_invoice` RPC's direct database grants remain unknown and were not changed because SQL integration is deferred.
+
 ## Phase 165 — Retire generic Admin finance CRUD
 
 ### BUILD-147 — Disable unconsumed generic finance reads and writes
