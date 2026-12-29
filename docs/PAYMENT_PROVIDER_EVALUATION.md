@@ -13,6 +13,7 @@ Keep Paystack as the existing first provider while the optional Bachs adapter is
 - Bachs describes its product as payments and billing infrastructure with REST APIs and a sandbox; its docs distinguish sandbox (`sandbox-api.bachs.io`) from production (`api.bachs.io`) and sandbox keys from live keys.
 - Its public materials list Nigerian bank transfer, virtual account and card pricing, and its homepage advertises African settlement including NGN, GHS, KES and ZAR. The pricing page currently lists no setup or monthly fees, but provider fees vary by method and corridor. Confirm account-specific rates and settlement details before showing fees or selecting a provider.
 - Bachs' webhook docs identify `collection.succeeded` as the payment success event and say to verify the `X-Bachs-Signature` against the exact raw request body. Docs describe retrying failed deliveries up to five times and recommend durably storing the event, returning 2xx promptly, and doing slower processing asynchronously.
+- Bachs checkout sessions use catalog product IDs. Its ad-hoc pricing guide permits a fixed one-off amount override, but the override must match the product's primary currency. A practical Meridian integration therefore needs a verified Bachs product mapping for each enabled invoice currency; a customer-supplied invoice value cannot replace that mapping.
 - Refunds are asynchronous in Bachs' docs and report results through `refund.*` webhook events. A refund request is not proof that money has returned.
 - Bachs lists software/SaaS, digital products, e-commerce and online services among its supported business categories, but account verification and method availability still apply.
 
@@ -34,6 +35,7 @@ For each provider, build checkout from an authorized invoice balance, verify an 
 - [Bachs public pricing](https://bachs.io/pricing)
 - [Bachs supported business categories](https://docs.bachs.io/for-you/supported-businesses)
 - [Bachs payment method support](https://docs.bachs.io/guides/payments/payment-method-support)
+- [Bachs one-off checkout pricing](https://docs.bachs.io/guides/checkout/adhoc-pricing)
 - [Bachs webhook setup and verification](https://docs.bachs.io/guides/webhooks/overview)
 - [Bachs refund guide](https://docs.bachs.io/guides/refunds)
 - [Bachs documentation index](https://docs.bachs.io/llms.txt)
