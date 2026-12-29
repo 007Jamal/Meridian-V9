@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 199 — Make finance integration gates explicit
+
+### BUILD-181 — Show refund, reconciliation and tax gates separately
+
+- **Before:** `/admin/payments` showed checkout, webhook, settlement/receipt and acceptance gates. Refund processing, provider reconciliation and tax/reporting requirements existed in the architecture backlog but were not separately visible in the operator readiness panel.
+- **Plan:** add three independently unavailable readiness states and explain the evidence each requires. Keep provider credential presence separate and ensure no UI suggests payment/refund capability is connected.
+- **Result:** `VERIFIED` locally. The focused readiness unit test, TypeScript check, production build and focused Admin payment browser case pass. The page renders six unimplemented server-finance gates and one unrun sandbox/staging gate, with no writes. This does not verify provider connectivity, settlement, refund, reconciliation or tax behavior; no database or provider operation ran.
+
 ## Phase 198 — Defer unverified Admin proposal persistence
 
 ### BUILD-180 — Keep proposal draft create and edit in page memory

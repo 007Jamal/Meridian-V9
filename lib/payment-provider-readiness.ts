@@ -9,6 +9,9 @@ export function paymentProviderReadiness(input: { paystackSecretKey?: unknown })
     checkoutInitializerImplemented: false as const,
     signedWebhookRouteImplemented: false as const,
     durableSettlementImplemented: false as const,
+    refundProcessingImplemented: false as const,
+    reconciliationImplemented: false as const,
+    taxReportingImplemented: false as const,
     sandboxAcceptanceVerified: false as const,
   };
 }

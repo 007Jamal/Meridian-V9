@@ -8,6 +8,9 @@ test("Paystack readiness reports presence only and keeps unsupported payment ope
   assert.equal(missing.checkoutInitializerImplemented, false);
   assert.equal(missing.signedWebhookRouteImplemented, false);
   assert.equal(missing.durableSettlementImplemented, false);
+  assert.equal(missing.refundProcessingImplemented, false);
+  assert.equal(missing.reconciliationImplemented, false);
+  assert.equal(missing.taxReportingImplemented, false);
   assert.equal(missing.sandboxAcceptanceVerified, false);
 
   const configured = paymentProviderReadiness({ paystackSecretKey: "server-secret-value" });
@@ -16,6 +19,9 @@ test("Paystack readiness reports presence only and keeps unsupported payment ope
     checkoutInitializerImplemented: false,
     signedWebhookRouteImplemented: false,
     durableSettlementImplemented: false,
+    refundProcessingImplemented: false,
+    reconciliationImplemented: false,
+    taxReportingImplemented: false,
     sandboxAcceptanceVerified: false,
   });
   assert.equal(JSON.stringify(configured).includes("server-secret-value"), false);

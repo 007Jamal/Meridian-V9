@@ -1797,8 +1797,11 @@ test("Admin payment register shows recorded data and processing gaps without set
   await readiness.getByRole("heading", { name: "1. Authorize and initialize checkout", exact: true }).waitFor();
   await readiness.getByRole("heading", { name: "2. Verify signed Paystack events", exact: true }).waitFor();
   await readiness.getByRole("heading", { name: "3. Settle once and issue one receipt", exact: true }).waitFor();
-  await readiness.getByRole("heading", { name: "4. Pass sandbox and staging acceptance", exact: true }).waitFor();
-  assert.equal(await readiness.getByText("Not implemented", { exact: true }).count(), 3);
+  await readiness.getByRole("heading", { name: "4. Process refunds and adjustments safely", exact: true }).waitFor();
+  await readiness.getByRole("heading", { name: "5. Reconcile provider settlement evidence", exact: true }).waitFor();
+  await readiness.getByRole("heading", { name: "6. Produce traceable tax and finance reports", exact: true }).waitFor();
+  await readiness.getByRole("heading", { name: "7. Pass sandbox and staging acceptance", exact: true }).waitFor();
+  assert.equal(await readiness.getByText("Not implemented", { exact: true }).count(), 6);
   assert.equal(await readiness.getByText("Not run", { exact: true }).count(), 1);
   await page.getByText("Server credential: Not configured", { exact: true }).waitFor();
   await page.getByText("NGN 9,007,199,254,740,993.01", { exact: true }).waitFor();

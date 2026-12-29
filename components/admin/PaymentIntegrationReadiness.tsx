@@ -19,9 +19,24 @@ const steps = [
     detail: "The transaction must match the stored attempt's reference, exact amount and currency, update payment and invoice or milestone together, and create one receipt and notification event.",
   },
   {
+    key: "refundProcessingImplemented",
+    title: "4. Process refunds and adjustments safely",
+    detail: "Record requests, independent approval, provider result and reversals as linked financial events. Preserve the original payment and reject amounts above the verified refundable balance.",
+  },
+  {
+    key: "reconciliationImplemented",
+    title: "5. Reconcile provider settlement evidence",
+    detail: "Match gross amount, fees, net settlement, currency and settlement date against provider evidence; keep exceptions open until an authorized resolution is recorded.",
+  },
+  {
+    key: "taxReportingImplemented",
+    title: "6. Produce traceable tax and finance reports",
+    detail: "Use approved jurisdiction and rate rules, exact source amounts and currency, and preserve the records and report lineage used for each result.",
+  },
+  {
     key: "sandboxAcceptanceVerified",
-    title: "4. Pass sandbox and staging acceptance",
-    detail: "Verify success, failure, invalid signature, mismatched amount/currency, duplicate and concurrent delivery, retry, receipt and refund recovery before enabling checkout.",
+    title: "7. Pass sandbox and staging acceptance",
+    detail: "Verify success, failure, invalid signature, mismatched amount/currency, duplicate and concurrent delivery, retry, receipt, refund and reconciliation recovery before enabling checkout.",
   },
 ] as const;
 
@@ -39,6 +54,6 @@ export default function PaymentIntegrationReadiness({ readiness }: { readiness: 
         </li>;
       })}
     </ol>
-    <p className="mt-4 text-xs leading-5 text-gray">The HMAC and payment-match policies have local test coverage. The checkout initializer, signed webhook route, durable replay protection and atomic settlement are not implemented in this checkout. No payment is initiated from this page.</p>
+    <p className="mt-4 text-xs leading-5 text-gray">The HMAC and payment-match policies have local test coverage. Checkout, signed webhook delivery, durable settlement, refunds, reconciliation and tax reporting are not connected in this checkout. No payment or refund is initiated from this page.</p>
   </section>;
 }
