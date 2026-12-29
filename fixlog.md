@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 223 — Restore newest-first fix-log ordering
+
+### DOC-207 — Keep phase history in descending order
+
+- **Before:** the fix log declares newest-first ordering, but recent inserted phases and several older groups were out of numeric order.
+- **Plan:** sort phase sections by descending phase number without changing the contents of their entries, then verify the full sequence is monotonic.
+- **Result:** `VERIFIED` by heading-order check. All existing phase bodies and evidence were preserved.
+
 ## Phase 222 — Align GitHub Actions with the Node 24 runner
 
 ### CI-206 — Upgrade checkout and Node setup actions
@@ -13,13 +21,13 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** move all workflow uses to v5, then verify with the existing foundation, database and browser jobs. Do not change application runtime or dependency versions.
 - **Result:** `APPLIED`, awaiting GitHub Actions confirmation on the pushed commit.
 
-## Phase 219 — Link delivery review to project evidence
+## Phase 221 — Connect permission catalog to request preparation
 
-### BUILD-203 — Give approval preparation direct access to client-visible records
+### GOV-205 — Prefill a request from the registered permission definition
 
-- **Before:** client delivery approval preparation asked clients to confirm scope, deliverables, handoff and open issues, while the project detail page showed those records separately. The review form did not provide direct links, and its wording described the checklist gap without helping the client inspect the available evidence.
-- **Plan:** add stable project-detail anchors and direct links from approval preparation to client-visible milestones/tasks, updates, change-request history and documents. Keep all review actions local and unsent; verify link targets, anchor presence and absence of writes.
-- **Result:** `VERIFIED` locally. All 245 unit tests pass, TypeScript and the optimized production build pass, and the complete 127-case offline browser suite passes. The delivery-review case confirms all four links resolve to the intended project anchors/documents, sends no writes, and leaves completion unchanged. No database or provider operation ran.
+- **Before:** internal users could inspect a registered permission key and prepare an access request, but had to copy and re-enter the key manually. The catalog did not connect to the request workflow.
+- **Plan:** add a permission-detail link that passes only the catalog key to the request-preparation page, validate it against the existing key format, prefill the form, and verify the flow stays local with no submit or grant operation.
+- **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass; the focused catalog-detail browser case confirms the registered key is prefilled, the destination remains local preparation, and no request/grant write occurs. Permission requests remain unsent and self-approved elevation remains prohibited.
 
 ## Phase 220 — Give both incident owners distinct accessible help
 
@@ -29,13 +37,13 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** give each field a unique, relevant `aria-describedby` target and verify each target resolves exactly once in the browser. Preserve the separate-owner and no-write safeguards.
 - **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass; the focused incident browser case confirms both owner fields reference a unique help element, still requires distinct role/team owners, and sends no writes. Incident recording and notification remain unavailable.
 
-## Phase 221 — Connect permission catalog to request preparation
+## Phase 219 — Link delivery review to project evidence
 
-### GOV-205 — Prefill a request from the registered permission definition
+### BUILD-203 — Give approval preparation direct access to client-visible records
 
-- **Before:** internal users could inspect a registered permission key and prepare an access request, but had to copy and re-enter the key manually. The catalog did not connect to the request workflow.
-- **Plan:** add a permission-detail link that passes only the catalog key to the request-preparation page, validate it against the existing key format, prefill the form, and verify the flow stays local with no submit or grant operation.
-- **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass; the focused catalog-detail browser case confirms the registered key is prefilled, the destination remains local preparation, and no request/grant write occurs. Permission requests remain unsent and self-approved elevation remains prohibited.
+- **Before:** client delivery approval preparation asked clients to confirm scope, deliverables, handoff and open issues, while the project detail page showed those records separately. The review form did not provide direct links, and its wording described the checklist gap without helping the client inspect the available evidence.
+- **Plan:** add stable project-detail anchors and direct links from approval preparation to client-visible milestones/tasks, updates, change-request history and documents. Keep all review actions local and unsent; verify link targets, anchor presence and absence of writes.
+- **Result:** `VERIFIED` locally. All 245 unit tests pass, TypeScript and the optimized production build pass, and the complete 127-case offline browser suite passes. The delivery-review case confirms all four links resolve to the intended project anchors/documents, sends no writes, and leaves completion unchanged. No database or provider operation ran.
 
 ## Phase 218 — Require access boundary review before decision preparation
 
@@ -165,14 +173,6 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** return permission-aware private/no-store `410` before database operations from these unused generic routes. Keep current scoped server loaders and local preparation screens. Add offline browser checks for authorized `410`, denied-client `403`, no-store headers and existing workflow-specific API guards.
 - **Result:** `VERIFIED` locally. TypeScript and production build pass; focused offline browser coverage confirms authorized generic-route requests return no-store `410`, clients receive `403`, and finance guards retain their behavior. Repository search found no app callers. The blueprint coverage matrix now distinguishes guarded APIs from scoped screen reads and records the seven finance gates and current legal/refund preparation. No database query or mutation occurred through these endpoints; no SQL or provider operation ran.
 
-## Phase 201 — Export counsel checklist preparation
-
-### BUILD-183 — Download a local Terms and Privacy review checklist
-
-- **Before:** the Terms/Privacy counsel checklist could be reviewed on screen only; its labels and status disappeared when leaving the page, and a downloaded checklist would omit the supplied indemnification wording shown for review.
-- **Plan:** provide a local Markdown copy with checklist states, the exact supplied indemnification draft and its source label. Clearly mark it as internal preparation, not legal advice, approval, publication, consent or accuracy evidence. Test content and browser download; keep approval/publication unavailable and make no request.
-- **Result:** `VERIFIED` locally. Three legal policy tests, TypeScript and production build pass; the focused browser test reads the downloaded file and confirms the supplied clause, source label and non-approval notice, while approval/publication remain disabled and no writes occur. No database or legal/provider operation ran.
-
 ## Phase 202 — Preserve reviewed refund request context locally
 
 ### BUILD-184 — Download a non-submitting refund review copy
@@ -180,6 +180,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Before:** a validated client refund request could be reviewed on screen, but the preparation was page-memory-only and could not be retained for the account holder's records.
 - **Plan:** add an explicit user-triggered Markdown copy with invoice/payment identifiers, exact recorded/request amounts, currency, reason and an explicit notice that it is not submitted, approved, processed or proof of returned funds. Verify exact content in policy and browser tests; do not transmit the draft or enable submission.
 - **Result:** `VERIFIED` locally. Four refund preparation policy tests, TypeScript and production build pass; the focused Portal browser test reads the Markdown copy and verifies the invoice/payment context, exact amount, non-submission warning and no mutation requests. Refund submission remains disabled. No database or provider operation ran.
+
+## Phase 201 — Export counsel checklist preparation
+
+### BUILD-183 — Download a local Terms and Privacy review checklist
+
+- **Before:** the Terms/Privacy counsel checklist could be reviewed on screen only; its labels and status disappeared when leaving the page, and a downloaded checklist would omit the supplied indemnification wording shown for review.
+- **Plan:** provide a local Markdown copy with checklist states, the exact supplied indemnification draft and its source label. Clearly mark it as internal preparation, not legal advice, approval, publication, consent or accuracy evidence. Test content and browser download; keep approval/publication unavailable and make no request.
+- **Result:** `VERIFIED` locally. Three legal policy tests, TypeScript and production build pass; the focused browser test reads the downloaded file and confirms the supplied clause, source label and non-approval notice, while approval/publication remain disabled and no writes occur. No database or legal/provider operation ran.
 
 ## Phase 200 — Export an unapproved referral review copy
 
@@ -361,29 +369,13 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
-## Phase 174 — Gate unverified project, HR, and AI endpoints
+## Phase 178 — Show current task assignment context
 
-### BUILD-156 — Disable unconsumed generic operational routes
+### BUILD-160 — Render task assignees safely in project delivery
 
-- **Before:** `/api/admin/project-ops`, `/api/admin/tasks`, and `/api/admin/hr` had no in-repository UI callers but could perform generic writes or broad reads against project/HR records. `/api/admin/ai/settings` and `/api/admin/ai/alerts` were likewise unused; their service-role routes read or changed settings and acknowledgements without a verified usage ledger, provider contract, or audit path.
-- **Plan:** preserve each route's relevant Admin permission check, then return private/no-store `410` before business-table or provider operations. Keep `401`/`403` for unsigned or unauthorized callers. Add offline browser coverage and document the integration gates. Do not change SQL, data, provider settings, or the visible preparation screens.
-- **Result:** `VERIFIED` locally. All 13 authorized GET/POST/PATCH/DELETE route checks return private/no-store `410`; a client without the required permission receives `403`. The focused browser regression, TypeScript, production build, and all 226 unit tests pass. No project/HR/AI business operation, SQL change, or provider call occurred. Repo search found no application callers; external callers cannot be inventoried from this checkout.
-
-## Phase 175 — Gate unverified communication and notification APIs
-
-### BUILD-157 — Disable unconsumed messaging, preference, invitation and escalation routes
-
-- **Before:** generic messaging routes could create/edit/delete messages, memberships, mentions and notifications; separate routes could add meeting attendees and send Resend email, update notification read state/preferences, or create AI escalation/support records. Repository search found no app callers; the visible screens use scoped server loaders and local preparation. Their live RLS and atomic delivery contracts are unverified.
-- **Plan:** retain authentication or the existing Admin permission check, then return private/no-store `410` before business data or provider operations. Leave the separate secret-protected notification dispatcher unchanged. Add offline route coverage and update the blueprint. Do not send email or change SQL/data.
-- **Result:** `VERIFIED` locally. All 25 authorized calls across the project, HR, AI, communications, membership, meeting invite, notification and preference endpoints return private/no-store `410`; a client without the required Admin permission still receives `403`. The focused browser regression, TypeScript and production build pass. The secret-protected notification dispatcher was not invoked. No business data, SQL, email or provider state changed. Repo search found no app callers for the gated routes; external callers cannot be inventoried from this checkout.
-
-## Phase 176 — Prepare task assignee within project roster
-
-### BUILD-158 — Add a bounded, local assignee choice to task preparation
-
-- **Before:** project task preparation covered milestone, visibility, titles, description and due date but had no assignee field, despite assignments being a required delivery feature.
-- **Plan:** load at most 50 active member profile IDs for the current project only when the actor can manage projects. Offer a local assignee choice only when the bounded roster and every required profile name load and validate; otherwise keep task drafting available but disable assignment. State that employment/contractor engagement, department, capacity and assignment eligibility remain unverified. Add an offline browser assertion and update the blueprint. Do not write a task, assignment or SQL.
-- **Result:** `VERIFIED` locally. Task preparation now offers a planned assignee from a bounded list of active project membership records, using profile names; missing/oversized roster or incomplete name lookup disables assignment while preserving the unassigned draft path. The focused browser case selects a real fixture roster member in the local review and confirms no write request. TypeScript and production build pass. No task, assignment, SQL or live state changed; employment/contractor, department, scope and capacity checks remain open.
+- **Before:** the Admin delivery list queried task status and visibility but omitted `assigned_to`, so operators could not review who owned a recorded project task.
+- **Plan:** select the assigned profile key in the bounded task read, deduplicate and cap profile-name lookup to the visible 100 tasks, show a validated name or explicit unassigned/unavailable state, and never render raw IDs. Add offline browser coverage. Do not change task data or assignment state.
+- **Result:** `VERIFIED` locally. Bounded task rows now include `assigned_to` and resolve distinct profile names from the selected project. The UI shows a named assignee, Unassigned, or Assignee unavailable, and never renders the raw profile ID; profile read failure is called out separately. Two focused browser cases verify named assignment review, no writes, and hidden unresolved identifiers. TypeScript and production build pass. No task/assignment changed and no live database check was run.
 
 ## Phase 177 — Open project documents through the private-file gateway
 
@@ -393,13 +385,29 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** add the existing `DocumentOpenButton` only for active/issued document records. Keep other states unavailable. Verify the browser sends only the document ID and download mode to the gateway and displays recoverable open behavior; do not read storage paths, call the live function, change a document or modify storage policy.
 - **Result:** `VERIFIED` locally. Active/issued project document rows use the existing `DocumentOpenButton`; other states remain closed. The focused browser case confirms only `{document_id, download}` is sent to the private-file gateway and the gateway-returned HTTPS URL is exposed as the fallback link. TypeScript and production build pass. No live Edge Function, storage object or policy was called; deployed authorization, audit behavior and signed-link lifetime remain unverified.
 
-## Phase 178 — Show current task assignment context
+## Phase 176 — Prepare task assignee within project roster
 
-### BUILD-160 — Render task assignees safely in project delivery
+### BUILD-158 — Add a bounded, local assignee choice to task preparation
 
-- **Before:** the Admin delivery list queried task status and visibility but omitted `assigned_to`, so operators could not review who owned a recorded project task.
-- **Plan:** select the assigned profile key in the bounded task read, deduplicate and cap profile-name lookup to the visible 100 tasks, show a validated name or explicit unassigned/unavailable state, and never render raw IDs. Add offline browser coverage. Do not change task data or assignment state.
-- **Result:** `VERIFIED` locally. Bounded task rows now include `assigned_to` and resolve distinct profile names from the selected project. The UI shows a named assignee, Unassigned, or Assignee unavailable, and never renders the raw profile ID; profile read failure is called out separately. Two focused browser cases verify named assignment review, no writes, and hidden unresolved identifiers. TypeScript and production build pass. No task/assignment changed and no live database check was run.
+- **Before:** project task preparation covered milestone, visibility, titles, description and due date but had no assignee field, despite assignments being a required delivery feature.
+- **Plan:** load at most 50 active member profile IDs for the current project only when the actor can manage projects. Offer a local assignee choice only when the bounded roster and every required profile name load and validate; otherwise keep task drafting available but disable assignment. State that employment/contractor engagement, department, capacity and assignment eligibility remain unverified. Add an offline browser assertion and update the blueprint. Do not write a task, assignment or SQL.
+- **Result:** `VERIFIED` locally. Task preparation now offers a planned assignee from a bounded list of active project membership records, using profile names; missing/oversized roster or incomplete name lookup disables assignment while preserving the unassigned draft path. The focused browser case selects a real fixture roster member in the local review and confirms no write request. TypeScript and production build pass. No task, assignment, SQL or live state changed; employment/contractor, department, scope and capacity checks remain open.
+
+## Phase 175 — Gate unverified communication and notification APIs
+
+### BUILD-157 — Disable unconsumed messaging, preference, invitation and escalation routes
+
+- **Before:** generic messaging routes could create/edit/delete messages, memberships, mentions and notifications; separate routes could add meeting attendees and send Resend email, update notification read state/preferences, or create AI escalation/support records. Repository search found no app callers; the visible screens use scoped server loaders and local preparation. Their live RLS and atomic delivery contracts are unverified.
+- **Plan:** retain authentication or the existing Admin permission check, then return private/no-store `410` before business data or provider operations. Leave the separate secret-protected notification dispatcher unchanged. Add offline route coverage and update the blueprint. Do not send email or change SQL/data.
+- **Result:** `VERIFIED` locally. All 25 authorized calls across the project, HR, AI, communications, membership, meeting invite, notification and preference endpoints return private/no-store `410`; a client without the required Admin permission still receives `403`. The focused browser regression, TypeScript and production build pass. The secret-protected notification dispatcher was not invoked. No business data, SQL, email or provider state changed. Repo search found no app callers for the gated routes; external callers cannot be inventoried from this checkout.
+
+## Phase 174 — Gate unverified project, HR, and AI endpoints
+
+### BUILD-156 — Disable unconsumed generic operational routes
+
+- **Before:** `/api/admin/project-ops`, `/api/admin/tasks`, and `/api/admin/hr` had no in-repository UI callers but could perform generic writes or broad reads against project/HR records. `/api/admin/ai/settings` and `/api/admin/ai/alerts` were likewise unused; their service-role routes read or changed settings and acknowledgements without a verified usage ledger, provider contract, or audit path.
+- **Plan:** preserve each route's relevant Admin permission check, then return private/no-store `410` before business-table or provider operations. Keep `401`/`403` for unsigned or unauthorized callers. Add offline browser coverage and document the integration gates. Do not change SQL, data, provider settings, or the visible preparation screens.
+- **Result:** `VERIFIED` locally. All 13 authorized GET/POST/PATCH/DELETE route checks return private/no-store `410`; a client without the required permission receives `403`. The focused browser regression, TypeScript, production build, and all 226 unit tests pass. No project/HR/AI business operation, SQL change, or provider call occurred. Repo search found no application callers; external callers cannot be inventoried from this checkout.
 
 ## Phase 173 — Gate generic content publication
 
@@ -753,37 +761,13 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** offer response preparation against only the current verified project request page; validate request membership and bounded response fields; separate client and internal text; keep save/send and all delivery/financial decisions disabled. Add pure and offline browser coverage and update blueprint/structure docs. Do not change SQL or call providers.
 - **Result:** `VERIFIED` locally. `/admin/projects/[id]?tab=changes` prepares only against the current verified page and stores nothing; the review keeps the client explanation distinct from internal rationale and next action. Policy checks reject foreign request IDs, malformed decisions, incomplete text and duplicate request inputs. The focused offline browser test confirms request-internal notes and cost fields are omitted, save/send is disabled and no writes occur. All 200 unit tests, TypeScript, production build and the focused browser test pass. No SQL, live database, provider or project mutation occurred. Durable decision and communication workflow remains open.
 
-## Phase 124 — Expand referral term preparation coverage
+## Phase 129 — Prepare a PM cover decision safely
 
-### BUILD-111 — Capture each required referral decision separately
+### BUILD-116 — Review only the project's recorded PM references
 
-- **Before:** the local referral form grouped eligibility with qualification, self-referral with broad abuse controls, refunds with exclusions, and payout/disputes incompletely. The blueprint requires explicit policy for each before activation.
-- **Plan:** expand the local-only draft to nine distinct decisions, update policy and offline browser coverage, and keep saving, approval, codes, attribution and activation unavailable. Do not change SQL or invent business terms.
-- **Result:** `VERIFIED` locally. The page captures eligibility, settled qualifying event, attribution, self-referral/duplicates, reward/currency, refunds/reversals, payout, disputes/abuse and version/approval/effective date separately. Unit tests (192/192), TypeScript, production build and the focused Admin referral browser flow pass. The browser check confirms all nine draft fields stay local, activation remains disabled and a client is denied. No draft is saved or activated; no SQL or provider call occurred.
-
-## Phase 125 — Show Paystack readiness without implying payment support
-
-### BUILD-112 — Expose safe provider binding and implementation gaps
-
-- **Before:** `/admin/payments` said payment processing was disconnected but did not distinguish whether the server-side Paystack key was configured from the absent initializer, webhook route, durable settlement and sandbox evidence.
-- **Plan:** display only secret-binding presence plus explicit implementation/acceptance states in the finance-gated page. Add a pure presence test and offline browser assertions; never render the credential, call Paystack, enable checkout or write payment records.
-- **Result:** `VERIFIED` locally. `/admin/payments` shows only whether `PAYSTACK_SECRET_KEY` is present (the value stays hidden) and separately labels checkout, signed webhook, atomic settlement/receipt and sandbox acceptance as unavailable or unverified. All 193 unit tests, typecheck, `npm run check:env`, production build and the focused Admin payment browser flow pass. Browser coverage confirms the readiness content, private-field omission, client denial and zero writes. No provider call, payment write or SQL change occurred.
-
-## Phase 126 — Reconcile incident and recovery coverage
-
-### BUILD-113 — Distinguish local response preparation from operational evidence
-
-- **Before:** the architecture coverage row claimed no incident or backup/recovery implementation was present, but V9 contains `/admin/incidents` and `/admin/recovery` local preparation flows with focused policy and browser coverage.
-- **Plan:** update the coverage matrix to record the implemented preparation screens and state the remaining gaps precisely: no durable incident register, responder notification, backup inventory, restore execution or measured recovery evidence. Keep all preparation local-only and make no database changes.
-- **Result:** `VERIFIED` by source inspection and focused tests. The coverage row now links the existing screens and accurately records their local-only behavior. Both incident/recovery browser cases and all three recovery policy tests pass. No application behavior or database state changed; durable incident, backup and recovery evidence remains open.
-
-## Phase 127 — Reconcile stale blueprint coverage claims
-
-### BUILD-114 — Match the route and delivery status to V9 source
-
-- **Before:** several blueprint rows and route instructions stated that V9 lacked client/admin commercial screens, password/Google/recovery auth, project detail, a test suite and CI even though source contains those routes and workflows.
-- **Plan:** inspect the referenced routes, auth actions, package scripts, CI workflow and migration inventory; rewrite only claims contradicted by current source and distinguish local/offline coverage from end-to-end or staging acceptance. No application or database changes.
-- **Result:** `VERIFIED` by source inspection. The coverage matrix and route plan now acknowledge existing lifecycle review screens, password/email-link/configured Google sign-in, recovery/invite routes, the project detail workspace, tests and GitHub Actions. They distinguish that source from complete transactional lifecycle, provider configuration acceptance, durable writes, production migration release and staging proof. `git diff --check` passes; no application or database behavior changed.
+- **Before:** the project Team tab shows current PM references and a limited approved-leave check, but has no local review step for primary/backup cover. Adding arbitrary profiles would risk implying assignment eligibility from a name alone.
+- **Plan:** add `projects.manage`-gated preparation using only the existing primary/backup PM references, require a distinct primary and backup when both are selected plus a coverage rationale, and label employment/engagement/scope/availability checks as outstanding. No profile search, assignment, SQL or project write.
+- **Result:** `VERIFIED` locally. The Team tab offers `projects.manage` users a review limited to the current PM references; policy rejects unknown, duplicate and same-person primary/backup selections and requires a rationale. The focused browser test confirms the review stays local, save is disabled and no write request occurs. All 198 unit tests, typecheck and production build pass. No profile search, assignment, HR detail or database state was added or changed; new assignments and authoritative availability remain unverified.
 
 ## Phase 128 — Prepare reusable project delivery templates
 
@@ -793,13 +777,37 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** add a `projects.manage`-gated local template outline for service/outcome, milestone sequence, starter tasks, team-role coverage, client visibility and version rationale. Validate line counts, lengths and duplicates; leave save/copy unavailable. Add focused policy and browser coverage; do not modify SQL or active projects.
 - **Result:** `VERIFIED` locally. `/admin/projects/templates` is gated by `projects.manage`, links from Admin Projects/navigation, and validates template name/service/outcome, bounded unique milestone/task/role lists, client visibility guidance and version rationale. The browser review confirms the draft stays local, save remains disabled and client access is denied. All 195 unit tests, typecheck, production build and the focused browser flow pass. Blueprint and structure-first docs record persistence/versioning/copy rules as open; no active project or database state changed.
 
-## Phase 129 — Prepare a PM cover decision safely
+## Phase 127 — Reconcile stale blueprint coverage claims
 
-### BUILD-116 — Review only the project's recorded PM references
+### BUILD-114 — Match the route and delivery status to V9 source
 
-- **Before:** the project Team tab shows current PM references and a limited approved-leave check, but has no local review step for primary/backup cover. Adding arbitrary profiles would risk implying assignment eligibility from a name alone.
-- **Plan:** add `projects.manage`-gated preparation using only the existing primary/backup PM references, require a distinct primary and backup when both are selected plus a coverage rationale, and label employment/engagement/scope/availability checks as outstanding. No profile search, assignment, SQL or project write.
-- **Result:** `VERIFIED` locally. The Team tab offers `projects.manage` users a review limited to the current PM references; policy rejects unknown, duplicate and same-person primary/backup selections and requires a rationale. The focused browser test confirms the review stays local, save is disabled and no write request occurs. All 198 unit tests, typecheck and production build pass. No profile search, assignment, HR detail or database state was added or changed; new assignments and authoritative availability remain unverified.
+- **Before:** several blueprint rows and route instructions stated that V9 lacked client/admin commercial screens, password/Google/recovery auth, project detail, a test suite and CI even though source contains those routes and workflows.
+- **Plan:** inspect the referenced routes, auth actions, package scripts, CI workflow and migration inventory; rewrite only claims contradicted by current source and distinguish local/offline coverage from end-to-end or staging acceptance. No application or database changes.
+- **Result:** `VERIFIED` by source inspection. The coverage matrix and route plan now acknowledge existing lifecycle review screens, password/email-link/configured Google sign-in, recovery/invite routes, the project detail workspace, tests and GitHub Actions. They distinguish that source from complete transactional lifecycle, provider configuration acceptance, durable writes, production migration release and staging proof. `git diff --check` passes; no application or database behavior changed.
+
+## Phase 126 — Reconcile incident and recovery coverage
+
+### BUILD-113 — Distinguish local response preparation from operational evidence
+
+- **Before:** the architecture coverage row claimed no incident or backup/recovery implementation was present, but V9 contains `/admin/incidents` and `/admin/recovery` local preparation flows with focused policy and browser coverage.
+- **Plan:** update the coverage matrix to record the implemented preparation screens and state the remaining gaps precisely: no durable incident register, responder notification, backup inventory, restore execution or measured recovery evidence. Keep all preparation local-only and make no database changes.
+- **Result:** `VERIFIED` by source inspection and focused tests. The coverage row now links the existing screens and accurately records their local-only behavior. Both incident/recovery browser cases and all three recovery policy tests pass. No application behavior or database state changed; durable incident, backup and recovery evidence remains open.
+
+## Phase 125 — Show Paystack readiness without implying payment support
+
+### BUILD-112 — Expose safe provider binding and implementation gaps
+
+- **Before:** `/admin/payments` said payment processing was disconnected but did not distinguish whether the server-side Paystack key was configured from the absent initializer, webhook route, durable settlement and sandbox evidence.
+- **Plan:** display only secret-binding presence plus explicit implementation/acceptance states in the finance-gated page. Add a pure presence test and offline browser assertions; never render the credential, call Paystack, enable checkout or write payment records.
+- **Result:** `VERIFIED` locally. `/admin/payments` shows only whether `PAYSTACK_SECRET_KEY` is present (the value stays hidden) and separately labels checkout, signed webhook, atomic settlement/receipt and sandbox acceptance as unavailable or unverified. All 193 unit tests, typecheck, `npm run check:env`, production build and the focused Admin payment browser flow pass. Browser coverage confirms the readiness content, private-field omission, client denial and zero writes. No provider call, payment write or SQL change occurred.
+
+## Phase 124 — Expand referral term preparation coverage
+
+### BUILD-111 — Capture each required referral decision separately
+
+- **Before:** the local referral form grouped eligibility with qualification, self-referral with broad abuse controls, refunds with exclusions, and payout/disputes incompletely. The blueprint requires explicit policy for each before activation.
+- **Plan:** expand the local-only draft to nine distinct decisions, update policy and offline browser coverage, and keep saving, approval, codes, attribution and activation unavailable. Do not change SQL or invent business terms.
+- **Result:** `VERIFIED` locally. The page captures eligibility, settled qualifying event, attribution, self-referral/duplicates, reward/currency, refunds/reversals, payout, disputes/abuse and version/approval/effective date separately. Unit tests (192/192), TypeScript, production build and the focused Admin referral browser flow pass. The browser check confirms all nine draft fields stay local, activation remains disabled and a client is denied. No draft is saved or activated; no SQL or provider call occurred.
 
 ## Phase 123 — Stop persisting raw contact IP addresses
 
@@ -1009,69 +1017,13 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** add a `finance.view`-gated, bounded read-only register using only event ID, optional payment ID, recorded status and dates. Omit provider-event IDs, notes, actors and amount comparisons; show errors distinctly from empty; add projection tests and Finance navigation. Keep resolution and settlement disconnected.
 - **Result:** `VERIFIED` locally. `/admin/reconciliation` reads at most 25 records plus a lookahead from the recovered table and validates IDs/dates before display. The projection omits notes, actor/provider-event identities and both amounts; the page provides no mutation controls and says recorded status is not proof of webhook or settlement verification. The complete 156-unit-test suite and production build pass; a standalone TypeScript check passes after the build. No browser-specific route test, SQL change, live database verification or provider operation was performed. Deployed RLS, exact amount transport, signed Paystack verification, duplicate-event protection, atomic resolution/settlement and staging acceptance remain open.
 
-## Phase 88 — Require recorded client review before project completion
+## Phase 97 — Prepare referral program terms without activating a guessed policy
 
-### BUILD-075 — Block generic completion transitions
+### BUILD-084 — Make missing referral decisions explicit
 
-- **Before:** the generic Admin workflow accepted `in_progress → completed`, `ready_for_client_review → completed` and `launched → completed`. The client delivery response is only a local preparation today; no durable approval transaction or evidence has been implemented. Generic Admin status changes could therefore represent completion without client approval.
-- **Plan:** remove completion from the generic project transition map and return a clear conflict directing callers to the future dedicated client-review action. Add policy tests for every generic completion path and reconcile blueprint B04. Keep database/RLS and the durable client-review workflow deferred under the approved structure-first sequence.
-- **Result:** `VERIFIED` locally. The generic policy rejects project completion from `in_progress`, `ready_for_client_review` and legacy `launched`, while the transition to `ready_for_client_review` remains valid. The focused regression and all 140 unit tests pass; TypeScript and the production build pass. No database or live project record was changed. A dedicated client approval transaction, durable evidence, and deployed RLS enforcement remain open.
-
-## Phase 89 — Prepare enquiry review updates without mutation
-
-### BUILD-076 — Add a local client-update and next-action review
-
-- **Before:** Admin enquiry detail showed existing client/internal review values and a proposal handoff, but had no way to prepare revised client wording, internal explanation, reason or next action. The inquiry transition map is not established, so a status editor could invent unsupported state behavior.
-- **Plan:** add a bounded local preparation/review panel for those four fields, keep the recorded status visible and unchanged, make saving disabled, and test that browser review produces no mutation request. Add field validation tests and update the enquiry backlog evidence.
-- **Result:** `VERIFIED` locally. Admins with CRM manage access can validate and preview bounded client wording, internal explanation, reason and a required next action. The recorded status stays unchanged and the save control is disabled. All 141 unit tests and 88 browser tests pass, as do the production build, TypeScript and `git diff --check`. Browser coverage confirms no mutation request. No enquiry data, audit event or notification was changed; the status transition map and durable write remain open.
-
-## Phase 90 — Reconcile workflow write evidence
-
-### BUILD-077 — Replace stale B03 status-write claims
-
-- **Before:** blueprint B03 said transition extras could override the approved state and that project/commercial/generic resource editors directly set project status. Current source instead validates transition fields, writes the validated state after permitted extras, uses shared record-write policy in those editors, and has existing policy tests for status/actor protection.
-- **Plan:** verify current transition/write policy, affected Admin routes and regression tests; mark application-layer controls as addressed while keeping database enforcement and unruled-table/specialized endpoint review open. Correct B03 without asserting live RLS or full workflow completion.
-- **Result:** `VERIFIED` against current source and regression coverage. The transition payload puts the validated state after allowlisted context; project, commercial and generic resource edit routes call `parseRecordWrite`; the focused workflow policy suite passes all 15 tests, including state/actor overwrite attempts. `git diff --check` passes. No database policy or live workflow was changed or verified. Direct database writes, tables without workflow rules and specialized endpoint coverage remain open.
-
-## Phase 91 — Keep unverified Paystack checkout unavailable
-
-### BUILD-078 — Disable unverified payment initialization during structure-first work
-
-- **Before:** the invoice button invoked `create_client_payment` and an unavailable `paystack-initialize` Edge Function. Their source, live authorization, idempotency, signed webhook settlement, receipt creation and refund/reconciliation behavior have not been verified; the current browser test only returned a mocked 403 before provider checkout.
-- **Plan:** remove the unverified client RPC/Edge Function calls from the Portal button, preserve invoice/payment/receipt history, show a clear checkout-unavailable state, and update offline browser coverage to prove clicking sends no payment request. Keep Paystack, settlement, webhook and referral business workflows in the acceptance backlog.
-- **Result:** `VERIFIED` locally. The invoice and milestone controls now render disabled, explain why, and make no call to `create_client_payment` or `paystack-initialize`; read-only invoice/payment/receipt displays remain. All 141 unit tests pass, the production build (including TypeScript) passes, and the focused offline payment browser regression passes without a payment RPC/provider request. No live payment, provider transaction, webhook or SQL change occurred. Initialization idempotency, signed settlement, receipt/refund/reconciliation and staging evidence remain open.
-
-## Phase 92 — Add the Admin referral register structure
-
-### BUILD-079 — Review recorded referral commissions without inventing payout terms
-
-- **Before:** the architecture defines Client referrals and an Admin `/admin/referrals` route. V9 has a safe Client referral record view but no Admin register. The recovered `referral_commissions` columns include an amount but no currency; no referral eligibility, attribution or payout contract was verified.
-- **Plan:** add a finance-view-gated, bounded read-only Admin register using only referral ID, referrer ID, status and recorded dates; omit amount and referred-project identity; show unavailable/error distinctly from empty; add a Finance navigation link and offline coverage for paging, privacy and no writes.
-- **Result:** `VERIFIED` locally. `/admin/referrals` requires `finance.view`, reads a bounded projection of referral IDs/referrer IDs/status/dates, and renders a distinct unavailable state on read/shape failures. The Finance navigation links to the register; offline checks cover page bounds, omission of unverified amount/project fields, pagination, failure state and zero writes. Unit tests and the final production build pass. No SQL, live database, referral policy, payout, or Paystack integration changed; currency, eligibility, attribution, idempotency, signed webhooks, refunds, reconciliation and provider acceptance remain open.
-
-## Phase 93 — Add the Admin payment register structure
-
-### BUILD-080 — Show payment records without implying settlement
-
-- **Before:** the architecture specifies `/admin/payments`; V9 had a mixed Finance overview but no dedicated payment register. Paystack initialization and settlement behavior are not verified.
-- **Plan:** add a finance-view-gated, bounded payment register using recovered columns only; preserve exact amount handling, omit provider references/metadata/failure text, show payment-processing gaps, and test denied access, query failures and zero writes offline.
-- **Result:** `VERIFIED` locally. `/admin/payments` requires `finance.view`, bounds reads to 25 rows plus a sentinel, preserves only recovered payment fields, displays exact decimal strings, and omits provider references, metadata and failure text. The page distinguishes unavailable from empty, labels processing and settlement as unverified, and sends no writes. The 145-unit-test suite, production build and focused offline browser regression pass; the browser check covers client denial, privacy projection and query failure. No SQL, provider or payment records changed. Signed webhooks, idempotency, actual settlement, receipts, refunds and reconciliation remain open.
-
-## Phase 94 — Add the Admin refund review register structure
-
-### BUILD-081 — Keep refund evidence separate from refund processing
-
-- **Before:** Admin Finance showed a bounded refund summary but no dedicated refund review route. The recovered schema includes request reason, payment ID, amount/currency, status and approval/processing timestamps. Provider refund and audit guarantees are not verified.
-- **Plan:** add a finance-view-gated bounded read register from those columns; omit provider references and internal reviewer IDs; distinguish unavailable from empty; add offline privacy/no-write/pagination coverage and explicit no-processing guidance.
-- **Result:** `VERIFIED` locally. `/admin/refunds` requires `finance.view`, pages 25 records plus a sentinel, shows exact amount/currency, reason and recorded timestamps, and omits provider references and reviewer IDs. It distinguishes read failure from empty, explicitly disables approval/provider processing, and sends no writes. All 147 unit tests, the production build and the focused offline browser regression pass; the browser check covers client denial, query failure and data privacy. No SQL, approval, refund or provider transaction occurred. Actual approval audit, settlement and reconciliation remain open.
-
-## Phase 95 — Separate expense and adjustment review registers
-
-### BUILD-082 — Make current finance entries reviewable without posting
-
-- **Before:** `/admin/finance` showed the latest bounded expenses and adjustments but no dedicated paginated review surfaces. Finance overview wording could imply Paystack processing merely from configured credentials.
-- **Plan:** add schema-backed, `finance.view`-gated bounded registers for expenses and adjustments; omit actor identities, preserve exact decimal safety, distinguish query failure from empty, link the registers from Finance, and keep approval/posting/reversal disconnected.
-- **Result:** `VERIFIED` locally. `/admin/expenses` and `/admin/adjustments` use recovered columns, require `finance.view`, page 25 rows plus a sentinel, preserve safe exact amount rendering, and omit submitter/approver IDs. Read failures are distinct from empty pages, and no approve/post/reverse controls or writes are present. The Finance overview links to these and the payment/refund registers and now describes Paystack as unconnected. All 150 unit tests, the production build and focused offline browser regression pass. No SQL or financial records changed; durable submissions, approvals, reversal and reconciliation remain open.
+- **Before:** the Client Portal displayed historical commission records but did not clearly state that sharing is inactive. The architecture does not define eligibility, attribution, reward/currency, payout, exclusions or participant terms.
+- **Plan:** add a `finance.manage`-gated, local-only Admin preparation screen that requires all six business decisions; add Client inactive-state messaging; verify local review, disabled activation, client access denial and zero writes.
+- **Result:** `VERIFIED` locally. `/admin/referrals/program` is gated by `finance.manage` and collects six required business decisions in browser memory only. Its review state clearly says terms are not saved, approved or activated, and the activation button is disabled. The Client Portal now labels referral sharing inactive while preserving the own-record view. All 154 unit tests, production build and two focused offline browser regressions pass; tests cover no writes and Client denial. No SQL, terms, referral code or commission record changed. Approved program terms, attribution, code generation, calculation, payout and provider acceptance remain open.
 
 ## Phase 96 — Add a tax-record register with explicit schema limits
 
@@ -1081,13 +1033,69 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** add a bounded `finance.view` register for tax identity, code, jurisdiction, raw rate/status and linked IDs; omit monetary values and avoid formatting the rate as a percent; show read failures separately and test privacy/no writes offline.
 - **Result:** `VERIFIED` locally. `/admin/tax` requires `finance.view`, pages bounded tax records, and projects only name/code/jurisdiction/raw safely represented rate/status/dates/linked IDs. Taxable and tax amounts are omitted because currency is absent; raw rates receive no assumed percent unit. The route distinguishes read failure from empty and sends no writes. All 152 unit tests, the production build and focused offline browser regression pass; the browser test verifies amount omission, privacy, failure state, client denial and zero writes. No SQL or tax records changed. Tax rules, calculation, filing, currency source and reporting remain open.
 
-## Phase 97 — Prepare referral program terms without activating a guessed policy
+## Phase 95 — Separate expense and adjustment review registers
 
-### BUILD-084 — Make missing referral decisions explicit
+### BUILD-082 — Make current finance entries reviewable without posting
 
-- **Before:** the Client Portal displayed historical commission records but did not clearly state that sharing is inactive. The architecture does not define eligibility, attribution, reward/currency, payout, exclusions or participant terms.
-- **Plan:** add a `finance.manage`-gated, local-only Admin preparation screen that requires all six business decisions; add Client inactive-state messaging; verify local review, disabled activation, client access denial and zero writes.
-- **Result:** `VERIFIED` locally. `/admin/referrals/program` is gated by `finance.manage` and collects six required business decisions in browser memory only. Its review state clearly says terms are not saved, approved or activated, and the activation button is disabled. The Client Portal now labels referral sharing inactive while preserving the own-record view. All 154 unit tests, production build and two focused offline browser regressions pass; tests cover no writes and Client denial. No SQL, terms, referral code or commission record changed. Approved program terms, attribution, code generation, calculation, payout and provider acceptance remain open.
+- **Before:** `/admin/finance` showed the latest bounded expenses and adjustments but no dedicated paginated review surfaces. Finance overview wording could imply Paystack processing merely from configured credentials.
+- **Plan:** add schema-backed, `finance.view`-gated bounded registers for expenses and adjustments; omit actor identities, preserve exact decimal safety, distinguish query failure from empty, link the registers from Finance, and keep approval/posting/reversal disconnected.
+- **Result:** `VERIFIED` locally. `/admin/expenses` and `/admin/adjustments` use recovered columns, require `finance.view`, page 25 rows plus a sentinel, preserve safe exact amount rendering, and omit submitter/approver IDs. Read failures are distinct from empty pages, and no approve/post/reverse controls or writes are present. The Finance overview links to these and the payment/refund registers and now describes Paystack as unconnected. All 150 unit tests, the production build and focused offline browser regression pass. No SQL or financial records changed; durable submissions, approvals, reversal and reconciliation remain open.
+
+## Phase 94 — Add the Admin refund review register structure
+
+### BUILD-081 — Keep refund evidence separate from refund processing
+
+- **Before:** Admin Finance showed a bounded refund summary but no dedicated refund review route. The recovered schema includes request reason, payment ID, amount/currency, status and approval/processing timestamps. Provider refund and audit guarantees are not verified.
+- **Plan:** add a finance-view-gated bounded read register from those columns; omit provider references and internal reviewer IDs; distinguish unavailable from empty; add offline privacy/no-write/pagination coverage and explicit no-processing guidance.
+- **Result:** `VERIFIED` locally. `/admin/refunds` requires `finance.view`, pages 25 records plus a sentinel, shows exact amount/currency, reason and recorded timestamps, and omits provider references and reviewer IDs. It distinguishes read failure from empty, explicitly disables approval/provider processing, and sends no writes. All 147 unit tests, the production build and the focused offline browser regression pass; the browser check covers client denial, query failure and data privacy. No SQL, approval, refund or provider transaction occurred. Actual approval audit, settlement and reconciliation remain open.
+
+## Phase 93 — Add the Admin payment register structure
+
+### BUILD-080 — Show payment records without implying settlement
+
+- **Before:** the architecture specifies `/admin/payments`; V9 had a mixed Finance overview but no dedicated payment register. Paystack initialization and settlement behavior are not verified.
+- **Plan:** add a finance-view-gated, bounded payment register using recovered columns only; preserve exact amount handling, omit provider references/metadata/failure text, show payment-processing gaps, and test denied access, query failures and zero writes offline.
+- **Result:** `VERIFIED` locally. `/admin/payments` requires `finance.view`, bounds reads to 25 rows plus a sentinel, preserves only recovered payment fields, displays exact decimal strings, and omits provider references, metadata and failure text. The page distinguishes unavailable from empty, labels processing and settlement as unverified, and sends no writes. The 145-unit-test suite, production build and focused offline browser regression pass; the browser check covers client denial, privacy projection and query failure. No SQL, provider or payment records changed. Signed webhooks, idempotency, actual settlement, receipts, refunds and reconciliation remain open.
+
+## Phase 92 — Add the Admin referral register structure
+
+### BUILD-079 — Review recorded referral commissions without inventing payout terms
+
+- **Before:** the architecture defines Client referrals and an Admin `/admin/referrals` route. V9 has a safe Client referral record view but no Admin register. The recovered `referral_commissions` columns include an amount but no currency; no referral eligibility, attribution or payout contract was verified.
+- **Plan:** add a finance-view-gated, bounded read-only Admin register using only referral ID, referrer ID, status and recorded dates; omit amount and referred-project identity; show unavailable/error distinctly from empty; add a Finance navigation link and offline coverage for paging, privacy and no writes.
+- **Result:** `VERIFIED` locally. `/admin/referrals` requires `finance.view`, reads a bounded projection of referral IDs/referrer IDs/status/dates, and renders a distinct unavailable state on read/shape failures. The Finance navigation links to the register; offline checks cover page bounds, omission of unverified amount/project fields, pagination, failure state and zero writes. Unit tests and the final production build pass. No SQL, live database, referral policy, payout, or Paystack integration changed; currency, eligibility, attribution, idempotency, signed webhooks, refunds, reconciliation and provider acceptance remain open.
+
+## Phase 91 — Keep unverified Paystack checkout unavailable
+
+### BUILD-078 — Disable unverified payment initialization during structure-first work
+
+- **Before:** the invoice button invoked `create_client_payment` and an unavailable `paystack-initialize` Edge Function. Their source, live authorization, idempotency, signed webhook settlement, receipt creation and refund/reconciliation behavior have not been verified; the current browser test only returned a mocked 403 before provider checkout.
+- **Plan:** remove the unverified client RPC/Edge Function calls from the Portal button, preserve invoice/payment/receipt history, show a clear checkout-unavailable state, and update offline browser coverage to prove clicking sends no payment request. Keep Paystack, settlement, webhook and referral business workflows in the acceptance backlog.
+- **Result:** `VERIFIED` locally. The invoice and milestone controls now render disabled, explain why, and make no call to `create_client_payment` or `paystack-initialize`; read-only invoice/payment/receipt displays remain. All 141 unit tests pass, the production build (including TypeScript) passes, and the focused offline payment browser regression passes without a payment RPC/provider request. No live payment, provider transaction, webhook or SQL change occurred. Initialization idempotency, signed settlement, receipt/refund/reconciliation and staging evidence remain open.
+
+## Phase 90 — Reconcile workflow write evidence
+
+### BUILD-077 — Replace stale B03 status-write claims
+
+- **Before:** blueprint B03 said transition extras could override the approved state and that project/commercial/generic resource editors directly set project status. Current source instead validates transition fields, writes the validated state after permitted extras, uses shared record-write policy in those editors, and has existing policy tests for status/actor protection.
+- **Plan:** verify current transition/write policy, affected Admin routes and regression tests; mark application-layer controls as addressed while keeping database enforcement and unruled-table/specialized endpoint review open. Correct B03 without asserting live RLS or full workflow completion.
+- **Result:** `VERIFIED` against current source and regression coverage. The transition payload puts the validated state after allowlisted context; project, commercial and generic resource edit routes call `parseRecordWrite`; the focused workflow policy suite passes all 15 tests, including state/actor overwrite attempts. `git diff --check` passes. No database policy or live workflow was changed or verified. Direct database writes, tables without workflow rules and specialized endpoint coverage remain open.
+
+## Phase 89 — Prepare enquiry review updates without mutation
+
+### BUILD-076 — Add a local client-update and next-action review
+
+- **Before:** Admin enquiry detail showed existing client/internal review values and a proposal handoff, but had no way to prepare revised client wording, internal explanation, reason or next action. The inquiry transition map is not established, so a status editor could invent unsupported state behavior.
+- **Plan:** add a bounded local preparation/review panel for those four fields, keep the recorded status visible and unchanged, make saving disabled, and test that browser review produces no mutation request. Add field validation tests and update the enquiry backlog evidence.
+- **Result:** `VERIFIED` locally. Admins with CRM manage access can validate and preview bounded client wording, internal explanation, reason and a required next action. The recorded status stays unchanged and the save control is disabled. All 141 unit tests and 88 browser tests pass, as do the production build, TypeScript and `git diff --check`. Browser coverage confirms no mutation request. No enquiry data, audit event or notification was changed; the status transition map and durable write remain open.
+
+## Phase 88 — Require recorded client review before project completion
+
+### BUILD-075 — Block generic completion transitions
+
+- **Before:** the generic Admin workflow accepted `in_progress → completed`, `ready_for_client_review → completed` and `launched → completed`. The client delivery response is only a local preparation today; no durable approval transaction or evidence has been implemented. Generic Admin status changes could therefore represent completion without client approval.
+- **Plan:** remove completion from the generic project transition map and return a clear conflict directing callers to the future dedicated client-review action. Add policy tests for every generic completion path and reconcile blueprint B04. Keep database/RLS and the durable client-review workflow deferred under the approved structure-first sequence.
+- **Result:** `VERIFIED` locally. The generic policy rejects project completion from `in_progress`, `ready_for_client_review` and legacy `launched`, while the transition to `ready_for_client_review` remains valid. The focused regression and all 140 unit tests pass; TypeScript and the production build pass. No database or live project record was changed. A dedicated client approval transaction, durable evidence, and deployed RLS enforcement remain open.
 
 ## Phase 87 — Reconcile the dependency lockfile finding
 
@@ -1193,53 +1201,13 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** extend the offline provider fixtures for list routes and cover all five authenticated Admin pages. Verify the expected safe record appears, private fixture-only sentinels do not render, and the browser sends no mutations. Keep live database and RLS claims separate.
 - **Result:** `VERIFIED`, offline coverage only. Production build and TypeScript pass; all 135 unit tests pass; the complete browser suite ran 80 cases with one failure caused by a temporary shared Portal notification fixture addition. After removing that addition, the affected Portal notification regression and new five-page governance-list regression both pass. No live database, grant effectiveness, delivery, audit completeness or RLS behavior is claimed.
 
-## Phase 67 — Service content preparation
+## Phase 74 — Bounded public content listings
 
-### BUILD-054 — Add local service copy and enquiry mapping review
+### BUILD-061 — Paginate Blog and Portfolio and preserve read failures
 
-- **Before:** Admin Services only exposed a paginated record list. The public site uses a separate local content source, so changing the service table would not update rendered copy or enquiry choices. There was no service editor, versioned content contract, or publication workflow verified in the checkout.
-- **Plan:** add a `content.manage`-gated local draft/review for public service name, safe slug, enquiry label, summary, description and placement state. Keep save and publish unavailable, make the split between the table and public content source explicit, and cover validation plus no-write behavior.
-- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 125 unit tests pass; focused offline browser coverage confirms field validation, review/edit retention, disabled save/publication and zero mutation requests. No service record or public content changed. Service-table mapping, public renderer, enquiry labels, versioned approvals, cache invalidation and live access remain unverified.
-
-## Phase 68 — Public team profile preparation
-
-### BUILD-055 — Keep public profile preparation separate from HR
-
-- **Before:** Admin Team exposed only a list. There was no safe profile preparation path, and the application had no established public-consent evidence that could justify enabling publication.
-- **Plan:** add an access-controlled local review limited to display name, professional title and order; explicitly exclude HR context and avoid treating the review as consent; verify save/publication remain disabled and no mutation is sent.
-- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 127 unit tests pass; focused offline browser coverage confirms public-only fields, explicit non-consent wording, disabled save/publication, and no mutation requests. No public or HR record changed. Consent evidence, team-source reconciliation and live access remain open.
-
-## Phase 69 — Blog authoring and SEO preview
-
-### BUILD-056 — Prepare article body, excerpt and canonical route together
-
-- **Before:** Admin Blog exposed only a record list. Existing public article rendering uses `title`, `slug`, `excerpt` and plain-text `content`; no connected authoring or prepublication SEO review was available.
-- **Plan:** add a permission-gated local article draft with bounded plain-text validation, canonical path and search snippet preview; keep persistence/publication disabled and verify no browser writes.
-- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 129 unit tests pass; focused offline browser coverage confirms canonical path and snippet preview, disabled save/publication and no mutation requests. No post or public route changed. Uniqueness, publishing, redirects, revisions, cache and live-content acceptance remain open.
-
-## Phase 70 — Testimonial consent boundary
-
-### BUILD-057 — Prepare public wording without claiming consent
-
-- **Before:** Admin Testimonials only listed records. No preparation screen expressed the consent gate, and no consent evidence was available to authorize publication.
-- **Plan:** add a permission-gated local preview for public attribution, relationship context and quote; reject contact details; display consent as unverified; keep saving and publication disabled; verify no writes.
-- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 131 unit tests pass; focused offline browser coverage confirms consent remains unverified, save/publication are disabled and no mutation requests occur. No testimonial record or public change was made. Durable consent versioning and authorized publication remain open.
-
-## Phase 71 — Portfolio evidence and classification
-
-### BUILD-058 — Review concept and delivered work separately
-
-- **Before:** Admin Portfolio exposed only a list. The public reader distinguishes concepts from client work, but there was no preparation path to preview that classification, public client attribution or SEO metadata. Client consent and source evidence were not established.
-- **Plan:** add a permission-gated local portfolio review for the fields present in public rendering, require a distinct concept/client-work classification, reject client attribution on concepts, label evidence unverified, and keep persistence/publication disabled.
-- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 133 unit tests pass; focused offline browser coverage confirms concept/client classification, unverified evidence, disabled publication and no mutation requests. No portfolio item or public route changed. Client approval, source evidence, uniqueness, media, versioning, cache and live RLS acceptance remain open.
-
-## Phase 72 — Public FAQ route and internal links
-
-### BUILD-059 — Share the existing FAQ source across homepage and dedicated route
-
-- **Before:** the homepage had nine static questions but no dedicated FAQ route. Footer links went to the home anchor; the route was absent from sitemap/robots metadata.
-- **Plan:** extract the existing FAQ copy once, reuse its accessible accordion on `/faq`, add canonical page metadata and navigation links, include the route in sitemap and robots, and verify route/crawl discoverability without SQL.
-- **Result:** `VERIFIED`. Production build and TypeScript pass; all 133 unit tests pass; focused browser coverage confirms `/faq` renders the shared questions, has canonical metadata, and appears in the sitemap. The mobile and desktop header/footer use the route. No database or CMS write was added; public FAQ content remains the existing static source.
+- **Before:** public Blog and Portfolio fetched every published row in a request; equal sort values had no stable tie-breaker, and query failures rendered as empty lists. Build-time detail slug reads were also unbounded.
+- **Plan:** bound listings to 12 visible rows plus one lookahead, add stable ordering and page navigation, surface unavailable states separately from true emptiness, reserve the concept card only on portfolio page one, and cap build-time slug discovery at 5,000.
+- **Result:** `VERIFIED`. Production build and TypeScript pass; all 135 unit tests pass; focused offline browser coverage confirms failed Blog/Portfolio reads render explicit unavailable states and preserve the concept card rather than claiming no published client work. Pure policy tests cover malformed pages, bounded windows and first-page concept reservation. No live public data, pagination performance or RLS behavior is claimed.
 
 ## Phase 73 — FAQ accordion keyboard and screen-reader semantics
 
@@ -1249,13 +1217,53 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** add heading structure, per-instance unique IDs, expanded state, labelled answer regions, inert/hidden semantics while collapsed, visible keyboard focus, and browser checks for Enter/Space activation and state relationships.
 - **Result:** `VERIFIED`. Production build, TypeScript and all 133 unit tests pass; focused browser coverage verifies Enter/Space operation, `aria-expanded`, `aria-controls`, matching labelled answer regions and inert/hidden collapsed state. Full screen-reader and WCAG acceptance remains open.
 
-## Phase 74 — Bounded public content listings
+## Phase 72 — Public FAQ route and internal links
 
-### BUILD-061 — Paginate Blog and Portfolio and preserve read failures
+### BUILD-059 — Share the existing FAQ source across homepage and dedicated route
 
-- **Before:** public Blog and Portfolio fetched every published row in a request; equal sort values had no stable tie-breaker, and query failures rendered as empty lists. Build-time detail slug reads were also unbounded.
-- **Plan:** bound listings to 12 visible rows plus one lookahead, add stable ordering and page navigation, surface unavailable states separately from true emptiness, reserve the concept card only on portfolio page one, and cap build-time slug discovery at 5,000.
-- **Result:** `VERIFIED`. Production build and TypeScript pass; all 135 unit tests pass; focused offline browser coverage confirms failed Blog/Portfolio reads render explicit unavailable states and preserve the concept card rather than claiming no published client work. Pure policy tests cover malformed pages, bounded windows and first-page concept reservation. No live public data, pagination performance or RLS behavior is claimed.
+- **Before:** the homepage had nine static questions but no dedicated FAQ route. Footer links went to the home anchor; the route was absent from sitemap/robots metadata.
+- **Plan:** extract the existing FAQ copy once, reuse its accessible accordion on `/faq`, add canonical page metadata and navigation links, include the route in sitemap and robots, and verify route/crawl discoverability without SQL.
+- **Result:** `VERIFIED`. Production build and TypeScript pass; all 133 unit tests pass; focused browser coverage confirms `/faq` renders the shared questions, has canonical metadata, and appears in the sitemap. The mobile and desktop header/footer use the route. No database or CMS write was added; public FAQ content remains the existing static source.
+
+## Phase 71 — Portfolio evidence and classification
+
+### BUILD-058 — Review concept and delivered work separately
+
+- **Before:** Admin Portfolio exposed only a list. The public reader distinguishes concepts from client work, but there was no preparation path to preview that classification, public client attribution or SEO metadata. Client consent and source evidence were not established.
+- **Plan:** add a permission-gated local portfolio review for the fields present in public rendering, require a distinct concept/client-work classification, reject client attribution on concepts, label evidence unverified, and keep persistence/publication disabled.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 133 unit tests pass; focused offline browser coverage confirms concept/client classification, unverified evidence, disabled publication and no mutation requests. No portfolio item or public route changed. Client approval, source evidence, uniqueness, media, versioning, cache and live RLS acceptance remain open.
+
+## Phase 70 — Testimonial consent boundary
+
+### BUILD-057 — Prepare public wording without claiming consent
+
+- **Before:** Admin Testimonials only listed records. No preparation screen expressed the consent gate, and no consent evidence was available to authorize publication.
+- **Plan:** add a permission-gated local preview for public attribution, relationship context and quote; reject contact details; display consent as unverified; keep saving and publication disabled; verify no writes.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 131 unit tests pass; focused offline browser coverage confirms consent remains unverified, save/publication are disabled and no mutation requests occur. No testimonial record or public change was made. Durable consent versioning and authorized publication remain open.
+
+## Phase 69 — Blog authoring and SEO preview
+
+### BUILD-056 — Prepare article body, excerpt and canonical route together
+
+- **Before:** Admin Blog exposed only a record list. Existing public article rendering uses `title`, `slug`, `excerpt` and plain-text `content`; no connected authoring or prepublication SEO review was available.
+- **Plan:** add a permission-gated local article draft with bounded plain-text validation, canonical path and search snippet preview; keep persistence/publication disabled and verify no browser writes.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 129 unit tests pass; focused offline browser coverage confirms canonical path and snippet preview, disabled save/publication and no mutation requests. No post or public route changed. Uniqueness, publishing, redirects, revisions, cache and live-content acceptance remain open.
+
+## Phase 68 — Public team profile preparation
+
+### BUILD-055 — Keep public profile preparation separate from HR
+
+- **Before:** Admin Team exposed only a list. There was no safe profile preparation path, and the application had no established public-consent evidence that could justify enabling publication.
+- **Plan:** add an access-controlled local review limited to display name, professional title and order; explicitly exclude HR context and avoid treating the review as consent; verify save/publication remain disabled and no mutation is sent.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 127 unit tests pass; focused offline browser coverage confirms public-only fields, explicit non-consent wording, disabled save/publication, and no mutation requests. No public or HR record changed. Consent evidence, team-source reconciliation and live access remain open.
+
+## Phase 67 — Service content preparation
+
+### BUILD-054 — Add local service copy and enquiry mapping review
+
+- **Before:** Admin Services only exposed a paginated record list. The public site uses a separate local content source, so changing the service table would not update rendered copy or enquiry choices. There was no service editor, versioned content contract, or publication workflow verified in the checkout.
+- **Plan:** add a `content.manage`-gated local draft/review for public service name, safe slug, enquiry label, summary, description and placement state. Keep save and publish unavailable, make the split between the table and public content source explicit, and cover validation plus no-write behavior.
+- **Result:** `VERIFIED`, preparation only. Production build and TypeScript pass; all 125 unit tests pass; focused offline browser coverage confirms field validation, review/edit retention, disabled save/publication and zero mutation requests. No service record or public content changed. Service-table mapping, public renderer, enquiry labels, versioned approvals, cache invalidation and live access remain unverified.
 
 ## Phase 66 — Bound and validate public sitemap content
 
@@ -1485,53 +1493,13 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** add a permission-gated preparation route that defines those dependencies and acceptance evidence without claiming live configuration or connecting mutations/provider calls.
 - **Result:** `APPLIED`, preparation only. Added `/admin/ai` under Work navigation with provider/model, audience/context, usage/balance and human-escalation contracts. It reads no settings and performs no provider request or write. `git diff --check` passes; tests/build not run. Operational API authorization, provider integration, ledger, alerts, escalation and staging acceptance remain open.
 
-## Phase 32 — Public legal page readiness
+## Phase 41 — Client project detail scope and failure handling
 
-### BUILD-019 — Replace internal legal paste-in placeholders
+### BUILD-028 — Bound delivery reads and remove internal title fallbacks
 
-- **Before:** public privacy and terms pages instructed site visitors to paste text from an internal DOCX; supplied templates contain unresolved fields and require review.
-- **Plan:** show a clear publication-pending notice, summarize draft topics and identify unresolved fields without presenting unfinished text as approved policy or contract terms.
-- **Result:** `APPLIED`, public notices only. Privacy date/payment-provider/contact and applicable-law review gaps are stated; terms date/jurisdiction/contact and qualified legal review gaps are stated. No final legal obligation is represented. Tests/build not run; legal review and approved publication content remain open.
-
-## Phase 33 — SEO content review
-
-### BUILD-020 — Add bounded SEO metadata and redirect review
-
-- **Before:** the recovered baseline includes `seo_metadata` and `seo_redirects`, but Admin has no review surface. A stored rule does not establish that public routes consume it.
-- **Plan:** add permission-gated, read-only review for known metadata/redirect columns with bounded pages, explicit query failures and navigation from Content. Do not expose schema JSON or enable edits.
-- **Result:** `APPLIED`, review structure only. Added `/admin/seo` with metadata and redirect summaries and status/robots fields, plus the Content navigation link. No writes or public routing behavior changed. Tests/build not run; dynamic metadata, redirect execution, live RLS and page output remain unverified.
-
-## Phase 34 — Public CMS review states
-
-### BUILD-021 — Add FAQ review and fix content list failure states
-
-- **Before:** the public FAQ table had no Admin route; CMS list queries hid database errors as empty lists, and the team screen selected a column absent from the recovered baseline (`title` instead of `professional_title`).
-- **Plan:** add an authorized read-only FAQ list, distinguish query failure from no records across public CMS lists, order bounded results by known display/update fields, and alias the verified team title column.
-- **Result:** `APPLIED`, read-only review. Added `/admin/faqs`, added query failure messaging and accessible table headers to shared Admin content lists, and corrected the team title selection. No content writes or publication behavior changed. Tests/build not run; pagination beyond the bounded 100-row lists, editing, consent and public rendering acceptance remain open.
-
-## Phase 35 — Support response preparation
-
-### BUILD-022 — Separate client replies from internal follow-up
-
-- **Before:** Admin support detail showed the case and disabled its update action, but offered no structured way to prepare a response while preserving the client/internal boundary.
-- **Plan:** add an in-memory response preparation with independent client-facing and internal fields, validation, a review step and clear disabled persistence/sending state.
-- **Result:** `APPLIED`, preparation only. The detail route now supports review of both distinct fields and states that nothing is stored, sent or transitioned. Tests/build not run. Assignment/scope, workflow transactions, audit, notification delivery and live acceptance remain open.
-
-## Phase 36 — HR lifecycle preparation
-
-### BUILD-023 — Add employee and contractor lifecycle checklist
-
-- **Before:** HR record detail showed dates and engagement scope but had no structured preparation view for start, active review or exit checkpoints.
-- **Plan:** add distinct employee/contractor checklists, keep access, project assignment, training and finance steps separate, and make selected checkpoints explicitly unsaved.
-- **Result:** `APPLIED`, local preparation only. Employee and contractor records now present stage-specific checkpoints and a review step that cannot persist evidence or mutate status/access/assignment. Tests/build not run. HR workflows, due dates, evidence, approvals and enforcement remain open.
-
-## Phase 39 — Permission detail links
-
-### BUILD-026 — Add catalog entry and grant detail pages
-
-- **Before:** permission catalog and grant lists linked to per-record routes that did not exist.
-- **Plan:** add exact permission-key and UUID grant views behind `permissions.manage`, and state that catalog/grant records do not independently confer effective access.
-- **Result:** `APPLIED`, read only. Added catalog definition and grant scope/date detail routes with separate empty/error/not-found behavior. No approvals or revocations were added. Tests/build not run; live RLS, grant transactions and effective permission calculations remain open.
+- **Before:** project detail treated query failures as empty delivery data, read milestone/task collections without bounds, filtered task visibility after fetching, and could display internal titles when client-facing titles were absent. The project query did not apply an explicit individual/active-organization ownership filter in this loader.
+- **Plan:** verify the signed-in account and direct profile or organization ownership using the current scope helper, bound visible milestones/tasks, require explicit task visibility, use only client-facing titles or a generic milestone label, and separate unavailable delivery details from a successful empty list.
+- **Result:** `APPLIED`, app-level safety and state correction. Project summary data now fails closed on ownership/query errors; delivery reads are capped at 100 milestones/200 tasks and show unavailable rather than partial results; internal next-action/title fallbacks are removed. Tests/build not run. The organization membership table has no revocation field in the recovered schema, so membership-removal semantics and broader project-client mapping remain unverified alongside deployed RLS/storage and larger-scale query acceptance.
 
 ## Phase 40 — Paginated CMS and settings lists
 
@@ -1541,13 +1509,13 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** use deterministic primary/display ordering, stable ID tie-breakers, 50-row ranges and accessible previous/next links while preserving query failure states.
 - **Result:** `APPLIED`, bounded list reads. CMS and settings pages now expose stable 50-row navigation and detect another page with a 51-row read. No edit or publication behavior changed. `git diff --check` passes; tests/build not run. Large-table query-plan/index review and record detail/edit workflows remain open.
 
-## Phase 41 — Client project detail scope and failure handling
+## Phase 39 — Permission detail links
 
-### BUILD-028 — Bound delivery reads and remove internal title fallbacks
+### BUILD-026 — Add catalog entry and grant detail pages
 
-- **Before:** project detail treated query failures as empty delivery data, read milestone/task collections without bounds, filtered task visibility after fetching, and could display internal titles when client-facing titles were absent. The project query did not apply an explicit individual/active-organization ownership filter in this loader.
-- **Plan:** verify the signed-in account and direct profile or organization ownership using the current scope helper, bound visible milestones/tasks, require explicit task visibility, use only client-facing titles or a generic milestone label, and separate unavailable delivery details from a successful empty list.
-- **Result:** `APPLIED`, app-level safety and state correction. Project summary data now fails closed on ownership/query errors; delivery reads are capped at 100 milestones/200 tasks and show unavailable rather than partial results; internal next-action/title fallbacks are removed. Tests/build not run. The organization membership table has no revocation field in the recovered schema, so membership-removal semantics and broader project-client mapping remain unverified alongside deployed RLS/storage and larger-scale query acceptance.
+- **Before:** permission catalog and grant lists linked to per-record routes that did not exist.
+- **Plan:** add exact permission-key and UUID grant views behind `permissions.manage`, and state that catalog/grant records do not independently confer effective access.
+- **Result:** `APPLIED`, read only. Added catalog definition and grant scope/date detail routes with separate empty/error/not-found behavior. No approvals or revocations were added. Tests/build not run; live RLS, grant transactions and effective permission calculations remain open.
 
 ## Phase 38 — Audit event detail
 
@@ -1564,6 +1532,46 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Before:** the Admin notification list linked each row to `/admin/notifications/[id]`, but that detail route did not exist.
 - **Plan:** add an exact UUID-validated, permission-gated detail read using known notification columns; distinguish recipient read/dismiss state from delivery evidence.
 - **Result:** `APPLIED`, read only. Added exact-record loading and `/admin/notifications/[id]`. It shows content, recipient ID, timestamps and explicitly says provider delivery is unverified. Tests/build not run; notification delivery attempts, provider status and retry operations remain open.
+
+## Phase 36 — HR lifecycle preparation
+
+### BUILD-023 — Add employee and contractor lifecycle checklist
+
+- **Before:** HR record detail showed dates and engagement scope but had no structured preparation view for start, active review or exit checkpoints.
+- **Plan:** add distinct employee/contractor checklists, keep access, project assignment, training and finance steps separate, and make selected checkpoints explicitly unsaved.
+- **Result:** `APPLIED`, local preparation only. Employee and contractor records now present stage-specific checkpoints and a review step that cannot persist evidence or mutate status/access/assignment. Tests/build not run. HR workflows, due dates, evidence, approvals and enforcement remain open.
+
+## Phase 35 — Support response preparation
+
+### BUILD-022 — Separate client replies from internal follow-up
+
+- **Before:** Admin support detail showed the case and disabled its update action, but offered no structured way to prepare a response while preserving the client/internal boundary.
+- **Plan:** add an in-memory response preparation with independent client-facing and internal fields, validation, a review step and clear disabled persistence/sending state.
+- **Result:** `APPLIED`, preparation only. The detail route now supports review of both distinct fields and states that nothing is stored, sent or transitioned. Tests/build not run. Assignment/scope, workflow transactions, audit, notification delivery and live acceptance remain open.
+
+## Phase 34 — Public CMS review states
+
+### BUILD-021 — Add FAQ review and fix content list failure states
+
+- **Before:** the public FAQ table had no Admin route; CMS list queries hid database errors as empty lists, and the team screen selected a column absent from the recovered baseline (`title` instead of `professional_title`).
+- **Plan:** add an authorized read-only FAQ list, distinguish query failure from no records across public CMS lists, order bounded results by known display/update fields, and alias the verified team title column.
+- **Result:** `APPLIED`, read-only review. Added `/admin/faqs`, added query failure messaging and accessible table headers to shared Admin content lists, and corrected the team title selection. No content writes or publication behavior changed. Tests/build not run; pagination beyond the bounded 100-row lists, editing, consent and public rendering acceptance remain open.
+
+## Phase 33 — SEO content review
+
+### BUILD-020 — Add bounded SEO metadata and redirect review
+
+- **Before:** the recovered baseline includes `seo_metadata` and `seo_redirects`, but Admin has no review surface. A stored rule does not establish that public routes consume it.
+- **Plan:** add permission-gated, read-only review for known metadata/redirect columns with bounded pages, explicit query failures and navigation from Content. Do not expose schema JSON or enable edits.
+- **Result:** `APPLIED`, review structure only. Added `/admin/seo` with metadata and redirect summaries and status/robots fields, plus the Content navigation link. No writes or public routing behavior changed. Tests/build not run; dynamic metadata, redirect execution, live RLS and page output remain unverified.
+
+## Phase 32 — Public legal page readiness
+
+### BUILD-019 — Replace internal legal paste-in placeholders
+
+- **Before:** public privacy and terms pages instructed site visitors to paste text from an internal DOCX; supplied templates contain unresolved fields and require review.
+- **Plan:** show a clear publication-pending notice, summarize draft topics and identify unresolved fields without presenting unfinished text as approved policy or contract terms.
+- **Result:** `APPLIED`, public notices only. Privacy date/payment-provider/contact and applicable-law review gaps are stated; terms date/jurisdiction/contact and qualified legal review gaps are stated. No final legal obligation is represented. Tests/build not run; legal review and approved publication content remain open.
 
 ## Phase 31 — Safe settings review
 
@@ -1864,325 +1872,6 @@ Verified by inspection on this checkout:
 
 ---
 
-## Phase 0 — P0 authentication (magic-link sign-in)
-
-### FIX-001 — Proxy ignored the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-
-- **Before:** `lib/supabase/proxy.ts` read `process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!`
-  with **no fallback**. `lib/supabase/client.ts`, `server.ts` and `public.ts` all fall back to
-  `NEXT_PUBLIC_SUPABASE_ANON_KEY`. On any environment configured with the legacy anon key
-  (which `.env.example` explicitly supports), the proxy built a Supabase client with an
-  `undefined` key. Depending on the runtime this either 500s every matched request or silently
-  fails to refresh/validate the session — exactly the "cookie never lands / portal bounces to
-  `/login`" symptom.
-- **Change:** Introduced `lib/supabase/env.ts` with one authoritative resolver
-  (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? NEXT_PUBLIC_SUPABASE_ANON_KEY`) and used it in
-  `client.ts`, `server.ts`, `proxy.ts`, `public.ts`, `service.ts`. The proxy now logs and
-  degrades gracefully instead of crashing the whole site when auth env is missing.
-- **Result:** `APPLIED`. `npm run typecheck` passes.
-
-### FIX-002 — Callback did not guarantee auth cookies were attached to the redirect response
-
-- **Before:** `app/auth/callback/route.ts` called `exchangeCodeForSession(code)` through the
-  `cookies()`-based server client, then returned a **separately constructed**
-  `NextResponse.redirect(...)`. Whether `cookies().set()` writes land on a manually-built
-  redirect response is version-dependent; when they do not, the PKCE exchange succeeds but the
-  browser receives no session cookie, so `/portal` immediately redirects to `/login`.
-- **Change:** The callback now binds cookie writes **directly to the redirect response**
-  (`response.cookies.set(...)` inside `setAll`) and also mirrors them through `cookies()`. Added:
-  - handling of Supabase `error` / `error_description` query params,
-  - `token_hash` + `type` support via `verifyOtp` (covers custom email templates that link
-    straight to the app instead of the Supabase `/verify` endpoint),
-  - defensive try/catch so a provider outage produces a safe `/login?error=auth_callback`
-    instead of a 500,
-  - shared open-redirect-safe `next` sanitizer (`lib/auth/safe-next.ts`).
-  - `console.warn` diagnostics that never include tokens/codes/secrets.
-- **Result:** `APPLIED`. `npm run typecheck` passes.
-
-### FIX-003 — Login page discarded the callback error
-
-- **Before:** the callback/redirect could send `?error=auth_callback`, but `app/login/page.tsx`
-  ignored it, so a failed sign-in looked identical to a fresh login page.
-- **Change:** Login page now surfaces `auth_callback` / `auth_config` errors after mount (avoids
-  `useSearchParams` Suspense requirements) and reuses the shared `safeNextPath` sanitizer.
-- **Result:** `APPLIED`.
-
-### FIX-004 — Sign-out used soft navigation only
-
-- **Before:** `SignOutButton` called `router.replace("/login")` + `router.refresh()`. With
-  `@supabase/ssr` cookie storage this can race the proxy and leave a stale server session read.
-- **Change:** Sign-out now performs a full-document navigation (`window.location.assign("/login")`)
-  after `signOut()`, guaranteeing the proxy re-evaluates cleared cookies.
-- **Result:** `APPLIED`.
-
-### FIX-005 — Admin segment had no layout-level authentication backstop
-
-- **Before:** `app/admin/layout.tsx` rendered children with **no auth check**. Each page guards
-  itself today, so there is no current exposure, but a single future page that forgets the guard
-  would be public.
-- **Change:** Added an `authentication`-only guard to the layout (`supabase.auth.getUser()` →
-  redirect `/login?next=/admin` when unauthenticated). It deliberately does **not** assert a
-  blanket permission, so per-page permissions (e.g. finance-only staff) are not broken.
-- **Result:** `APPLIED`.
-
-### FIX-006 — Canonical host in metadata was the apex, not `www`
-
-- **Before:** `lib/seo.ts` set `SITE_URL = "https://meridiansolutions.agency"`. Production
-  canonicalises apex → `www` (308), so every canonical/OG/sitemap/JSON-LD URL pointed at a
-  redirecting host.
-- **Change:** `SITE_URL = "https://www.meridiansolutions.agency"`.
-- **Result:** `APPLIED`.
-
-### FIX-007 — Lockfile did not match the pinned Next.js version
-
-- **Before:** `package.json` required `next@16.3.8`; `package-lock.json` still resolved
-  `next@16.2.10`. Documented in `README.md` as a known release-candidate gap.
-- **Change:** Regenerated `package-lock.json` via `npm install --package-lock-only`
-  (now resolves `next@16.3.8`). Dependencies installed and typechecked locally.
-- **Result:** `APPLIED`. (7 npm advisories reported — tracked as `OPEN` below.)
-
-### FIX-008 — Local build requires Supabase env
-
-- **Before:** `npm run build` failed at page-data collection for `/blog/[slug]` because
-  `createPublicClient()` throws when `NEXT_PUBLIC_SUPABASE_*` is unset.
-- **Change:** No source change required (this is correct fail-fast behaviour), but local build
-  verification requires a `.env.local`. Documented in `docs/SCHEMA.md` / README steps.
-  For this session a throwaway `.env.local` (gitignored) was used to let the build run.
-- **Result:** `APPLIED` (documentation). Build verified with placeholder env — see below.
-
----
-
-## Phase 1 — revised client-first architecture (spec + foundation)
-
-These are the "before you write a migration" artifacts requested in the revised handoff.
-
-### DOC-001 — Schema specification
-
-- **Before:** no schema documentation existed, and the repo contains **no SQL migrations** at all;
-  the live schema was only discoverable by reading the TypeScript data layer.
-- **Change:** `docs/SCHEMA.md` records the revised client-first model (`clients` with
-  `client_type`, `client_users`, four roles, RLS helper functions) **and** the schema actually
-  discovered in the live code (`profiles.role` = `founder`/`ceo`, `client_id` /
-  `client_organization_id`, `payment_receipts`, etc.), plus a reconciliation plan.
-- **Result:** `APPLIED`. Live reconciliation is `NEEDS-DB`.
-
-### DOC-002 — Page specification
-
-- **Before:** page intent was implicit in code only.
-- **Change:** `docs/PAGE-SPEC.md` documents the portal/admin route maps, the revised client-detail
-  navigation (Overview · Projects · Documents · Reports · Activity) with the consolidated
-  Documents tab, individual-vs-business rendering, and the registration/onboarding contract.
-- **Result:** `APPLIED`.
-
-### DB-001 — Additive foundation migration
-
-- **Before:** no migration files existed; the client-first model existed only as prose.
-- **Change:** `supabase/migrations/0001_client_first_foundation.sql` creates the
-  `client_type`/`client_status` enums, `clients`, `client_users`, the role helper functions
-  (`is_staff`, `is_super_admin`, `current_client_ids`, `can_access_client`) and RLS on the new
-  tables. It is idempotent, namespaced, and **non-destructive** (no renames, no drops, no changes
-  to existing tables). A commented DOWN block reverse it.
-- **Result:** `APPLIED` as source; **not executed** against a live database — `NEEDS-DB`.
-
-### DB-002 — Introspection script
-
-- **Before:** no way to compare the live schema to the spec.
-- **Change:** `supabase/introspection.sql` — read-only queries for tables, columns, enums,
-  constraints, RLS, policies, functions, triggers, storage buckets and `has_permission` grants.
-- **Result:** `APPLIED`. Run it and feed the output back to finalise phases 0002+.
-
-### FIX-009 — `verify-env` false-failed on legacy anon-key projects
-
-- **Before:** `scripts/verify-env.mjs` hard-required `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-  On a project configured with the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` (which everything else
-  supports), the deployment gate reported a missing variable and failed even though the app was
-  correctly configured.
-- **Change:** `verify-env` now accepts **either** key and only fails when neither is present.
-- **Result:** `APPLIED`. Verified all three cases: anon-only pass, publishable-only pass,
-  neither → exit 1.
-
-### FIX-010 — Generated TypeScript build cache was tracked
-
-- **Before:** `tsconfig.tsbuildinfo` was committed, so every typecheck/build dirtied the working
-  tree and inflated diffs.
-- **Change:** Untracked it (`git rm --cached`) and added `*.tsbuildinfo` to `.gitignore`.
-- **Result:** `APPLIED`.
-
-### FIX-011 — `npm run check:env` did not read `.env.local`
-
-- **Before:** `scripts/verify-env.mjs` only inspected `process.env`, so the documented local
-  check reported everything missing even with a correct `.env.local`.
-- **Change:** Load `.env`/`.env.local` with Next's own `@next/env` (`loadEnvConfig`) before
-  validating. CI behaviour is unchanged (already-injected variables take precedence).
-- **Result:** `APPLIED`. Verified: with blanks it lists exactly the missing keys; with them
-  supplied it prints `Environment check passed`.
-
-### ENV-001 — Local `.env.local` created
-
-- **Before:** only `.env.example` existed; no `.env` / `.env.local`.
-- **Change:** Created `.env.local` (gitignored) with `NEXT_PUBLIC_SUPABASE_URL` prefilled to
-  `https://aveyovkshhduzpimsgam.supabase.co` and every other variable present with guidance for
-  where to obtain it. **No secret values were invented.**
-- **Result:** `APPLIED`. Filled with real project values except `TURNSTILE_SECRET_KEY`
-  (not supplied). `npm run check:env` now reports only that one missing variable.
-- **Live check:** `GET https://aveyovkshhduzpimsgam.supabase.co/auth/v1/settings` with the
-  publishable key returned **HTTP 200**, confirming the URL + key are valid. Response:
-  `disable_signup: false` (allow new users ON) and `mailer_autoconfirm: false` (confirm email ON)
-  — both match the intended auth configuration. `NOTIFICATION_DISPATCH_SECRET` was generated
-  locally, not provided by hand.
-- **Security note:** secrets were supplied in chat. Rotate the service-role, Resend and DeepSeek
-  keys once setup is confirmed, and never commit `.env.local` (verified gitignored).
-
----
-
-## Phase 2 — Public 404 / not-found polish
-
-### FIX-012 — Unmatched URLs rendered a bare 404 (no site chrome)
-
-- **Before:** `app/not-found.tsx` existed and was branded, but `app/layout.tsx` has no
-  Header/Footer (they live in `(public)/layout.tsx`). Empirically confirmed with a dev-server
-  probe: `GET /definitely-not-a-page` returned a 404 with **0** `<header>`/`<footer>` tags, while
-  `notFound()` inside `(public)` (e.g. a missing blog slug) was wrapped in the public layout.
-  So typos and stale public links landed users on a dead-end page.
-- **Change:** Extracted the 404 body to `components/NotFoundContent.tsx` (layout-agnostic) and
-  added per-segment not-found boundaries:
-  - `app/not-found.tsx` — unmatched URLs; adds Header + Footer + CookieBanner.
-  - `app/(public)/not-found.tsx` — public group; body only (group layout supplies chrome).
-  - `app/portal/not-found.tsx` — body only (PortalShell supplies chrome); keeps public
-    header/footer out of the portal.
-  - `app/admin/not-found.tsx` — body only (admin auth backstop supplies the guard).
-  Layout-agnostic body is what prevents a doubled header/footer when `notFound()` bubbles up.
-- **Result:** `APPLIED`. Verified by dev probe: unmatched URL now has exactly one `<header>` and
-  one `<footer>`; the public-group 404 renders `(public)/not-found.tsx` **inside**
-  `(public)/layout.tsx` (one chrome). `npm run build` and `npm run typecheck` pass.
-
----
-
-## Phase 3 — Performance
-
-### FIX-013 — Proxy ran a Supabase session check on every public page
-
-- **Before:** the root `proxy.ts` matcher matched almost everything
-  (`/((?!_next/static|…).*)`). Public marketing pages are `○` Static / 5-minute ISR and never
-  read the session, yet each request still paid a Supabase session validation round-trip —
-  adding latency and a `Set-Cookie` risk to responses that should be CDN-cacheable.
-- **Change:** scoped the matcher to the contexts that genuinely need a refreshed cookie —
-  `matcher: ["/portal/:path*", "/admin/:path*", "/api/:path*"]`. Public pages and static
-  assets no longer touch the proxy. The `/auth/callback` route builds its own client.
-- **Result:** `APPLIED`. `npm run build` passes (`ƒ Proxy (Middleware)` still registered).
-  **Not benchmarked here** (no Lighthouse/network baseline in this environment) — measure with
-  Lighthouse before/after on a preview deploy.
-
-> Local-vs-production note: the `⚠ Slow filesystem detected` warning is about `.next/dev` write
-> latency on this machine, not about production throughput. See `fixlog.md` notes / chat guidance:
-> move the project out of a synced folder (e.g. `Downloads`/OneDrive) to a local path and exclude
-> `node_modules`/`.next` from antivirus real-time scanning.
-
----
-
-## Phase 4 — Local development
-
-### FIX-014 — Production security headers broke `http://localhost`
-
-- **Before:** `next.config.js` applied `Strict-Transport-Security` and CSP
-  `upgrade-insecure-requests` to **every** response, including `next dev`. On an HTTP dev
-  page, `upgrade-insecure-requests` tells the browser to rewrite same-origin asset requests to
-  `https://localhost:3000`, which the dev server cannot serve (no TLS). The browser therefore
-  fails the page — user-visible as `ERR_CONNECTION_REFUSED` / a broken page — even though the
-  server is up and `curl http://localhost:3000/` returns **200** with valid headers.
-  Confirmed by inspecting the live response headers before the fix: both
-  `Strict-Transport-Security` and `upgrade-insecure-requests` were present in development.
-- **Change:** gate HSTS and `upgrade-insecure-requests` behind `process.env.NODE_ENV === "production"`.
-  All other hardening headers (nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy,
-  the CSP core) still apply in both environments.
-- **Result:** `APPLIED`. Restarted dev server; verified
-  `http://localhost:3000/` → **200**, CSS/JS chunks → **200** over HTTP, and `/`, `/login`,
-  `/blog`, `/portfolio`, `/contact` all **200**. HSTS + `upgrade-insecure-requests` no longer
-  sent in dev.
-- **Note:** `next.config.js` is not hot-reloaded — a dev server must be **restarted** after
-  changing it.
-
----
-
-## Phase 5 — UI / UX feedback
-
-### FIX-015 — Next.js dev-tools "Issues" badge (bottom-left)
-
-- **Before:** the Next.js 16 dev indicator showed a floating "Issues" tab in the bottom-left.
-- **Change:** `devIndicators: false` in `next.config.js`. Development-only setting.
-- **Result:** `APPLIED`. Requires a dev-server restart + hard browser refresh to disappear.
-
-### FIX-016 — No way back to home from the portfolio/blog index
-
-- **Before:** the detail pages already had `← All Projects` / `← All posts`, but the index pages
-  (`/portfolio`, `/blog`) had no route back to the homepage.
-- **Change:** added a `← Back to home` link at the top of both index pages.
-- **Result:** `APPLIED`. Verified rendered in `/portfolio` and `/blog` HTML.
-
-### FIX-017 — Magic-link send failures were silent
-
-- **Before:** if `signInWithOtp` failed (rate limit, provider error, `handle_new_user` trigger
-  failure, etc.) the login page showed a generic message and nothing was logged.
-- **Change:** the error **message** (never the token/link) is now written to the browser console
-  as `[login] signInWithOtp failed: …`.
-- **Result:** `APPLIED`. To diagnose a failed sign-in: open DevTools → Console on `/login`.
-
-### Notes from this pass (not code bugs)
-
-- **Turnstile:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY` **is** correctly inlined into the client bundle
-  (found in `/_next/static/chunks/_087m3bn._.js`). The "Verification is not configured" message
-  came from the pre-restart dev server / cached JS. Hard-refresh required. If the widget still
-  errors, the Cloudflare widget's hostname allow-list must include `localhost`.
-- **`AGENTS.md` / `CLAUDE.md`:** generated by `next dev`; no runtime effect.
-- **Turnstile widget domain / Supabase redirect allow-list** are dashboard settings, not code —
-  see the response notes.
-
----
-
-## Phase 6 — Magic-link ROOT CAUSE (definitive)
-
-### FIX-018 — Dev CSP blocked `eval()`, breaking React (and the login form)
-
-- **Before:** the CSP had `script-src 'self' 'unsafe-inline' …` in **development**. React's dev
-  client needs `eval()` (callstack reconstruction / dev overlay). Without it the client bundle
-  errors with *"eval() is not supported in this environment"* and client interactivity —
-  including the login form — does not work.
-- **Change:** `'unsafe-eval'` is now added to `script-src` **only when `NODE_ENV !== production`**.
-- **Result:** `APPLIED`. Verified dev header:
-  `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com`.
-  Production still excludes `'unsafe-eval'`.
-
-### FIX-019 — `emailRedirectTo` query string caused Supabase to rewrite the redirect
-
-- **Before:** the login page sent
-  `emailRedirectTo = ${origin}/auth/callback?next=%2Fportal`. Supabase's redirect allow-list
-  matches the URL **exactly**, so the `?next=` suffix failed to match and Supabase **silently
-  fell back to the Site URL** (`https://www.meridiansolutions.agency`). The magic link therefore
-  returned to production while the PKCE code-verifier cookie lived on `localhost` — login could
-  **never** complete locally.
-- **Proof (via the Supabase admin API, throwaway user created then deleted):**
-
-  | requested `redirect_to` | Supabase produced |
-  | --- | --- |
-  | `http://localhost:3000/auth/callback` | honoured ✅ |
-  | `http://localhost:3000/auth/callback?next=/portal` | rewritten to `https://www.meridiansolutions.agency` ❌ |
-  | `http://127.0.0.1:3000/auth/callback` | honoured ✅ |
-  | `https://www.meridiansolutions.agency/auth/callback` | honoured ✅ |
-
-  Also confirmed user creation succeeds (`POST /auth/v1/admin/users` → 200), so the
-  `handle_new_user` trigger is **not** blocking new clients.
-- **Change:** removed the query string from `emailRedirectTo`. `next` is now carried in a
-  short-lived `meridian_auth_next` cookie (set on the login page, read and cleared by the
-  callback), so the redirect URL is exactly `${origin}/auth/callback` and matches.
-- **Result:** `APPLIED`. `GET /login` → 200; `GET /auth/callback` (no code) →
-  `307 /login?error=auth_callback`; `npm run typecheck` passes.
-
-> **Conclusion on the long-standing auth failure:** the link never came back to the app's origin
-> because of the redirect allow-list mismatch (plus, in dev, the CSP eval breakage). Both are now
-> fixed in code; no further dashboard wildcard is required for the exact callback URL.
-
----
-
 ## Phase 7 — Database privileges (BLOCKER found by live audit)
 
 ### DB-003 — `service_role` and parts of `anon` have no table privileges (historical candidate; do not execute)
@@ -2300,3 +1989,321 @@ unverified (needs an inbox).
 | this session | FIX-018/019 | `next.config.js`, `app/login/page.tsx`, `app/auth/callback/route.ts` |
 | this session | DB-003/004 | `supabase/migrations/0000_restore_standard_grants.sql` |
 | this session | docs | `fixlog.md`, `docs/SCHEMA.md`, `docs/PAGE-SPEC.md`, `supabase/migrations/0001_client_first_foundation.sql` |
+## Phase 6 — Magic-link ROOT CAUSE (definitive)
+
+### FIX-018 — Dev CSP blocked `eval()`, breaking React (and the login form)
+
+- **Before:** the CSP had `script-src 'self' 'unsafe-inline' …` in **development**. React's dev
+  client needs `eval()` (callstack reconstruction / dev overlay). Without it the client bundle
+  errors with *"eval() is not supported in this environment"* and client interactivity —
+  including the login form — does not work.
+- **Change:** `'unsafe-eval'` is now added to `script-src` **only when `NODE_ENV !== production`**.
+- **Result:** `APPLIED`. Verified dev header:
+  `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com`.
+  Production still excludes `'unsafe-eval'`.
+
+### FIX-019 — `emailRedirectTo` query string caused Supabase to rewrite the redirect
+
+- **Before:** the login page sent
+  `emailRedirectTo = ${origin}/auth/callback?next=%2Fportal`. Supabase's redirect allow-list
+  matches the URL **exactly**, so the `?next=` suffix failed to match and Supabase **silently
+  fell back to the Site URL** (`https://www.meridiansolutions.agency`). The magic link therefore
+  returned to production while the PKCE code-verifier cookie lived on `localhost` — login could
+  **never** complete locally.
+- **Proof (via the Supabase admin API, throwaway user created then deleted):**
+
+  | requested `redirect_to` | Supabase produced |
+  | --- | --- |
+  | `http://localhost:3000/auth/callback` | honoured ✅ |
+  | `http://localhost:3000/auth/callback?next=/portal` | rewritten to `https://www.meridiansolutions.agency` ❌ |
+  | `http://127.0.0.1:3000/auth/callback` | honoured ✅ |
+  | `https://www.meridiansolutions.agency/auth/callback` | honoured ✅ |
+
+  Also confirmed user creation succeeds (`POST /auth/v1/admin/users` → 200), so the
+  `handle_new_user` trigger is **not** blocking new clients.
+- **Change:** removed the query string from `emailRedirectTo`. `next` is now carried in a
+  short-lived `meridian_auth_next` cookie (set on the login page, read and cleared by the
+  callback), so the redirect URL is exactly `${origin}/auth/callback` and matches.
+- **Result:** `APPLIED`. `GET /login` → 200; `GET /auth/callback` (no code) →
+  `307 /login?error=auth_callback`; `npm run typecheck` passes.
+
+> **Conclusion on the long-standing auth failure:** the link never came back to the app's origin
+> because of the redirect allow-list mismatch (plus, in dev, the CSP eval breakage). Both are now
+> fixed in code; no further dashboard wildcard is required for the exact callback URL.
+
+---
+
+## Phase 5 — UI / UX feedback
+
+### FIX-015 — Next.js dev-tools "Issues" badge (bottom-left)
+
+- **Before:** the Next.js 16 dev indicator showed a floating "Issues" tab in the bottom-left.
+- **Change:** `devIndicators: false` in `next.config.js`. Development-only setting.
+- **Result:** `APPLIED`. Requires a dev-server restart + hard browser refresh to disappear.
+
+### FIX-016 — No way back to home from the portfolio/blog index
+
+- **Before:** the detail pages already had `← All Projects` / `← All posts`, but the index pages
+  (`/portfolio`, `/blog`) had no route back to the homepage.
+- **Change:** added a `← Back to home` link at the top of both index pages.
+- **Result:** `APPLIED`. Verified rendered in `/portfolio` and `/blog` HTML.
+
+### FIX-017 — Magic-link send failures were silent
+
+- **Before:** if `signInWithOtp` failed (rate limit, provider error, `handle_new_user` trigger
+  failure, etc.) the login page showed a generic message and nothing was logged.
+- **Change:** the error **message** (never the token/link) is now written to the browser console
+  as `[login] signInWithOtp failed: …`.
+- **Result:** `APPLIED`. To diagnose a failed sign-in: open DevTools → Console on `/login`.
+
+### Notes from this pass (not code bugs)
+
+- **Turnstile:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY` **is** correctly inlined into the client bundle
+  (found in `/_next/static/chunks/_087m3bn._.js`). The "Verification is not configured" message
+  came from the pre-restart dev server / cached JS. Hard-refresh required. If the widget still
+  errors, the Cloudflare widget's hostname allow-list must include `localhost`.
+- **`AGENTS.md` / `CLAUDE.md`:** generated by `next dev`; no runtime effect.
+- **Turnstile widget domain / Supabase redirect allow-list** are dashboard settings, not code —
+  see the response notes.
+
+---
+
+## Phase 4 — Local development
+
+### FIX-014 — Production security headers broke `http://localhost`
+
+- **Before:** `next.config.js` applied `Strict-Transport-Security` and CSP
+  `upgrade-insecure-requests` to **every** response, including `next dev`. On an HTTP dev
+  page, `upgrade-insecure-requests` tells the browser to rewrite same-origin asset requests to
+  `https://localhost:3000`, which the dev server cannot serve (no TLS). The browser therefore
+  fails the page — user-visible as `ERR_CONNECTION_REFUSED` / a broken page — even though the
+  server is up and `curl http://localhost:3000/` returns **200** with valid headers.
+  Confirmed by inspecting the live response headers before the fix: both
+  `Strict-Transport-Security` and `upgrade-insecure-requests` were present in development.
+- **Change:** gate HSTS and `upgrade-insecure-requests` behind `process.env.NODE_ENV === "production"`.
+  All other hardening headers (nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy,
+  the CSP core) still apply in both environments.
+- **Result:** `APPLIED`. Restarted dev server; verified
+  `http://localhost:3000/` → **200**, CSS/JS chunks → **200** over HTTP, and `/`, `/login`,
+  `/blog`, `/portfolio`, `/contact` all **200**. HSTS + `upgrade-insecure-requests` no longer
+  sent in dev.
+- **Note:** `next.config.js` is not hot-reloaded — a dev server must be **restarted** after
+  changing it.
+
+---
+
+## Phase 3 — Performance
+
+### FIX-013 — Proxy ran a Supabase session check on every public page
+
+- **Before:** the root `proxy.ts` matcher matched almost everything
+  (`/((?!_next/static|…).*)`). Public marketing pages are `○` Static / 5-minute ISR and never
+  read the session, yet each request still paid a Supabase session validation round-trip —
+  adding latency and a `Set-Cookie` risk to responses that should be CDN-cacheable.
+- **Change:** scoped the matcher to the contexts that genuinely need a refreshed cookie —
+  `matcher: ["/portal/:path*", "/admin/:path*", "/api/:path*"]`. Public pages and static
+  assets no longer touch the proxy. The `/auth/callback` route builds its own client.
+- **Result:** `APPLIED`. `npm run build` passes (`ƒ Proxy (Middleware)` still registered).
+  **Not benchmarked here** (no Lighthouse/network baseline in this environment) — measure with
+  Lighthouse before/after on a preview deploy.
+
+> Local-vs-production note: the `⚠ Slow filesystem detected` warning is about `.next/dev` write
+> latency on this machine, not about production throughput. See `fixlog.md` notes / chat guidance:
+> move the project out of a synced folder (e.g. `Downloads`/OneDrive) to a local path and exclude
+> `node_modules`/`.next` from antivirus real-time scanning.
+
+---
+
+## Phase 2 — Public 404 / not-found polish
+
+### FIX-012 — Unmatched URLs rendered a bare 404 (no site chrome)
+
+- **Before:** `app/not-found.tsx` existed and was branded, but `app/layout.tsx` has no
+  Header/Footer (they live in `(public)/layout.tsx`). Empirically confirmed with a dev-server
+  probe: `GET /definitely-not-a-page` returned a 404 with **0** `<header>`/`<footer>` tags, while
+  `notFound()` inside `(public)` (e.g. a missing blog slug) was wrapped in the public layout.
+  So typos and stale public links landed users on a dead-end page.
+- **Change:** Extracted the 404 body to `components/NotFoundContent.tsx` (layout-agnostic) and
+  added per-segment not-found boundaries:
+  - `app/not-found.tsx` — unmatched URLs; adds Header + Footer + CookieBanner.
+  - `app/(public)/not-found.tsx` — public group; body only (group layout supplies chrome).
+  - `app/portal/not-found.tsx` — body only (PortalShell supplies chrome); keeps public
+    header/footer out of the portal.
+  - `app/admin/not-found.tsx` — body only (admin auth backstop supplies the guard).
+  Layout-agnostic body is what prevents a doubled header/footer when `notFound()` bubbles up.
+- **Result:** `APPLIED`. Verified by dev probe: unmatched URL now has exactly one `<header>` and
+  one `<footer>`; the public-group 404 renders `(public)/not-found.tsx` **inside**
+  `(public)/layout.tsx` (one chrome). `npm run build` and `npm run typecheck` pass.
+
+---
+
+## Phase 1 — revised client-first architecture (spec + foundation)
+
+These are the "before you write a migration" artifacts requested in the revised handoff.
+
+### DOC-001 — Schema specification
+
+- **Before:** no schema documentation existed, and the repo contains **no SQL migrations** at all;
+  the live schema was only discoverable by reading the TypeScript data layer.
+- **Change:** `docs/SCHEMA.md` records the revised client-first model (`clients` with
+  `client_type`, `client_users`, four roles, RLS helper functions) **and** the schema actually
+  discovered in the live code (`profiles.role` = `founder`/`ceo`, `client_id` /
+  `client_organization_id`, `payment_receipts`, etc.), plus a reconciliation plan.
+- **Result:** `APPLIED`. Live reconciliation is `NEEDS-DB`.
+
+### DOC-002 — Page specification
+
+- **Before:** page intent was implicit in code only.
+- **Change:** `docs/PAGE-SPEC.md` documents the portal/admin route maps, the revised client-detail
+  navigation (Overview · Projects · Documents · Reports · Activity) with the consolidated
+  Documents tab, individual-vs-business rendering, and the registration/onboarding contract.
+- **Result:** `APPLIED`.
+
+### DB-001 — Additive foundation migration
+
+- **Before:** no migration files existed; the client-first model existed only as prose.
+- **Change:** `supabase/migrations/0001_client_first_foundation.sql` creates the
+  `client_type`/`client_status` enums, `clients`, `client_users`, the role helper functions
+  (`is_staff`, `is_super_admin`, `current_client_ids`, `can_access_client`) and RLS on the new
+  tables. It is idempotent, namespaced, and **non-destructive** (no renames, no drops, no changes
+  to existing tables). A commented DOWN block reverse it.
+- **Result:** `APPLIED` as source; **not executed** against a live database — `NEEDS-DB`.
+
+### DB-002 — Introspection script
+
+- **Before:** no way to compare the live schema to the spec.
+- **Change:** `supabase/introspection.sql` — read-only queries for tables, columns, enums,
+  constraints, RLS, policies, functions, triggers, storage buckets and `has_permission` grants.
+- **Result:** `APPLIED`. Run it and feed the output back to finalise phases 0002+.
+
+### FIX-009 — `verify-env` false-failed on legacy anon-key projects
+
+- **Before:** `scripts/verify-env.mjs` hard-required `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+  On a project configured with the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` (which everything else
+  supports), the deployment gate reported a missing variable and failed even though the app was
+  correctly configured.
+- **Change:** `verify-env` now accepts **either** key and only fails when neither is present.
+- **Result:** `APPLIED`. Verified all three cases: anon-only pass, publishable-only pass,
+  neither → exit 1.
+
+### FIX-010 — Generated TypeScript build cache was tracked
+
+- **Before:** `tsconfig.tsbuildinfo` was committed, so every typecheck/build dirtied the working
+  tree and inflated diffs.
+- **Change:** Untracked it (`git rm --cached`) and added `*.tsbuildinfo` to `.gitignore`.
+- **Result:** `APPLIED`.
+
+### FIX-011 — `npm run check:env` did not read `.env.local`
+
+- **Before:** `scripts/verify-env.mjs` only inspected `process.env`, so the documented local
+  check reported everything missing even with a correct `.env.local`.
+- **Change:** Load `.env`/`.env.local` with Next's own `@next/env` (`loadEnvConfig`) before
+  validating. CI behaviour is unchanged (already-injected variables take precedence).
+- **Result:** `APPLIED`. Verified: with blanks it lists exactly the missing keys; with them
+  supplied it prints `Environment check passed`.
+
+### ENV-001 — Local `.env.local` created
+
+- **Before:** only `.env.example` existed; no `.env` / `.env.local`.
+- **Change:** Created `.env.local` (gitignored) with `NEXT_PUBLIC_SUPABASE_URL` prefilled to
+  `https://aveyovkshhduzpimsgam.supabase.co` and every other variable present with guidance for
+  where to obtain it. **No secret values were invented.**
+- **Result:** `APPLIED`. Filled with real project values except `TURNSTILE_SECRET_KEY`
+  (not supplied). `npm run check:env` now reports only that one missing variable.
+- **Live check:** `GET https://aveyovkshhduzpimsgam.supabase.co/auth/v1/settings` with the
+  publishable key returned **HTTP 200**, confirming the URL + key are valid. Response:
+  `disable_signup: false` (allow new users ON) and `mailer_autoconfirm: false` (confirm email ON)
+  — both match the intended auth configuration. `NOTIFICATION_DISPATCH_SECRET` was generated
+  locally, not provided by hand.
+- **Security note:** secrets were supplied in chat. Rotate the service-role, Resend and DeepSeek
+  keys once setup is confirmed, and never commit `.env.local` (verified gitignored).
+
+---
+
+## Phase 0 — P0 authentication (magic-link sign-in)
+
+### FIX-001 — Proxy ignored the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+- **Before:** `lib/supabase/proxy.ts` read `process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!`
+  with **no fallback**. `lib/supabase/client.ts`, `server.ts` and `public.ts` all fall back to
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY`. On any environment configured with the legacy anon key
+  (which `.env.example` explicitly supports), the proxy built a Supabase client with an
+  `undefined` key. Depending on the runtime this either 500s every matched request or silently
+  fails to refresh/validate the session — exactly the "cookie never lands / portal bounces to
+  `/login`" symptom.
+- **Change:** Introduced `lib/supabase/env.ts` with one authoritative resolver
+  (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? NEXT_PUBLIC_SUPABASE_ANON_KEY`) and used it in
+  `client.ts`, `server.ts`, `proxy.ts`, `public.ts`, `service.ts`. The proxy now logs and
+  degrades gracefully instead of crashing the whole site when auth env is missing.
+- **Result:** `APPLIED`. `npm run typecheck` passes.
+
+### FIX-002 — Callback did not guarantee auth cookies were attached to the redirect response
+
+- **Before:** `app/auth/callback/route.ts` called `exchangeCodeForSession(code)` through the
+  `cookies()`-based server client, then returned a **separately constructed**
+  `NextResponse.redirect(...)`. Whether `cookies().set()` writes land on a manually-built
+  redirect response is version-dependent; when they do not, the PKCE exchange succeeds but the
+  browser receives no session cookie, so `/portal` immediately redirects to `/login`.
+- **Change:** The callback now binds cookie writes **directly to the redirect response**
+  (`response.cookies.set(...)` inside `setAll`) and also mirrors them through `cookies()`. Added:
+  - handling of Supabase `error` / `error_description` query params,
+  - `token_hash` + `type` support via `verifyOtp` (covers custom email templates that link
+    straight to the app instead of the Supabase `/verify` endpoint),
+  - defensive try/catch so a provider outage produces a safe `/login?error=auth_callback`
+    instead of a 500,
+  - shared open-redirect-safe `next` sanitizer (`lib/auth/safe-next.ts`).
+  - `console.warn` diagnostics that never include tokens/codes/secrets.
+- **Result:** `APPLIED`. `npm run typecheck` passes.
+
+### FIX-003 — Login page discarded the callback error
+
+- **Before:** the callback/redirect could send `?error=auth_callback`, but `app/login/page.tsx`
+  ignored it, so a failed sign-in looked identical to a fresh login page.
+- **Change:** Login page now surfaces `auth_callback` / `auth_config` errors after mount (avoids
+  `useSearchParams` Suspense requirements) and reuses the shared `safeNextPath` sanitizer.
+- **Result:** `APPLIED`.
+
+### FIX-004 — Sign-out used soft navigation only
+
+- **Before:** `SignOutButton` called `router.replace("/login")` + `router.refresh()`. With
+  `@supabase/ssr` cookie storage this can race the proxy and leave a stale server session read.
+- **Change:** Sign-out now performs a full-document navigation (`window.location.assign("/login")`)
+  after `signOut()`, guaranteeing the proxy re-evaluates cleared cookies.
+- **Result:** `APPLIED`.
+
+### FIX-005 — Admin segment had no layout-level authentication backstop
+
+- **Before:** `app/admin/layout.tsx` rendered children with **no auth check**. Each page guards
+  itself today, so there is no current exposure, but a single future page that forgets the guard
+  would be public.
+- **Change:** Added an `authentication`-only guard to the layout (`supabase.auth.getUser()` →
+  redirect `/login?next=/admin` when unauthenticated). It deliberately does **not** assert a
+  blanket permission, so per-page permissions (e.g. finance-only staff) are not broken.
+- **Result:** `APPLIED`.
+
+### FIX-006 — Canonical host in metadata was the apex, not `www`
+
+- **Before:** `lib/seo.ts` set `SITE_URL = "https://meridiansolutions.agency"`. Production
+  canonicalises apex → `www` (308), so every canonical/OG/sitemap/JSON-LD URL pointed at a
+  redirecting host.
+- **Change:** `SITE_URL = "https://www.meridiansolutions.agency"`.
+- **Result:** `APPLIED`.
+
+### FIX-007 — Lockfile did not match the pinned Next.js version
+
+- **Before:** `package.json` required `next@16.3.8`; `package-lock.json` still resolved
+  `next@16.2.10`. Documented in `README.md` as a known release-candidate gap.
+- **Change:** Regenerated `package-lock.json` via `npm install --package-lock-only`
+  (now resolves `next@16.3.8`). Dependencies installed and typechecked locally.
+- **Result:** `APPLIED`. (7 npm advisories reported — tracked as `OPEN` below.)
+
+### FIX-008 — Local build requires Supabase env
+
+- **Before:** `npm run build` failed at page-data collection for `/blog/[slug]` because
+  `createPublicClient()` throws when `NEXT_PUBLIC_SUPABASE_*` is unset.
+- **Change:** No source change required (this is correct fail-fast behaviour), but local build
+  verification requires a `.env.local`. Documented in `docs/SCHEMA.md` / README steps.
+  For this session a throwaway `.env.local` (gitignored) was used to let the build run.
+- **Result:** `APPLIED` (documentation). Build verified with placeholder env — see below.
+
+---
