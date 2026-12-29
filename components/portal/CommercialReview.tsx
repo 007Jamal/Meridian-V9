@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { commercialActions, type CommercialAction, type CommercialReview as Review } from "@/lib/client-commercial-policy";
+import type { CommercialReview as Review } from "@/lib/client-commercial-policy";
 import DocumentOpenButton from "@/components/portal/DocumentOpenButton";
 import StatusBadge from "@/components/portal/StatusBadge";
 
@@ -15,36 +14,15 @@ function Terms({ value }: { value: unknown }) {
 }
 
 export default function CommercialReview({ review }: { review: Review }) {
-  const router = useRouter();
   const [note, setNote] = useState("");
-  const [accepted, setAccepted] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [declining, setDeclining] = useState<CommercialAction | null>(null);
+  const [prepared, setPrepared] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [conflict, setConflict] = useState(false);
   const document = review.document;
   const path = document.kind === "proposal" ? "/portal/proposals" : "/portal/agreements";
-  const canRespond = review.response_service_available && Boolean(review.version) && review.actions.length > 0 && !conflict && !message;
-
-  async function respond(action: CommercialAction) {
-    if (!canRespond || pending) return;
-    const next = commercialActions[action].status;
-    if (next === "accepted" && !accepted) { setError("Confirm that you reviewed this version before accepting."); return; }
-    if (["questions", "changes_requested"].includes(next) && !note.trim()) { setError("Describe your question or requested changes below."); return; }
-    setPending(true); setError(""); setDeclining(null);
-    try {
-      const response = await fetch("/api/client/commercial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: document.id, action, version: review.version, note, accept: accepted }) });
-      const result = await response.json().catch(() => null);
-      if (!response.ok) {
-        if (response.status === 409) setConflict(true);
-        throw new Error(typeof result?.error === "string" ? result.error : "Your response could not be confirmed. Reload the document before trying again.");
-      }
-      if (!result?.data?.response_id) throw new Error("Your response could not be confirmed. Reload the document before trying again.");
-      setMessage("Your response has been recorded. Meridian will follow up with the next step.");
-      setNote(""); setAccepted(false); router.refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Your response could not be confirmed. Please try again."); }
-    finally { setPending(false); }
+  function prepareNote() {
+    const value = note.trim();
+    if (value.length < 8 || value.length > 4000) { setError("Write a question or requested change in 8–4,000 characters."); return; }
+    setPrepared(value); setError("");
   }
 
   return <div className="space-y-6">
@@ -61,16 +39,10 @@ export default function CommercialReview({ review }: { review: Review }) {
       </div> : <div className="mt-6 border-t border-line pt-6"><h2 className="mb-3 font-serif text-2xl text-navy">Agreement document</h2>{review.document_link ? <DocumentOpenButton documentId={review.document_link.document_id ?? document.id} mediaFileId={review.document_link.media_file_id} /> : <p className="text-sm leading-6 text-gray">Document access is currently unavailable. Contact Meridian for a copy before recording your acceptance.</p>}</div>}
     </section>
 
-    {!review.response_service_available && <section role="status" className="rounded-2xl border border-line bg-white p-5"><p className="text-sm leading-6 text-gray">Online responses are temporarily unavailable. You can contact Meridian about this document.</p><Link href="/portal/messages" className="mt-3 inline-block text-sm font-semibold text-accent underline">Open messages</Link></section>}
-
-    {canRespond && <section className="rounded-2xl border border-line bg-white p-5 sm:p-8" aria-labelledby="commercial-response-heading"><h2 id="commercial-response-heading" className="font-serif text-2xl text-navy">Your response</h2>
-      <label className="mt-5 block text-sm text-navy">Questions, requested changes or an optional note<textarea value={note} onChange={event => setNote(event.target.value)} maxLength={4000} rows={4} className="input mt-2 min-h-28" disabled={pending} /></label>
-      {review.actions.some(action => commercialActions[action].status === "accepted") && <label className="mt-5 flex items-start gap-3 text-sm leading-6 text-navy"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={pending} className="mt-1" /><span>I have reviewed this version and want to record my acceptance.</span></label>}
-      <div className="mt-6 flex flex-wrap gap-3">{review.actions.map(action => <button key={action} type="button" disabled={pending} onClick={() => commercialActions[action].status === "declined" ? setDeclining(action) : void respond(action)} className="min-h-11 rounded-xl border border-line px-4 py-2 text-sm font-semibold text-navy hover:bg-pale disabled:opacity-50">{pending ? "Please wait…" : commercialActions[action].label}</button>)}</div>
-      {declining && <div role="group" aria-label="Confirm decline" className="mt-5 rounded-xl border border-line bg-pale p-4"><p className="text-sm text-navy">Record your decision to decline this {document.kind}?</p><div className="mt-3 flex gap-4"><button type="button" disabled={pending} onClick={() => void respond(declining)} className="min-h-10 text-sm font-semibold text-red-700">Confirm decline</button><button type="button" onClick={() => setDeclining(null)} className="min-h-10 text-sm text-navy">Cancel</button></div></div>}
-    </section>}
-    {error && <section role="alert" className="rounded-xl border border-line bg-white p-4 text-sm text-red-700"><p>{error}</p>{conflict && <button type="button" className="mt-3 min-h-10 font-semibold text-accent underline" onClick={() => window.location.reload()}>Reload current document</button>}</section>}
-    {message && <p role="status" className="rounded-xl border border-line bg-white p-4 text-sm text-green-800">{message}</p>}
-    <section className="rounded-2xl border border-line bg-white p-5 sm:p-8"><h2 className="font-serif text-2xl text-navy">Response history</h2>{review.responses.length ? <ol className="mt-5 divide-y divide-line">{review.responses.map(response => <li key={response.id} className="py-4"><p className="text-sm font-semibold text-navy">{commercialActions[response.action].label}</p><p className="mt-1 text-xs text-gray">{new Date(response.created_at).toLocaleString("en-GB", { timeZone: "UTC", timeZoneName: "short" })}</p>{response.note && <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-gray">{response.note}</p>}</li>)}</ol> : <p className="mt-3 text-sm text-gray">{review.response_service_available ? "No responses recorded yet." : "Response history is temporarily unavailable."}</p>}</section>
+    <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 sm:p-7" aria-labelledby="commercial-response-heading"><h2 id="commercial-response-heading" className="font-serif text-2xl text-navy">Prepare a question or requested change</h2>
+      <p className="mt-3 text-sm leading-7 text-gray">This draft stays in this page only. It is not sent or recorded, and it does not accept, decline or change this {document.kind}. Online responses remain disabled until the exact-version transaction, authorization, legal acceptance and audit checks are verified.</p>
+      {prepared !== null ? <div className="mt-5 space-y-4"><p role="status" className="text-sm font-semibold text-navy">Local response draft prepared · not sent or recorded</p><blockquote className="whitespace-pre-wrap rounded-xl border border-line bg-white p-4 text-sm leading-7 text-gray">{prepared}</blockquote><button type="button" onClick={() => { setNote(prepared); setPrepared(null); }} className="rounded-xl border border-line bg-white px-4 py-3 text-sm font-semibold text-navy">Edit local draft</button></div> : <div className="mt-5"><label className="block text-sm font-semibold text-navy">Question or requested change<textarea value={note} onChange={event => setNote(event.target.value)} maxLength={4000} rows={4} className="input mt-2 min-h-28" /></label>{error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}<div className="mt-4 flex flex-wrap items-center gap-4"><button type="button" onClick={prepareNote} className="min-h-11 rounded-xl border border-line bg-white px-4 py-2 text-sm font-semibold text-navy">Review local draft</button><Link href="/portal/support/new" className="text-sm font-semibold text-accent underline underline-offset-4">Ask Meridian about this document</Link></div></div>}
+    </section>
+    <section role="status" className="rounded-2xl border border-line bg-white p-5 sm:p-7"><h2 className="font-serif text-2xl text-navy">Recorded response history</h2><p className="mt-3 text-sm leading-7 text-gray">Response history is not connected in this build. Check with Meridian before relying on any acceptance, decline or change request.</p></section>
   </div>;
 }

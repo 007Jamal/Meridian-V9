@@ -1,5 +1,5 @@
 import { getClientOrganizationIds, getPortalAccess } from "@/lib/portal-access";
-import { commercialOwnerFilter, commercialRpcError, parseCommercialReview, projectCommercialDocument, visibleCommercialStates, type CommercialKind, type CommercialReview } from "@/lib/client-commercial-policy";
+import { commercialOwnerFilter, projectCommercialDocument, visibleCommercialStates, type CommercialKind, type CommercialReview } from "@/lib/client-commercial-policy";
 import { jsonObject } from "@/lib/request-utils";
 
 export const commercialTable = { proposal: "proposals", agreement: "agreements" } as const;
@@ -33,16 +33,9 @@ export async function getCommercialReview(kind: CommercialKind, id: string) {
   const { supabase, user, allowed } = await getPortalAccess();
   if (!user) return { ok: false as const, status: 401, error: "Sign in to view this document." };
   if (!allowed) return { ok: false as const, status: 403, error: "Account access is unavailable." };
-  const { data, error } = await supabase.rpc("meridian_client_commercial", { p_kind: kind, p_id: id });
-  if (!error && data) {
-    const review = parseCommercialReview(data);
-    if (!review || review.document.id !== id || review.document.kind !== kind) return { ok: false as const, status: 503, error: "The document could not be verified. Please try again later." };
-    return { ok: true as const, data: review };
-  }
-  const failure = commercialRpcError(error?.code);
-  if (failure.status !== 503) return { ok: false as const, ...failure };
-  // Keep existing issued documents readable while the additive RPC awaits review.
-  // No direct table update fallback is permitted for responses.
+  // Keep issued document reads on the established table projection while the
+  // additive response RPC, schema, grants and deployed RLS await acceptance.
+  // Do not expose unverified response history or enable legally significant writes.
   try {
     const organizations = await getClientOrganizationIds(user.id);
     const fallback = await supabase.from(commercialTable[kind]).select(columns[kind]).eq("id", id)

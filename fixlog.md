@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 197 — Defer unverified client commercial writes
+
+### BUILD-179 — Keep proposal and agreement responses local until acceptance
+
+- **Before:** Client document review called an unapplied commercial response RPC and exposed accept, decline and change actions when that RPC returned data. `POST /api/client/commercial` could invoke that candidate transaction or insert a project change request, despite the current structure-first sequence and absent live schema, grant, RLS and legal acceptance evidence.
+- **Plan:** keep scoped document detail reads on the explicit table projection, hide unverified response history/actions, replace submission with a clearly local question/change draft, and return an authorization-aware no-store `410` from the mutation endpoint. Add browser coverage for local-only behavior and direct API rejection.
+- **Result:** `VERIFIED` locally. Eight commercial policy tests pass; the production build and focused offline browser test pass. The browser check verifies local draft review, no client-triggered commercial POST, and an authorization-aware no-store `410` from direct API use. This deliberately withholds acceptance, decline and change-request persistence until the exact-version, ownership, legal-consent and audit transaction is verified. No proposal, agreement, change request, database or provider state changed.
+
 ## Phase 196 — Bound public enquiry request bodies
 
 ### BUILD-178 — Stream and cap contact JSON before external work

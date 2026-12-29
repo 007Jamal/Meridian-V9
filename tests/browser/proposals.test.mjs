@@ -103,6 +103,31 @@ test("contact success confirms the saved enquiry and shows its returned referenc
   assert.deepEqual(writes, ["POST"]);
 });
 
+test("client commercial responses remain local until their transaction is verified", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  const commercialPosts = [];
+  page.on("request", request => {
+    if (request.url() === `${origin}/api/client/commercial` && request.method() === "POST") commercialPosts.push(request);
+  });
+  await page.goto(`${origin}/portal/proposals/00000000-0000-4000-8000-000000000200`);
+  await page.getByRole("heading", { name: "Issued proposal", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Prepare a question or requested change", exact: true }).waitFor();
+  await page.getByLabel("Question or requested change", { exact: true }).fill("Please clarify the proposed delivery review dates.");
+  await page.getByRole("button", { name: "Review local draft", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: "not sent or recorded" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Accept proposal", exact: true }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Decline proposal", exact: true }).count(), 0);
+  assert.deepEqual(commercialPosts, []);
+  const response = await page.evaluate(async () => {
+    const result = await fetch("/api/client/commercial", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "accept_proposal" }) });
+    return { status: result.status, cache: result.headers.get("cache-control"), body: await result.json() };
+  });
+  assert.equal(response.status, 410);
+  assert.match(response.cache, /no-store/);
+  assert.match(response.body.error, /exact-version transaction/i);
+  assert.equal(commercialPosts.length, 1);
+});
+
 test("public contact route rejects oversized JSON before human verification or database work", async t => {
   const page = await authenticatedPage(t);
   const externalRequests = [];
