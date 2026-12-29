@@ -349,6 +349,7 @@ globalThis.fetch = async (input, init) => {
     const requested=url.searchParams.get("id");
     if (requested==="eq."+ref(2799)) return response([{...clientMeetings[2],id:ref(2799)}]);
     if (requested==="eq."+ref(2798)) return response([{...meeting,id:ref(2798),timezone:"Not/AZone"}]);
+    if (requested==="eq."+ref(2795)) return response([{...meeting,id:ref(2795),meeting_url:"javascript:alert(1)"}]);
     if (["eq."+ref(2797),"eq."+ref(2796)].includes(requested)) return response([{...meeting,id:requested.slice(3)}]);
     return response(communicationPage(clientMeetings,url.searchParams));
   }

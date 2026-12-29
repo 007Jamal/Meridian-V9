@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clientMeeting, clientMinutes, clientReferral, meetingScopeFilter, paymentReference, paymentReturnRecord, paymentStatus, receiptStatus, projectPreview } from "../lib/portal-overview-policy.ts";
+import { clientMeeting, clientMinutes, clientReferral, meetingScopeFilter, paymentReference, paymentReturnRecord, paymentStatus, receiptStatus, safeMeetingUrl, projectPreview } from "../lib/portal-overview-policy.ts";
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const scope = { userId: id(2), organizations: [id(1100)], projects: [id(950)] };
 test("payment returns validate references and require both account and invoice identity", () => {
@@ -37,6 +37,10 @@ test("meeting scope requires current organization and project authority even for
   assert.equal(clientMeeting({ ...meeting, status: "cancelled" }, scope).join, null);
   for (const meeting_url of ["javascript:alert(1)", "https://user:pass@example.invalid/call", "http://example.invalid"]) assert.equal(clientMeeting({ ...meeting, meeting_url }, scope).join, null);
   assert.throws(() => meetingScopeFilter({ ...scope, projects: ["bad)"] }));
+});
+test("meeting links allow HTTPS without embedded credentials only", () => {
+  assert.equal(safeMeetingUrl("https://meet.example.invalid/call"), "https://meet.example.invalid/call");
+  for (const value of [null, {}, "javascript:alert(1)", "http://meet.example.invalid/call", "https://user:pass@meet.example.invalid/call", "x".repeat(2049)]) assert.equal(safeMeetingUrl(value), null);
 });
 test("minutes must be approved, client-visible and attached to the authorized parent", () => {
   const minutes = { id: id(2750), meeting_id: id(2700), client_visible: true, status: "published", summary: "Agreed plan", discussion_points: "SECRET", approved_by: "SECRET" };

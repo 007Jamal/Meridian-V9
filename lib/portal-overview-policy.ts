@@ -10,6 +10,11 @@ export function paymentStatus(value: unknown) {
   return { label: label({ pending: "Pending confirmation", processing: "Processing", initiated: "Initiated", successful: "Recorded successful", failed: "Recorded failed", cancelled: "Cancelled", refunded: "Refund recorded", partially_refunded: "Partial refund recorded" }, status, "Status update pending"), terminal: ["successful", "failed", "cancelled", "refunded", "partially_refunded"].includes(status) };
 }
 export function receiptStatus(value: unknown) { return label({ issued: "Issued", active: "Active record", voided: "Voided", cancelled: "Cancelled", superseded: "Superseded" }, value, "Status update pending"); }
+export function safeMeetingUrl(value: unknown) {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password ? url.href : null; }
+  catch { return null; }
+}
 export function paymentReturnRecord(value: unknown, userId: string, reference: string) {
   const record = row(value);
   if (record.client_id !== userId || record.provider_reference !== reference) throw new Error("Payment return unavailable");
@@ -40,8 +45,7 @@ export function clientMeeting(value: unknown, scope: MeetingScope) {
   new Intl.DateTimeFormat("en", { timeZone: timezone }).format(new Date(startsAt));
   const normalizedStatus = typeof record.status === "string" ? record.status.trim().toLowerCase().replace(/[\s-]+/g, "_") : "";
   const canJoin = ["scheduled", "confirmed", "in_progress"].includes(normalizedStatus);
-  let join: string | null = null;
-  try { const url = new URL(String(record.meeting_url)); if (canJoin && url.protocol === "https:" && !url.username && !url.password) join = url.href; } catch {}
+  const join = canJoin ? safeMeetingUrl(record.meeting_url) : null;
   return { id: id(record.id), title: text(record.title) || "Meridian meeting", status: label({ scheduled: "Scheduled", confirmed: "Confirmed", in_progress: "In progress", completed: "Completed", cancelled: "Cancelled", no_show: "Not attended" }, normalizedStatus, "Update pending"), startsAt, endsAt, timezone, join, projectId: record.project_id as string | null, agenda: text(record.agenda), clientNotes: text(record.client_notes) };
 }
 export function clientMinutes(value: unknown, meetingId: string) {

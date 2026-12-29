@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 190 — Validate Admin meeting provider links
+
+### BUILD-172 — Reject unsafe external meeting destinations
+
+- **Before:** Client Portal meeting projections validated HTTPS links without embedded credentials, but Admin meeting detail inserted the raw stored `meeting_url` into an external anchor. A malformed or `javascript:` value could therefore be rendered as a clickable destination.
+- **Plan:** share a bounded HTTPS-only, credential-free URL validator with Client Portal meeting projections; show an unavailable status for invalid stored values and add unit/browser regression coverage. Keep meeting records and provider behavior unchanged.
+- **Result:** `VERIFIED` locally. Seven portal overview policy tests pass, including HTTP, `javascript:`, embedded credentials and oversized URLs. The focused Admin meeting browser test confirms an unsafe stored destination renders no external link. TypeScript and production build pass. No meeting, database or provider state changed; deployed URL validation and meeting access remain unverified.
+
 ## Phase 189 — Align invoice reads with finance.view
 
 ### BUILD-171 — Separate invoice review from finance management
