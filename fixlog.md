@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 261 — Confirm notification provider acceptance before marking sent
+
+### QUEUE-244 — Require a provider message ID and guard finalization
+
+- **Before:** a successful Resend HTTP response could be marked `sent` even if its bounded JSON body was missing, malformed or did not contain a valid message ID. Several final status updates also did not compare against the row's claimed `processing` state or check whether the update succeeded.
+- **Plan:** treat only a valid, bounded provider message ID as confirmed delivery; keep ambiguous outcomes out of automatic retry; guard all post-claim status changes on `processing` and report unsuccessful finalization.
+- **Result:** `VERIFIED` locally. Resend response policy tests cover confirmed and ambiguous bodies; TypeScript passes. No live email was sent and no database rows were changed. Durable stale-job recovery and scheduled retries remain open.
+
 ## Phase 260 — Guard the Admin overview endpoint against signed-out access
 
 ### SEC-243 — Add a signed-out and cache-control regression

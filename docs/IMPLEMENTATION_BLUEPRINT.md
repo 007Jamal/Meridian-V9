@@ -20,6 +20,8 @@ Admin overview count queries remain parallel and now preserve failed, null or in
 
 The Admin overview endpoint has a signed-out browser regression: requests without a session receive 403 with no counts and `no-store` caching. This verifies the local route boundary only; live permission grants and RLS remain part of the deferred database verification gate.
 
+The Resend notification dispatcher now treats provider acceptance as confirmed only when the bounded success body includes a valid message ID. It reports an uncertain outcome for malformed/missing IDs to avoid an unsafe retry, and every terminal queue update compares against the claimed `processing` state and reports a failed finalization rather than claiming delivery. Durable stale-job recovery and scheduled retries remain open.
+
 The Services, FAQs, Blog, Testimonials, Team, Portfolio, Meetings, Refund detail and Reconciliation workspaces request paired view/manage decisions in one Admin authorization pass. Each route still reads its own permission result independently; data remains behind the same view check, and manage-only preparation controls still use the manage result. Local typecheck, production build and focused browser coverage pass; full GitHub workflow is pending.
 
 Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and a target prefetch after hover; it does not assume one fixed request count because Next.js may emit multiple RSC requests.

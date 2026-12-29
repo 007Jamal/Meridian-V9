@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readBoundedResendJson, resendErrorMessage, resendMessageId } from "../lib/resend-response-policy.ts";
+import { readBoundedResendJson, resendAcceptance, resendErrorMessage, resendMessageId } from "../lib/resend-response-policy.ts";
 
 test("Resend response reader accepts small valid JSON", async () => {
   assert.deepEqual(await readBoundedResendJson(new Response(JSON.stringify({ id: "msg_123" }))), { id: "msg_123" });
@@ -26,4 +26,11 @@ test("Resend response fields accept only bounded strings", () => {
   assert.equal(resendErrorMessage({ message: " Provider error " }), "Provider error");
   assert.equal(resendErrorMessage({ message: "x".repeat(800) }).length, 500);
   assert.equal(resendErrorMessage(null), "Email provider error.");
+});
+
+test("a successful provider response is confirmed only with a bounded message id", () => {
+  assert.deepEqual(resendAcceptance({ id: "msg_123" }), { kind: "confirmed", messageId: "msg_123" });
+  for (const value of [null, {}, { id: "" }, { id: "x".repeat(256) }, "not-an-object"]) {
+    assert.deepEqual(resendAcceptance(value), { kind: "unconfirmed" });
+  }
 });

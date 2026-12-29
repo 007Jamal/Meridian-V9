@@ -3,10 +3,20 @@ import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
 import { notificationClaimed } from "@/lib/notification-dispatch-policy";
 import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit } from "@/lib/notification-dispatch-request";
-import { readBoundedResendJson, resendErrorMessage, resendMessageId } from "@/lib/resend-response-policy";
+import { readBoundedResendJson, resendAcceptance, resendErrorMessage } from "@/lib/resend-response-policy";
 import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
+
+type DeliveryFinalization =
+  | { status: "failed" | "pending"; error_message: string }
+  | { status: "sent"; sent_at: string; provider: "resend"; provider_message_id: string; error_message: null };
+
+async function finalizeDelivery(service: ReturnType<typeof createServiceClient>, id: string, update: DeliveryFinalization) {
+  const { data, error } = await service.from("notification_deliveries").update(update)
+    .eq("id", id).eq("status", "processing").select("id").maybeSingle();
+  return notificationClaimed(data, error, id);
+}
 
 function authorized(request: Request) {
   const expected = process.env.NOTIFICATION_DISPATCH_SECRET;
@@ -43,14 +53,14 @@ export async function POST(request: Request) {
 
     const { data: notification } = await service.from("notifications").select("recipient_id,title,body,priority,action_url").eq("id", delivery.notification_id).maybeSingle();
     if (!notification) {
-      await service.from("notification_deliveries").update({ status: "failed", error_message: "Notification not found." }).eq("id", delivery.id);
-      results.push({ id: delivery.id, status: "failed" });
+      const finalized = await finalizeDelivery(service, delivery.id, { status: "failed", error_message: "Notification is unavailable." });
+      results.push({ id: delivery.id, status: finalized ? "failed" : "finalize_failed" });
       continue;
     }
 
     if (delivery.channel !== "email") {
-      await service.from("notification_deliveries").update({ status: "failed", error_message: `Channel ${delivery.channel} is not configured.` }).eq("id", delivery.id);
-      results.push({ id: delivery.id, status: "unsupported" });
+      const finalized = await finalizeDelivery(service, delivery.id, { status: "failed", error_message: `Channel ${delivery.channel} is not configured.` });
+      results.push({ id: delivery.id, status: finalized ? "unsupported" : "finalize_failed" });
       continue;
     }
 
@@ -58,8 +68,8 @@ export async function POST(request: Request) {
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM_EMAIL?.trim() || process.env.CONTACT_FROM_EMAIL?.trim();
     if (!profile?.email || !apiKey || !from) {
-      await service.from("notification_deliveries").update({ status: "failed", error_message: "Email delivery configuration is unavailable." }).eq("id", delivery.id);
-      results.push({ id: delivery.id, status: "failed" });
+      const finalized = await finalizeDelivery(service, delivery.id, { status: "failed", error_message: "Email delivery configuration is unavailable." });
+      results.push({ id: delivery.id, status: finalized ? "failed" : "finalize_failed" });
       continue;
     }
 
@@ -73,21 +83,27 @@ export async function POST(request: Request) {
         cache: "no-store",
       });
     } catch {
-      const { data: finalized, error: finalizeError } = await service.from("notification_deliveries").update({
+      const finalized = await finalizeDelivery(service, delivery.id, {
         status: "failed",
         error_message: "Email outcome could not be confirmed. Review before retrying to avoid a duplicate.",
-      }).eq("id", delivery.id).eq("status", "processing").select("id").maybeSingle();
-      results.push({ id: delivery.id, status: notificationClaimed(finalized, finalizeError, delivery.id) ? "outcome_unconfirmed" : "finalize_failed" });
+      });
+      results.push({ id: delivery.id, status: finalized ? "outcome_unconfirmed" : "finalize_failed" });
       continue;
     }
     const responseBody = await readBoundedResendJson(response);
     if (!response.ok) {
-      await service.from("notification_deliveries").update({ status: "pending", error_message: resendErrorMessage(responseBody) }).eq("id", delivery.id);
-      results.push({ id: delivery.id, status: "retry" });
+      const finalized = await finalizeDelivery(service, delivery.id, { status: "pending", error_message: resendErrorMessage(responseBody) });
+      results.push({ id: delivery.id, status: finalized ? "retry" : "finalize_failed" });
       continue;
     }
-    await service.from("notification_deliveries").update({ status: "sent", sent_at: new Date().toISOString(), provider: "resend", provider_message_id: resendMessageId(responseBody), error_message: null }).eq("id", delivery.id);
-    results.push({ id: delivery.id, status: "sent" });
+    const acceptance = resendAcceptance(responseBody);
+    if (acceptance.kind === "unconfirmed") {
+      const finalized = await finalizeDelivery(service, delivery.id, { status: "failed", error_message: "Provider acceptance could not be confirmed. Review before retrying to avoid a duplicate." });
+      results.push({ id: delivery.id, status: finalized ? "outcome_unconfirmed" : "finalize_failed" });
+      continue;
+    }
+    const finalized = await finalizeDelivery(service, delivery.id, { status: "sent", sent_at: new Date().toISOString(), provider: "resend", provider_message_id: acceptance.messageId, error_message: null });
+    results.push({ id: delivery.id, status: finalized ? "sent" : "finalize_failed" });
   }
   return NextResponse.json({ processed: results.length, results });
 }

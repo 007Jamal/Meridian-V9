@@ -44,6 +44,11 @@ export function resendMessageId(value: unknown): string | null {
   return typeof id === "string" && id.length > 0 && id.length <= 255 ? id : null;
 }
 
+export function resendAcceptance(value: unknown): { kind: "confirmed"; messageId: string } | { kind: "unconfirmed" } {
+  const messageId = resendMessageId(value);
+  return messageId ? { kind: "confirmed", messageId } : { kind: "unconfirmed" };
+}
+
 export function resendErrorMessage(value: unknown): string {
   if (!value || typeof value !== "object" || Array.isArray(value)) return "Email provider error.";
   const message = (value as Record<string, unknown>).message;
