@@ -1276,6 +1276,10 @@ test("delivery response preparation requires review and confirmation without cha
   assert.equal(await page.getByRole("button",{name:"Send response",exact:true}).isDisabled(),true);
   await page.getByRole("button",{name:"Edit response",exact:true}).click();
   await page.getByRole("radio",{name:"Prepare delivery approval",exact:true}).check();
+  const records=page.getByRole("navigation",{name:"Project records for delivery review",exact:true});
+  assert.equal(await records.getByRole("link",{name:"Milestones and tasks",exact:true}).getAttribute("href"),"/portal/projects/00000000-0000-4000-8000-000000000960#delivery");
+  assert.equal(await records.getByRole("link",{name:"Project updates",exact:true}).getAttribute("href"),"/portal/projects/00000000-0000-4000-8000-000000000960#updates");
+  assert.equal(await records.getByRole("link",{name:"Change request history",exact:true}).getAttribute("href"),"/portal/projects/00000000-0000-4000-8000-000000000960#change-requests");
   await page.getByRole("button",{name:"Review response",exact:true}).click();
   await page.getByRole("alert").filter({hasText:"Confirm that you have reviewed"}).waitFor();
   await page.getByLabel(/I have reviewed the delivery/).check();
@@ -1291,6 +1295,7 @@ test("delivery response preparation requires review and confirmation without cha
   await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000950`);
   await page.getByText("Client-facing task",{exact:true}).waitFor();
   await page.getByRole("heading",{name:"Latest updates",exact:true}).waitFor();
+  assert.equal(await page.locator("#delivery").count(),1);assert.equal(await page.locator("#updates").count(),1);assert.equal(await page.locator("#change-requests").count(),1);
   await page.getByText("The discovery session is complete. We are preparing the first design review.",{exact:true}).waitFor();
   assert.equal(await page.getByText("Internal planning update",{exact:true}).count(),0);
   await page.getByRole("heading",{name:"Your change requests",exact:true}).waitFor();

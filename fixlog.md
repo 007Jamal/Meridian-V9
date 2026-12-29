@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 219 — Link delivery review to project evidence
+
+### BUILD-203 — Give approval preparation direct access to client-visible records
+
+- **Before:** client delivery approval preparation asked clients to confirm scope, deliverables, handoff and open issues, while the project detail page showed those records separately. The review form did not provide direct links, and its wording described the checklist gap without helping the client inspect the available evidence.
+- **Plan:** add stable project-detail anchors and direct links from approval preparation to client-visible milestones/tasks, updates, change-request history and documents. Keep all review actions local and unsent; verify link targets, anchor presence and absence of writes.
+- **Result:** `VERIFIED` locally. All 245 unit tests pass, TypeScript and the optimized production build pass, and the complete 127-case offline browser suite passes. The delivery-review case confirms all four links resolve to the intended project anchors/documents, sends no writes, and leaves completion unchanged. No database or provider operation ran.
+
 ## Phase 218 — Require access boundary review before decision preparation
 
 ### GOV-202 — Confirm requested permission scope and duration
