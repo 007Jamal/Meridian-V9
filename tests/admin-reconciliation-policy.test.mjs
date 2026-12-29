@@ -18,5 +18,7 @@ test("malformed reconciliation identities and timestamps fail closed", () => {
   assert.throws(() => adminReconciliationRecord({ id, payment_id: "bad" }));
   assert.throws(() => adminReconciliationRecord({ id, payment_id: null, reconciliation_status: "pending", created_at: "bad", resolved_at: null }));
   assert.throws(() => adminReconciliationRecord({ id, payment_id: null, reconciliation_status: "matched", created_at: "2026-02-01T00:00:00Z", resolved_at: "yesterday" }));
+  assert.throws(() => adminReconciliationRecord({ id, payment_id: null, reconciliation_status: "matched", created_at: "2026-02-30T00:00:00Z", resolved_at: null }));
+  assert.throws(() => adminReconciliationRecord({ id, payment_id: null, reconciliation_status: "matched", created_at: "2026-02-01T24:00:00Z", resolved_at: null }));
   assert.deepEqual(adminReconciliationRecord({ id, payment_id: null, reconciliation_status: " ", created_at: "2026-02-01T00:00:00.125Z", resolved_at: null }), { id, paymentId: null, status: "Status not recorded", createdAt: "2026-02-01T00:00:00.125Z", resolvedAt: null });
 });
