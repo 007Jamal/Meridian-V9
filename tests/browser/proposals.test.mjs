@@ -862,7 +862,7 @@ test("enquiry provider failures stay visible and missing source enquiries cannot
   await page.getByRole("alert").filter({ hasText: "could not be loaded" }).waitFor();
   assert.equal(await page.getByText("No enquiries match this search.", { exact: true }).count(), 0);
   const status = await page.evaluate(async () => (await fetch("/api/admin/proposals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Missing source", summary: "", scope: "", deliverables: [], exclusions: [], total_amount: null, currency: "NGN", expires_at: null, owner_kind: "client", owner_id: "00000000-0000-4000-8000-000000000002", inquiry_id: "00000000-0000-4000-8000-000000000999" }) })).status);
-  assert.equal(status, 400);
+  assert.equal(status, 410);
 });
 
 test("a client cannot use the Admin proposal endpoint to attach enquiry data", async t => {
@@ -1056,7 +1056,7 @@ test("project workspace sections show separate delivery, team, update and docume
   await page.getByText("Internal planning update",{exact:true}).waitFor();
   await nav.getByRole("link",{name:"Documents",exact:true}).click();
   await page.getByText("Project scope",{exact:true}).waitFor();
-  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000959?tab=delivery`);
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000959?tab=delivery`, { timeout: 30_000 });
   await page.getByRole("alert").filter({hasText:"Delivery plan unavailable"}).waitFor();
 });
 
@@ -2322,7 +2322,7 @@ test("dashboard previews and project pages stay bounded and show independent fai
   assert.equal(await page.getByRole("region", { name: "Your projects" }).getByRole("link").count(), 25);
   await page.getByRole("navigation", { name: "Project pages" }).getByRole("link", { name: "Next", exact: true }).click();
   await page.waitForURL(/page=2/);
-  assert.equal(await page.getByRole("region", { name: "Your projects" }).getByRole("link").count(), 4);
+  assert.equal(await page.getByRole("region", { name: "Your projects" }).getByRole("link").count(), 5);
   await page.goto(`${origin}/portal/projects?page=3`);
   await page.getByRole("alert").filter({ hasText: "Projects unavailable" }).waitFor();
   const other = await authenticatedPage(t, "00000000-0000-4000-8000-000000000004");

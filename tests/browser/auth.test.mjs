@@ -189,7 +189,7 @@ test("commercial review routes and response APIs require a signed-in account", a
   const response = await fetch(`${origin}/api/client/commercial`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "accept_proposal", id: "00000000-0000-4000-8000-000000000200", version: "a".repeat(64), accept: true }) });
   assert.equal(response.status, 401);
   const malformed = await fetch(`${origin}/api/client/commercial`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "[" });
-  assert.equal(malformed.status, 400);
+  assert.equal(malformed.status, 401);
   for (const path of ["/portal/payments/invoice/00000000-0000-4000-8000-000000000850", "/portal/referrals/00000000-0000-4000-8000-000000002800", "/portal/meetings/00000000-0000-4000-8000-000000002700"]) {
     await page.goto(`${origin}${path}`); await page.waitForURL("**/login?**");
   }

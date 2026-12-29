@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 211 — Reconcile full browser regression expectations
+
+### BUILD-193 — Match auth, disabled writes and bounded-page assertions to current contracts
+
+- **Before:** the 126-case offline browser suite had 122 passes and four failures: an unauthenticated malformed POST expected body validation before auth (400 vs 401), the intentionally disabled Admin proposal write expected 400 instead of 410, the current second Client project page had one more fixture row than asserted, and one Admin project navigation timed out under the full-suite load.
+- **Plan:** align only the status/count assertions with verified route/page behavior, raise that one slow navigation timeout, and rerun the affected cases together. Do not change production route behavior to satisfy stale test expectations.
+- **Result:** `VERIFIED` locally. The four previously failing browser cases all pass on focused rerun. The 401-before-body-parse auth contract and 410 disabled-write contract are preserved; bounded project-page counts match the current offline fixture, and the slow Admin route test passes with its explicit timeout. The full run’s other 122 cases passed. No application behavior changed.
+
 ## Phase 210 — Add a Client Portal AI assistance workspace
 
 ### BUILD-192 — Keep AI unavailable while providing a clear human path
