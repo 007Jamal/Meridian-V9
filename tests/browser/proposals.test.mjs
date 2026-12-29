@@ -1626,6 +1626,10 @@ test("Admin finance keeps decimal values exact and separates query failures from
   await page.getByText("Exact amount unavailable", { exact: false }).waitFor();
   await page.getByText("USD 12.50", { exact: false }).waitFor();
   assert.equal(await page.getByText("No records were returned for this section.", { exact: true }).count(), 0);
+  const genericFinanceRead = await page.request.get(`${origin}/api/admin/finance?table=refunds`);
+  assert.equal(genericFinanceRead.status(), 410);
+  const genericFinanceWrite = await page.request.post(`${origin}/api/admin/finance`, { data: { table: "refunds", payload: { status: "approved" } } });
+  assert.equal(genericFinanceWrite.status(), 410);
   assert.deepEqual(writes, []);
 });
 

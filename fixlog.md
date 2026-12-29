@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 165 — Retire generic Admin finance CRUD
+
+### BUILD-147 — Disable unconsumed generic finance reads and writes
+
+- **Before:** `/api/admin/finance` had no in-repository caller but exposed `select("*")` reads and generic create/update/status mutations over invoices, items, expenses, adjustments, refunds and tax records, bypassing the dedicated review/preparation screens' boundaries.
+- **Plan:** return a private/no-store `410` for authenticated Finance Managers and retain `403` for users without `finance.manage`; remove generic database reads and mutations. Keep the scoped read-only registers and workflow-specific implementations unchanged. Verify GET and POST cannot proceed and run TypeScript/build/browser checks. No SQL or live database operation.
+- **Result:** `VERIFIED` locally. Authenticated `finance.manage` GET and POST requests now receive private/no-store `410` responses and cannot reach any table operation; unauthorized requests retain `403`. The generic route has no in-repository callers. Scoped finance screens and APIs were not changed. The focused Admin Finance browser case confirms the retired read/write responses; the production build and all 224 unit tests pass. No finance record, SQL or live database state changed. External callers, if any, are not observable from this repository and would need to move to a purpose-specific verified API.
+
 ## Phase 164 — Make indemnity review questions explicit
 
 ### BUILD-146 — Split indemnification scope and procedure for counsel review
