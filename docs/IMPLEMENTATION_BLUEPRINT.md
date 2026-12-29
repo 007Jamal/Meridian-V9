@@ -8,6 +8,8 @@ Payments and referrals remain required architecture workflows. Client payment hi
 
 Delivery template preparation now includes explicit client acceptance criteria and a project handoff checklist in addition to milestones, starter tasks, role coverage and visibility guidance. Both are validated as bounded, unique line items and appear in the local review. Template storage, approval, version history and application to projects remain disabled pending verified data and transaction contracts; no project or client state changes.
 
+Delivery approval preparation now requires separate local acknowledgements for agreed scope/acceptance criteria, delivered work/files, handoff and open issues/change requests. The route still lacks a project-specific acceptance checklist, so the page says to check agreements, documents and updates and does not imply it can prove completion. Sending and durable client decision recording remain unavailable; the preview changes no project state.
+
 Admin reconciliation records now preserve an actual database `NULL` separately from malformed or missing timestamp values. Non-null dates must parse as a full ISO timestamp; invalid records fail closed instead of appearing to have no resolution date. This is a read-projection guard only and does not verify provider events or resolve a reconciliation item.
 
 Client support detail now has a local follow-up review for open, in-progress, waiting-for-client and escalated cases; resolved, closed, cancelled and unknown states fail closed. Send remains disabled and no conversation message, status change or notification is recorded. This closes the case-scoped UI preparation gap while durable support conversation and delivery workflows remain integration work.

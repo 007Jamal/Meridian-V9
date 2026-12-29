@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 180 — Require a structured client delivery review
+
+### BUILD-162 — Add scope, deliverable, handoff and open-item checks
+
+- **Before:** preparing delivery approval required one general confirmation and notes. The review route does not load project-specific acceptance criteria, handoff records or open issue state, so the single confirmation could overstate what the page had asked the client to inspect.
+- **Plan:** add four explicit local checklist confirmations for agreed scope/criteria, delivered work/files, handoff and open change requests/issues; disclose that project-specific criteria are not displayed; validate all checks before preview; extend unit and browser coverage. Keep submission disabled and make no database or project change.
+- **Result:** `VERIFIED` locally. Unit coverage confirms each approval prerequisite and rejects an unchecked handoff item. The focused offline browser case confirms the four checks block review until all are selected, submission stays disabled, and no POST occurs. TypeScript and production build pass. The page still does not contain project-specific acceptance evidence, and no client decision, SQL, project status or provider state changed.
+
 ## Phase 179 — Add acceptance and handoff criteria to delivery templates
 
 ### BUILD-161 — Prepare client review and closeout checkpoints

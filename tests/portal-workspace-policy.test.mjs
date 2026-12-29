@@ -42,7 +42,9 @@ test("delivery review opens only at the review stage and approval preparation re
   assert.equal(projectReviewContext({id:user,status:"Ready for Client Review",internal_status_explanation:"SECRET"}).canReview,true);
   for(const status of ["planning","completed","payment_issue",null])assert.equal(projectReviewContext({id:user,status}).canReview,false);
   assert.equal(prepareDeliveryResponse({decision:"approve_delivery",note:"",confirmed:false}).ok,false);
-  assert.equal(prepareDeliveryResponse({decision:"approve_delivery",note:"",confirmed:true}).ok,true);
+  assert.equal(prepareDeliveryResponse({decision:"approve_delivery",note:"",confirmed:true}).ok,false);
+  assert.equal(prepareDeliveryResponse({decision:"approve_delivery",note:"",confirmed:true,reviewChecks:{scope:true,deliverables:true,handoff:true,openItems:true}}).ok,true);
+  assert.equal(prepareDeliveryResponse({decision:"approve_delivery",note:"",confirmed:true,reviewChecks:{scope:true,deliverables:true,handoff:false,openItems:true}}).ok,false);
   assert.equal(prepareDeliveryResponse({decision:"request_changes",note:"short",confirmed:false}).ok,false);
   assert.equal(prepareDeliveryResponse({decision:"complete_project",note:"",confirmed:true}).ok,false);
 });

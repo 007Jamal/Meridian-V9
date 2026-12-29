@@ -32,9 +32,10 @@ export function prepareClientRequest(kind:"enquiry"|"support",input:{subject:str
   if(kind==="enquiry"&&!input.consent)return {ok:false as const,error:"Review the privacy policy and terms before preparing your enquiry."};
   return {ok:true as const,draft:{subject,message,business:input.business.trim(),budget:input.budget.trim(),timeline:input.timeline.trim()}};
 }
-export function prepareDeliveryResponse(input:{decision:string;note:string;confirmed:boolean}){
+export function prepareDeliveryResponse(input:{decision:string;note:string;confirmed:boolean;reviewChecks?:{scope:boolean;deliverables:boolean;handoff:boolean;openItems:boolean}}){
   if(!["approve_delivery","request_changes"].includes(input.decision))return {ok:false as const,error:"Choose a response."};
   const note=input.note.trim();if(note.length>5000||(input.decision==="request_changes"&&note.length<10))return {ok:false as const,error:"Describe the requested changes in 10–5,000 characters."};
   if(input.decision==="approve_delivery"&&!input.confirmed)return {ok:false as const,error:"Confirm that you have reviewed the delivery before preparing approval."};
+  if(input.decision==="approve_delivery"&&(!input.reviewChecks||Object.values(input.reviewChecks).some(value=>value!==true)))return {ok:false as const,error:"Review the agreed scope, deliverables, handoff and open items before preparing approval."};
   return {ok:true as const,draft:{decision:input.decision,note}};
 }

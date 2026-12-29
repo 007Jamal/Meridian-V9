@@ -1144,6 +1144,12 @@ test("delivery response preparation requires review and confirmation without cha
   await page.getByRole("alert").filter({hasText:"Confirm that you have reviewed"}).waitFor();
   await page.getByLabel(/I have reviewed the delivery/).check();
   await page.getByRole("button",{name:"Review response",exact:true}).click();
+  await page.getByRole("alert").filter({hasText:"Review the agreed scope, deliverables, handoff and open items"}).waitFor();
+  await page.getByLabel("I reviewed the agreed scope and acceptance criteria").check();
+  await page.getByLabel("I reviewed the delivered work and client-facing files").check();
+  await page.getByLabel("I reviewed the required handoff materials or steps").check();
+  await page.getByLabel("I checked for open change requests or issues").check();
+  await page.getByRole("button",{name:"Review response",exact:true}).click();
   await page.getByRole("heading",{name:"Review your response",exact:true}).waitFor();
   assert.deepEqual(writes,[]);
   await page.goto(`${origin}/portal/projects/00000000-0000-4000-8000-000000000950`);
