@@ -967,10 +967,14 @@ test("PM cover plan is limited to current references and cannot change project a
   await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950?tab=team`);
   await page.getByRole("heading", { name: "Prepare a PM cover plan", exact: true }).waitFor();
   assert.equal(await page.getByLabel("Proposed primary PM").locator("option").count(), 2);
+  await page.getByLabel("Coverage start date").fill("2026-06-10");
+  await page.getByLabel("Coverage end date").fill("2026-06-20");
   await page.getByLabel("Coverage rationale").fill("Keep the recorded PM as primary while confirming future backup separately.");
   await page.getByRole("button", { name: "Review PM cover plan", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "no PM assignment changed" }).waitFor();
   await page.getByText(/employment or contractor engagement, department, project scope and current\/future availability still require verification/i).waitFor();
+  await page.getByText("Approved leave overlaps this period. Confirm coverage directly; this is not an availability decision.", { exact: true }).waitFor();
+  assert.equal((await page.content()).includes("PM-LEAVE-PRIVATE-SECRET"), false);
   assert.equal(await page.getByRole("button", { name: "Save PM assignments unavailable", exact: true }).isDisabled(), true);
   assert.deepEqual(writes, []);
 });

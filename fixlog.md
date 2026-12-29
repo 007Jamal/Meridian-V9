@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 158 — Check PM leave against a proposed cover period
+
+### BUILD-140 — Review planned PM cover dates against approved leave
+
+- **Before:** the Admin Project Team showed approved leave only for the current UTC date. The PM cover preparation had no proposed coverage period, so it could not flag recorded leave during the period under review.
+- **Plan:** read bounded approved leave intervals only for current primary/backup PM references and only when the reviewer has `hr.view`; add required cover start/end dates; review inclusive overlap for the proposed primary and backup with a clear unknown/no-record distinction. Keep possible assignments limited to existing project references and recording disabled. Test overlap boundaries, malformed/foreign dates, unavailable HR data and no writes. Do not claim general availability or change assignments.
+- **Result:** `VERIFIED` locally. The Team tab now loads only approved leave date intervals for current primary/backup PMs under `hr.view`, bounded to 100 records; its existing current-date indicator uses the same bounded evidence. The local cover plan requires an ordered start/end date and reports whether approved leave overlaps each proposed PM's period, with no-overlap explicitly not treated as availability. Private leave type/reason fields are omitted, and save/assignment changes remain unavailable. All 221 unit tests, the production build/TypeScript and the focused browser test pass; browser coverage confirms overlap display, private-reason omission and no writes. No HR/database/RLS, engagement, workload or general availability claim was verified.
+
 ## Phase 157 — Centralize permission decision preparation rules
 
 ### BUILD-139 — Unit-test assigned, pending and non-self decision eligibility
