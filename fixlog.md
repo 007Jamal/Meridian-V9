@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 271 — Refresh the local public-route performance sample
+
+### PERF-254 — Measure the current production build with bounded loopback GETs
+
+- **Before:** `docs/DATABASE_PERFORMANCE.md` only had the first historical local sample, so it did not describe the latest production build.
+- **Plan:** run the existing capped loopback-only smoke tool against a test-owned current production server, sampling the four public routes with 80 GETs at concurrency 4; stop only the process started for this measurement.
+- **Result:** `VERIFIED` locally. All 80 requests returned HTTP 200 in 1.233 seconds (64.87 requests/second); route p95 was 52–107 ms. The test-owned server was stopped. This is not a controlled comparison, browser-rendering benchmark, database/RLS test, staging load test or production capacity result.
+
 ## Phase 270 — Evaluate Bachs as an optional payment provider
 
 ### PAY-253 — Record public integration and commercial requirements

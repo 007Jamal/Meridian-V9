@@ -30,6 +30,8 @@ These are observed filters and sort orders in the current source. They are not p
 
 The first local run completed 80/80 requests with HTTP 200 in 3.175 seconds (25.19 requests/second). Per-route p95 was 276–365 ms. This is a single machine/build smoke baseline; it does not measure browser rendering, authentication, database/RLS, external providers, staging capacity or production traffic.
 
+The latest local run used the current production build on 2026-12-29: 80/80 HTTP 200 in 1.233 seconds (64.87 requests/second) at concurrency 4. Per-route p95 was `/` 87 ms, `/about` 80 ms, `/services` 52 ms and `/portfolio` 107 ms. These measurements are a repeatable local sample, not a controlled regression comparison; they do not establish end-user navigation latency or staging/production capacity.
+
 ## Current boundary
 
 No index migration or production SQL was authored from this inventory. Durable job scheduling, stale-processing recovery, and staging load-test baselines remain open work. The standalone database URL is configured, but the current environment does not include `psql` or a Node PostgreSQL driver; the verified check is limited to zero-row Supabase API reads.
