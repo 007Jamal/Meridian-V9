@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 207 — Preserve an Admin refund recommendation review copy
+
+### BUILD-189 — Export exact local recommendation context without processing
+
+- **Before:** Finance managers could review a reasoned recommendation for a pending refund only in page memory. Leaving or refreshing the page lost the recommendation and its payment/amount context.
+- **Plan:** allow an authorized preparer to download a clearly local-only Markdown copy containing the exact displayed record context, recommendation, rationale and checks required before any later refund. Keep decision recording and provider processing unavailable; verify content and no-write behavior.
+- **Result:** `VERIFIED` locally. Both refund review-copy policy tests pass; the focused Admin refund browser check confirms the named Markdown download, exact record/payment/amount context, draft-only warning and zero writes. TypeScript and the production build pass. No database or provider operation ran.
+
 ## Phase 206 — Show webhook helper and route status separately
 
 ### BUILD-188 — Explain that the tested body cap is not wired to a route

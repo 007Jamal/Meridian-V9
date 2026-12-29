@@ -1900,6 +1900,18 @@ test("Admin refund detail allows local reasoned recommendation only", async t =>
   await page.getByRole("button", { name: "Review recommendation", exact: true }).click();
   await page.getByRole("status").filter({ hasText: "No approval, decline, provider call" }).waitFor();
   assert.equal(await page.getByRole("button", { name: "Record decision unavailable", exact: true }).isDisabled(), true);
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download local review copy", exact: true }).click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "refund-recommendation-00000000-0000-4000-8000-000000000883.md");
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const reviewCopy = Buffer.concat(chunks).toString("utf8");
+  assert.match(reviewCopy, /Status: local preparation only/);
+  assert.match(reviewCopy, /NGN 2,500\.00/);
+  assert.match(reviewCopy, /The payment evidence needs a duplicate-charge review/);
+  assert.match(reviewCopy, /not a recorded decision, provider instruction, refund confirmation/);
   assert.deepEqual(writes, []);
 
   const clientPage = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
