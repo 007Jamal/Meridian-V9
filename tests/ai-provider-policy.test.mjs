@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AiProviderError, aiContextAllowed, evaluateAiUsage, prepareAiUsagePolicy, providerCredentialReady, readBoundedJson, tokenCount, validMessages } from "../lib/ai/provider-core.ts";
+import { AiProviderError, aiContextAllowed, aiUsagePolicyPreparationMarkdown, evaluateAiUsage, prepareAiUsagePolicy, providerCredentialReady, readBoundedJson, tokenCount, validMessages } from "../lib/ai/provider-core.ts";
 
 test("AI input validation enforces role, message count, per-message and total bounds", () => {
   assert.equal(validMessages([{ role: "user", content: " hello " }]), true);
@@ -112,6 +112,19 @@ test("AI usage policy preparation normalizes provider currency and converts bala
     ok: true,
     policy: { currency: "NGN", userDailyTokenLimit: 1000, conversationTokenLimit: 4000, warningBalanceMinor: 5000, criticalBalanceMinor: 1000, balanceMaxAgeMs: 900_000 },
   });
+});
+
+test("AI usage policy review copy keeps proposed limits unapproved and discloses minor units", () => {
+  const result = prepareAiUsagePolicy({ currency: "ngn", userDailyTokenLimit: "5000", conversationTokenLimit: "2000", warningBalanceMinor: "100", criticalBalanceMinor: "50", balanceMaxAgeMinutes: "15" });
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const markdown = aiUsagePolicyPreparationMarkdown(result.policy);
+  assert.match(markdown, /Status: unapproved local preparation/);
+  assert.match(markdown, /Daily token limit per user: 5000/);
+  assert.match(markdown, /Warning balance threshold: 100 NGN minor units/);
+  assert.match(markdown, /Maximum balance evidence age: 15 minutes/);
+  assert.match(markdown, /not evidence of provider balance, usage, cost, health or acceptance/);
+  assert.match(markdown, /Confirm the provider's balance denomination and currency exponent/);
 });
 
 test("AI usage policy preparation rejects invalid currency, fractional limits and reversed thresholds", () => {

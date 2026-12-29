@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 209 — Preserve an AI usage-policy review copy
+
+### BUILD-191 — Export proposed usage controls without applying them
+
+- **Before:** Admin could review proposed token limits, balance thresholds and evidence age, but leaving the page discarded the values and made offline owner review harder.
+- **Plan:** add a local Markdown export with exact proposed values and explicit unapproved/unverified wording; test the unit artifact and browser download, preserving disabled save and zero provider/database calls.
+- **Result:** `VERIFIED` locally. All 15 AI policy tests pass; the focused Admin browser case confirms the named Markdown download, proposed threshold values, unapproved/unapplied wording and zero mutation requests. TypeScript and production build pass. No provider or database operation ran.
+
 ## Phase 208 — Align incident owner inputs with the privacy notice
 
 ### BUILD-190 — Collect incident roles without personal names

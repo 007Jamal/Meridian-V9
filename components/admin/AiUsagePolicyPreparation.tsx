@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { prepareAiUsagePolicy, type AiUsagePolicyDraft } from "@/lib/ai/provider-core";
+import { aiUsagePolicyPreparationMarkdown, prepareAiUsagePolicy, type AiUsagePolicyDraft } from "@/lib/ai/provider-core";
 
 const field = "mt-2 block w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-navy outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 const empty = { currency: "", userDailyTokenLimit: "", conversationTokenLimit: "", warningBalanceMinor: "", criticalBalanceMinor: "", balanceMaxAgeMinutes: "" };
@@ -19,6 +19,16 @@ export default function AiUsagePolicyPreparation() {
     setPolicy(result.policy);
   }
 
+  function downloadReviewCopy() {
+    if (!policy) return;
+    const url = URL.createObjectURL(new Blob([aiUsagePolicyPreparationMarkdown(policy)], { type: "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `meridian-ai-usage-policy-${policy.currency.toLowerCase()}.md`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   return <section className="rounded-2xl border border-line bg-white p-5 sm:p-7" aria-labelledby="ai-policy-preparation-heading">
     <h2 id="ai-policy-preparation-heading" className="font-serif text-2xl text-navy">Prepare usage limits</h2>
     <p className="mt-3 text-sm leading-7 text-gray">Enter proposed limits for review. These values remain in this page only; no policy is stored, no balance is queried, and AI stays disabled. Currency and balance units must match the provider’s verified balance response.</p>
@@ -32,8 +42,7 @@ export default function AiUsagePolicyPreparation() {
         <div><dt className="text-xs text-gray">Critical balance cutoff</dt><dd className="mt-1 font-semibold">{policy.criticalBalanceMinor.toLocaleString()} {policy.currency} minor units</dd></div>
         <div><dt className="text-xs text-gray">Maximum evidence age</dt><dd className="mt-1 font-semibold">{policy.balanceMaxAgeMs / 60_000} minutes</dd></div>
       </dl>
-      <button type="button" onClick={() => setPolicy(null)} className="mt-5 rounded-xl border border-line px-4 py-3 text-sm font-semibold">Edit proposed limits</button>
-      <button type="button" disabled className="ml-3 mt-5 rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white opacity-50">Save unavailable</button>
+      <div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={() => setPolicy(null)} className="rounded-xl border border-line px-4 py-3 text-sm font-semibold">Edit proposed limits</button><button type="button" onClick={downloadReviewCopy} className="rounded-xl border border-line px-4 py-3 text-sm font-semibold">Download unapproved policy review</button><button type="button" disabled className="rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white opacity-50">Save unavailable</button></div>
     </> : <form onSubmit={review} className="mt-5 space-y-5">
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="grid gap-5 sm:grid-cols-2">

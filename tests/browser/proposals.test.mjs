@@ -394,6 +394,17 @@ test("AI usage policy preparation validates and reviews locally without sending 
   await page.getByRole("status").filter({ hasText: "no settings changed and no AI request can use this draft" }).waitFor();
   assert.equal(await page.getByText("NGN", { exact: true }).count(), 1);
   assert.equal(await page.getByRole("button", { name: "Save unavailable" }).isDisabled(), true);
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download unapproved policy review", exact: true }).click();
+  const download = await downloadPromise;
+  assert.equal(download.suggestedFilename(), "meridian-ai-usage-policy-ngn.md");
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const reviewCopy = Buffer.concat(chunks).toString("utf8");
+  assert.match(reviewCopy, /unapproved local preparation/);
+  assert.match(reviewCopy, /Warning balance threshold: 100 NGN minor units/);
+  assert.match(reviewCopy, /not saved or enforced/);
   assert.deepEqual(mutations, []);
 });
 

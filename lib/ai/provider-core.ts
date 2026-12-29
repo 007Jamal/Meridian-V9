@@ -151,6 +151,25 @@ export function prepareAiUsagePolicy(inputValue: unknown): { ok: true; policy: A
   return { ok: true, policy: { currency, userDailyTokenLimit: values.userDailyTokenLimit, conversationTokenLimit: values.conversationTokenLimit, warningBalanceMinor: values.warningBalanceMinor, criticalBalanceMinor: values.criticalBalanceMinor, balanceMaxAgeMs: values.balanceMaxAgeMinutes * 60_000 } };
 }
 
+/** Local review artifact only; this does not persist or apply AI controls. */
+export function aiUsagePolicyPreparationMarkdown(policy: AiUsagePolicyDraft) {
+  return [
+    "# AI usage policy proposal",
+    "",
+    "**Status: unapproved local preparation.** This proposal is not saved or enforced. It is not evidence of provider balance, usage, cost, health or acceptance.",
+    "",
+    `- Provider balance currency: ${policy.currency}`,
+    `- Daily token limit per user: ${policy.userDailyTokenLimit}`,
+    `- Token limit per conversation: ${policy.conversationTokenLimit}`,
+    `- Warning balance threshold: ${policy.warningBalanceMinor} ${policy.currency} minor units`,
+    `- Critical balance cutoff: ${policy.criticalBalanceMinor} ${policy.currency} minor units`,
+    `- Maximum balance evidence age: ${policy.balanceMaxAgeMs / 60_000} minutes`,
+    "",
+    "Confirm the provider's balance denomination and currency exponent before use. Limits, thresholds and manual-disable behavior require authorized review, persistence, audit and staging acceptance before any AI request can use them.",
+    "",
+  ].join("\n");
+}
+
 export type AiContextAudience = "public" | "client" | "internal";
 export type AiContextActor = {
   profileId: string | null;
