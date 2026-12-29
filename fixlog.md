@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 236 — Apply the approved Meridian identity
+
+### BRAND-219 — Replace temporary marks with the approved M logo
+
+- **Before:** the public header and footer used a gradient app tile and serif wordmark; the Portal used a separate outlined M. The approved visual concept is a bold navy M, a cobalt triangular accent, a sans-serif Meridian wordmark and spaced Solutions label.
+- **Plan:** create the approved mark as responsive vector artwork, use the same lockup across public and Portal surfaces with contrast-aware color, and add a matching browser icon. Do not add logo exploration boards to the repository.
+- **Result:** `VERIFIED`. Shared public and Portal logo components and the SVG browser icon are in place. `npm run typecheck` and `npm run build` pass; the optimized build generated all 140 static pages. No draft image board is tracked.
+
 ## Phase 235 — Wait for streamed Admin communications rows
 
 ### TEST-218 — Count conversation and channel records after streaming
