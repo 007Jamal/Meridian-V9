@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 270 — Evaluate Bachs as an optional payment provider
+
+### PAY-253 — Record public integration and commercial requirements
+
+- **Before:** Bachs had been raised as a possible Paystack alternative, but provider compatibility, webhook behavior, settlement and pricing had not been checked against public documentation.
+- **Plan:** review Bachs' public product, payment method, fee, supported-business, webhook and refund documentation; record verified claims, limits and the sandbox acceptance boundary without creating credentials or wiring live checkout.
+- **Result:** `VERIFIED` as public-document research only. Bachs documents an API sandbox, Nigerian payment methods and NGN settlement, signed raw-body webhooks, asynchronous refunds and the relevant business categories; published fees vary by method. Account-specific eligibility, live capability, rates, SLA and sandbox acceptance are unverified. Recommendation and sources are in `docs/PAYMENT_PROVIDER_EVALUATION.md`. No provider or database changes were made.
+
 ## Phase 269 — Add a safe Admin notification delivery queue view
 
 ### QUEUE-252 — Show bounded delivery status without provider secrets

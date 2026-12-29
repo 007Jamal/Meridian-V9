@@ -1,0 +1,39 @@
+# Payment provider evaluation: Paystack and Bachs
+
+Reviewed against public provider pages on 2026-12-29. This is a product and integration assessment, not a merchant approval, legal opinion or live sandbox verification.
+
+## Recommendation
+
+Treat Bachs as a plausible optional provider alongside Paystack, rather than replacing Paystack or silently routing every customer to a new provider. Meridian's online software and professional services appear to fit Bachs' published supported-business categories. Bachs publishes Nigerian payment methods and NGN settlement support, a sandbox, hosted checkout, signed webhooks, refunds and payout APIs. Those features address the core shape of Meridian's invoice payment flow.
+
+Keep Paystack as the existing first provider while the optional Bachs adapter is evaluated. Offer a provider choice only when that provider is enabled for Meridian's verified merchant account and supports the invoice currency/payment corridor. Do not treat Bachs' public feature or pricing pages as proof that a specific Meridian account can use every method or settlement currency.
+
+## Public facts checked
+
+- Bachs describes its product as payments and billing infrastructure with REST APIs and a sandbox; its docs distinguish sandbox (`sandbox-api.bachs.io`) from production (`api.bachs.io`) and sandbox keys from live keys.
+- Its public materials list Nigerian bank transfer, virtual account and card pricing, and its homepage advertises African settlement including NGN, GHS, KES and ZAR. The pricing page currently lists no setup or monthly fees, but provider fees vary by method and corridor. Confirm account-specific rates and settlement details before showing fees or selecting a provider.
+- Bachs' webhook docs identify `collection.succeeded` as the payment success event and say to verify the `X-Bachs-Signature` against the exact raw request body. Docs describe retrying failed deliveries up to five times and recommend durably storing the event, returning 2xx promptly, and doing slower processing asynchronously.
+- Refunds are asynchronous in Bachs' docs and report results through `refund.*` webhook events. A refund request is not proof that money has returned.
+- Bachs lists software/SaaS, digital products, e-commerce and online services among its supported business categories, but account verification and method availability still apply.
+
+## Integration rules
+
+Use a provider adapter boundary, but keep provider-specific event verification and immutable references separate. A shared payment attempt must retain its provider, exact amount/currency, invoice and milestone scope, status, and unique provider reference. Bachs accepts decimal-string amounts while Paystack's existing policy uses exact minor units; convert only through a currency-exponent-aware server policy, never through a floating-point browser value.
+
+For each provider, build checkout from an authorized invoice balance, verify an exact raw-body webhook signature, persist/deduplicate the provider event, compare amount/currency/reference to the prepared attempt, and settle invoice/milestone/receipt/outbox state atomically. Keep refunds and reconciliation as separately linked events. A browser redirect is not payment evidence. Replaying a provider event must not create a second settlement, receipt or referral commission.
+
+## Remaining due diligence
+
+- Confirm Bachs account verification and eligibility for Meridian Solutions, its exact local payment methods, settlement schedule, settlement accounts, fees, reserve/negative-balance rules, support path and dispute treatment.
+- Confirm with a Bachs sandbox account that checkout, raw-body signature verification, repeated delivery, underpayment, failed payment, refund success/failure and payout states behave as documented.
+- Compare those results against the Paystack sandbox and validate the shared invoice, receipt, refund, referral and reconciliation ledger in isolated staging.
+- Keep production keys, webhooks, live charges and payouts off until account ownership, policies, schema/RLS, operator controls and sandbox acceptance are verified.
+
+## Sources
+
+- [Bachs public pricing](https://bachs.io/pricing)
+- [Bachs supported business categories](https://docs.bachs.io/for-you/supported-businesses)
+- [Bachs payment method support](https://docs.bachs.io/guides/payments/payment-method-support)
+- [Bachs webhook setup and verification](https://docs.bachs.io/guides/webhooks/overview)
+- [Bachs refund guide](https://docs.bachs.io/guides/refunds)
+- [Bachs documentation index](https://docs.bachs.io/llms.txt)
