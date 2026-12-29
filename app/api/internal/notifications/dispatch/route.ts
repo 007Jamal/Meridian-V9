@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
 import { notificationClaimed } from "@/lib/notification-dispatch-policy";
+import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit } from "@/lib/notification-dispatch-request";
+import { readBoundedJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 
@@ -16,8 +18,10 @@ function authorized(request: Request) {
 
 export async function POST(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-  const body = await request.json().catch(() => ({})) as Record<string, unknown>;
-  const limit = Math.min(Math.max(Number(body.limit || 25), 1), 100);
+  const parsed = await readBoundedJson(request, MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES);
+  if (!parsed.ok) return NextResponse.json({ error: "Invalid dispatch request." }, { status: parsed.status });
+  const limit = parseNotificationDispatchLimit(parsed.value);
+  if (limit === null) return NextResponse.json({ error: "Dispatch limit must be a whole number from 1 to 100." }, { status: 400 });
   const service = createServiceClient();
   const { data: deliveries, error } = await service
     .from("notification_deliveries")

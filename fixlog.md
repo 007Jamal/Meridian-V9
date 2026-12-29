@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 249 — Bound internal notification dispatch requests
+
+### SEC-232 — Strictly validate the privileged dispatch batch limit
+
+- **Before:** the secret-protected notification dispatcher parsed an unbounded JSON body and coerced `limit` through `Number`, allowing malformed values to reach a privileged queue query.
+- **Plan:** cap the JSON body at 1 KiB, accept an omitted limit as the existing default of 25, and accept an explicit limit only as a safe integer from 1 through 100. Reject malformed payloads before creating a service client or querying the queue.
+- **Result:** `VERIFIED` locally. Focused dispatch parser and bounded request-body tests pass, and TypeScript passes. This does not verify a live scheduled invocation or change notification delivery/retry behavior.
+
 ## Phase 248 — Reject invalid or over-limit enquiry fields
 
 ### SEC-231 — Validate recognized public enquiry fields without silent truncation
