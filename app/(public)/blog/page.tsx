@@ -51,26 +51,19 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const result = await getPublishedPosts(window.start, window.queryEnd);
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-24">
-      <Link href="/" className="mb-8 inline-flex text-sm font-semibold text-accent hover:underline">← Back to home</Link>
-      <div className="mx-auto mb-14 max-w-[640px] text-center">
-        <p className="mb-3.5 flex items-center justify-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">
-          <span className="inline-block h-px w-4 bg-accent" /> Blog
-        </p>
-        <h1 className="font-serif text-[38px] leading-[1.15] text-navy">
-          Notes on building <em className="italic text-accent">software that works.</em>
-        </h1>
-        <p className="mt-3.5 text-[16.5px] text-gray">
-          Thoughts on shipping software, working with agencies, and building for small businesses and founders.
-        </p>
-      </div>
+    <div className="public-page-shell">
+      <section className="public-page-hero"><div className="public-page-hero-inner blog-hero-inner">
+        <div><p className="public-eyebrow"><span /> Meridian journal</p><h1 className="public-page-title">Notes on building <em>software that works.</em></h1><p className="public-page-lede">Thoughts on shipping software, working with agencies, and building for small businesses and founders.</p></div>
+        <div className="blog-side-card"><span>Ideas for the work ahead</span><p>Practical perspectives on products, technology and working well together.</p></div>
+      </div></section>
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
 
       {result === null ? (
         <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-7 text-navy">Published articles are temporarily unavailable. Please try again shortly.</div>
       ) : result.posts.length ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {result.posts.map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}`} className="group overflow-hidden rounded-card border border-line bg-white transition hover:-translate-y-1 hover:shadow-[0_20px_40px_-18px_rgba(20,43,79,0.22)]">
+            <Link key={post.slug} href={`/blog/${post.slug}`} className="public-blog-card group overflow-hidden rounded-[19px] border border-line bg-white transition hover:shadow-[0_20px_40px_-18px_rgba(20,43,79,0.22)]">
               {post.cover_image_url ? (
                 <Image
                   src={post.cover_image_url}
@@ -103,7 +96,8 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
           <p className="relative z-10 text-[15px] font-medium text-gray">No posts published yet. Check back soon.</p>
         </div>
       )}
-      {result !== null && (page > 1 || result.hasMore) && <nav aria-label="Blog pages" className="mt-10 flex items-center justify-between gap-4"><div>{page > 1 ? <Link href={page === 2 ? "/blog" : `/blog?page=${page - 1}`} className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-navy">← Newer articles</Link> : <span/>}</div><span className="text-sm text-gray">Page {page}</span><div>{result.hasMore ? <Link href={`/blog?page=${page + 1}`} className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-navy">Older articles →</Link> : <span/>}</div></nav>}
+      {result !== null && (page > 1 || result.hasMore) && <nav aria-label="Blog pages" className="mt-10 flex items-center justify-between gap-4"><div>{page > 1 ? <Link href={page === 2 ? "/blog" : `/blog?page=${page - 1}`} className="public-outline-link rounded-full border px-5 py-3 text-sm font-semibold">← Newer articles</Link> : <span/>}</div><span className="text-sm text-gray">Page {page}</span><div>{result.hasMore ? <Link href={`/blog?page=${page + 1}`} className="public-outline-link rounded-full border px-5 py-3 text-sm font-semibold">Older articles →</Link> : <span/>}</div></nav>}
     </section>
+    </div>
   );
 }

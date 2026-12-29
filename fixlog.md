@@ -2456,4 +2456,10 @@ These are the "before you write a migration" artifacts requested in the revised 
   For this session a throwaway `.env.local` (gitignored) was used to let the build run.
 - **Result:** `APPLIED` (documentation). Build verified with placeholder env — see below.
 
+### FIX-025 — Public site and Portal needed a coherent premium redesign
+
+- **Before:** The public pages used inconsistent layouts and did not present the agreed static sample-site previews in responsive device views. Portal navigation also lacked the approved premium visual treatment.
+- **Change:** Applied the approved Meridian M identity and a shared warm-neutral, navy and cobalt visual system across the homepage and key public pages. Added three clearly labelled, static ecommerce, church/community and film-discovery concept previews in laptop and phone frames below the homepage hero. Refined public navigation and the responsive Portal shell while preserving existing routes and authorization behavior. The mockups remain visual concepts, not interactive demos or claimed client projects.
+- **Result:** `APPLIED`. `npm run build` succeeded; desktop and mobile light-theme screenshots were inspected; route response checks passed for the changed public pages. No database or provider operations were run. The redesign still needs the user's visual review, especially the concept directions, before it can be marked approved/complete.
+
 ---

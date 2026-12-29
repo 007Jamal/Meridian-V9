@@ -5,9 +5,16 @@ import { createPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = createPageMetadata("/assistant");
 
 export default function PublicAssistantPage() {
-  return <section className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
-    <header className="max-w-3xl"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Meridian assistance</p><h1 className="mt-3 font-serif text-4xl leading-tight text-navy sm:text-5xl">Get help finding your next step</h1><p className="mt-5 text-base leading-7 text-gray">AI assistance is not connected yet. No prompt or private account information is sent to a model from this page.</p></header>
-    <section className="mt-8 max-w-3xl rounded-2xl border border-amber-300 bg-amber-50 p-5 sm:p-7" aria-labelledby="public-ai-unavailable"><h2 id="public-ai-unavailable" className="font-serif text-2xl text-navy">AI responses are unavailable</h2><p className="mt-3 text-sm leading-7 text-gray">Meridian is preparing approved public knowledge, context limits, usage controls and human escalation before enabling responses. You can browse current information below or contact the team.</p></section>
-    <div className="mt-8 grid max-w-4xl gap-4 sm:grid-cols-2"><article className="rounded-2xl border border-line bg-white p-6"><h2 className="font-serif text-2xl text-navy">Browse current information</h2><p className="mt-3 text-sm leading-7 text-gray">Review published answers and services while AI assistance is being prepared.</p><div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold text-accent"><Link href="/faq">Frequently asked questions</Link><Link href="/services">Our services</Link></div></article><article className="rounded-2xl border border-line bg-white p-6"><h2 className="font-serif text-2xl text-navy">Talk to Meridian</h2><p className="mt-3 text-sm leading-7 text-gray">Share your project with the team or request a consultation.</p><div className="mt-5 flex flex-wrap gap-4 text-sm font-semibold text-accent"><Link href="/contact">Contact Meridian</Link><Link href="/consultation">Request a consultation</Link></div></article></div>
-  </section>;
+  return (
+    <div className="public-page-shell">
+      <section className="public-page-hero"><div className="public-page-hero-inner assistant-hero-inner">
+        <div><p className="public-eyebrow"><span /> Meridian assistance</p><h1 className="public-page-title">A clearer next step <em>starts here.</em></h1><p className="public-page-lede">Browse current information, or speak with our team. We’re preparing AI assistance with approved public knowledge and clear human support.</p></div>
+        <div className="assistant-status-card"><span className="assistant-status-dot" /><div><p>AI assistance</p><strong>Being prepared</strong></div><span className="assistant-status-rule" /></div>
+      </div></section>
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+        <div className="assistant-unavailable rounded-[20px] border p-5 sm:p-7"><p className="public-eyebrow">Service status</p><h2 className="mt-3 font-serif text-2xl text-navy">AI responses are not connected yet.</h2><p className="mt-2 max-w-3xl text-sm leading-7 text-gray">No prompt or private account information is sent to a model from this page. We’re preparing approved public knowledge, context limits, usage controls and human escalation before enabling responses.</p></div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2"><article className="assistant-link-card"><span className="assistant-card-index">01 / Find information</span><h2>Browse current information</h2><p>Read published answers and review the services we currently offer.</p><div><Link href="/faq">Frequently asked questions <span aria-hidden="true">→</span></Link><Link href="/services">Our services <span aria-hidden="true">→</span></Link></div></article><article className="assistant-link-card"><span className="assistant-card-index">02 / Speak to a person</span><h2>Talk to Meridian</h2><p>Share your project or prepare a consultation request with our team.</p><div><Link href="/contact">Contact Meridian <span aria-hidden="true">→</span></Link><Link href="/consultation">Request a consultation <span aria-hidden="true">→</span></Link></div></article></div>
+      </section>
+    </div>
+  );
 }
