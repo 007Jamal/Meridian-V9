@@ -6,10 +6,17 @@ import { parseLimit, parseOffset } from "@/lib/admin-query";
 
 export const runtime = "nodejs";
 
+async function rejectUnverifiedGenericResource(resource: string, write: boolean) {
+  const auth = await requireResource(resource, write);
+  if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ error: "Finance records require a verified dedicated workflow." }, { status: 410, headers: { "Cache-Control": "private, no-store" } });
+}
+
 export async function GET(request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
   const config = getResource(resource);
   if (!config) return NextResponse.json({ error: "Unknown resource." }, { status: 404 });
+  if (config.genericEndpoint === false) return rejectUnverifiedGenericResource(resource, false);
   const auth = await requireResource(resource);
   if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   const url = new URL(request.url);
@@ -23,6 +30,7 @@ export async function GET(request: Request, context: { params: Promise<{ resourc
 export async function POST(request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
   const config = getResource(resource);
+  if (config?.genericEndpoint === false) return rejectUnverifiedGenericResource(resource, true);
   if (!config?.writable) return NextResponse.json({ error: "Resource is not writable." }, { status: 403 });
   const auth = await requireResource(resource, true);
   if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
@@ -36,6 +44,7 @@ export async function POST(request: Request, context: { params: Promise<{ resour
 export async function PATCH(request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
   const config = getResource(resource);
+  if (config?.genericEndpoint === false) return rejectUnverifiedGenericResource(resource, true);
   if (!config?.writable) return NextResponse.json({ error: "Resource is not writable." }, { status: 403 });
   const auth = await requireResource(resource, true);
   if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
@@ -51,6 +60,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ resou
 export async function DELETE(request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
   const config = getResource(resource);
+  if (config?.genericEndpoint === false) return rejectUnverifiedGenericResource(resource, true);
   if (!config?.writable || !config.deletable) return NextResponse.json({ error: "Resource deletion is not permitted." }, { status: 403 });
   const auth = await requireResource(resource, true);
   if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });

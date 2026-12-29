@@ -1626,11 +1626,21 @@ test("Admin finance keeps decimal values exact and separates query failures from
   await page.getByText("Exact amount unavailable", { exact: false }).waitFor();
   await page.getByText("USD 12.50", { exact: false }).waitFor();
   assert.equal(await page.getByText("No records were returned for this section.", { exact: true }).count(), 0);
+  assert.deepEqual(writes, []);
   const genericFinanceRead = await page.request.get(`${origin}/api/admin/finance?table=refunds`);
   assert.equal(genericFinanceRead.status(), 410);
   const genericFinanceWrite = await page.request.post(`${origin}/api/admin/finance`, { data: { table: "refunds", payload: { status: "approved" } } });
   assert.equal(genericFinanceWrite.status(), 410);
-  assert.deepEqual(writes, []);
+  for (const resource of ["finance", "refunds", "expenses", "adjustments", "taxRecords"]) {
+    assert.equal((await page.request.get(`${origin}/api/admin/resources/${resource}`)).status(), 410);
+    assert.equal((await page.request.post(`${origin}/api/admin/resources/${resource}`, { data: { status: "approved" } })).status(), 410);
+    assert.equal((await page.request.patch(`${origin}/api/admin/resources/${resource}?id=00000000-0000-4000-8000-000000000001`, { data: { status: "approved" } })).status(), 410);
+    assert.equal((await page.request.delete(`${origin}/api/admin/resources/${resource}?id=00000000-0000-4000-8000-000000000001`)).status(), 410);
+  }
+  for (const table of ["invoices", "expenses", "financial_adjustments", "refunds"]) {
+    const response = await page.request.post(`${origin}/api/admin/workflows`, { data: { table, id: "00000000-0000-4000-8000-000000000001", status: "approved" } });
+    assert.equal(response.status(), 410);
+  }
 });
 
 test("Admin payment register shows recorded data and processing gaps without settlement or writes", async t => {

@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 168 — Gate generic Admin finance operations
+
+### BUILD-150 — Close generic resource and state-transition finance paths
+
+- **Before:** the retired `/api/admin/finance` path was blocked, but `/api/admin/resources/[resource]` still accepted Finance resource names and supported broad reads and writes, and `/api/admin/workflows` accepted finance table names for state transitions. These paths could bypass the structure-first Finance preparation screens.
+- **Plan:** require the corresponding Finance permission, then return private/no-store `410` for generic finance resource reads/writes/deletes and finance workflow transitions before any database operation. Leave non-finance routes and dedicated Finance read screens unchanged. Add offline browser coverage for all generic resource verbs and four workflow tables; no SQL or provider requests.
+- **Result:** `VERIFIED` locally. Finance resource names are marked unavailable through generic operations. Authorized requests receive `410` and unauthorized requests remain permission-gated. The focused Admin Finance browser test covers GET/POST/PATCH/DELETE across all five Finance resource names and workflow POSTs for invoices, expenses, adjustments and refunds; all return `410` without a table operation. TypeScript, production build and all 226 unit tests pass. No database, SQL, payment or provider operation was performed; direct Supabase access policies remain unverified.
+
 ## Phase 167 — Narrow Admin invoice detail reads
 
 ### BUILD-149 — Render validated exact invoice line items

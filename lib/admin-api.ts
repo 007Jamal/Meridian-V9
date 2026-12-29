@@ -1,6 +1,6 @@
 import { requireAdminAccess } from "@/lib/admin-core";
 
-const RESOURCES: Record<string, { table: string; permission: string; writePermission?: string; writable: boolean; deletePermission?: string; deletable?: boolean }> = {
+const RESOURCES: Record<string, { table: string; permission: string; writePermission?: string; writable: boolean; deletePermission?: string; deletable?: boolean; genericEndpoint?: boolean }> = {
   inquiries: { table: "inquiries", permission: "crm.view", writePermission: "crm.manage", writable: true, deletable: false },
   projects: { table: "projects", permission: "projects.view", writePermission: "projects.manage", writable: true, deletable: false },
   milestones: { table: "milestones", permission: "projects.view", writePermission: "projects.manage", writable: true, deletable: false },
@@ -27,11 +27,11 @@ const RESOURCES: Record<string, { table: string; permission: string; writePermis
   announcements: { table: "announcements", permission: "content.view", writePermission: "content.manage", writable: true },
   seo: { table: "seo_metadata", permission: "content.view", writePermission: "content.manage", writable: true },
   redirects: { table: "seo_redirects", permission: "content.view", writePermission: "content.manage", writable: true },
-  finance: { table: "payments", permission: "finance.view", writable: false, deletable: false },
-  refunds: { table: "refunds", permission: "finance.view", writePermission: "finance.manage", writable: true },
-  expenses: { table: "expenses", permission: "finance.view", writePermission: "finance.manage", writable: true },
-  adjustments: { table: "financial_adjustments", permission: "finance.view", writePermission: "finance.manage", writable: true },
-  taxRecords: { table: "tax_records", permission: "finance.view", writePermission: "finance.manage", writable: true },
+  finance: { table: "payments", permission: "finance.view", writable: false, deletable: false, genericEndpoint: false },
+  refunds: { table: "refunds", permission: "finance.view", writePermission: "finance.manage", writable: true, genericEndpoint: false },
+  expenses: { table: "expenses", permission: "finance.view", writePermission: "finance.manage", writable: true, genericEndpoint: false },
+  adjustments: { table: "financial_adjustments", permission: "finance.view", writePermission: "finance.manage", writable: true, genericEndpoint: false },
+  taxRecords: { table: "tax_records", permission: "finance.view", writePermission: "finance.manage", writable: true, genericEndpoint: false },
 };
 
 export function getResource(name: string) { return Object.hasOwn(RESOURCES, name) ? RESOURCES[name] : undefined; }

@@ -240,6 +240,8 @@ The original checkout and its available Git history contained no matching fix lo
 
 ## Confirmed source gaps and architecture conflicts
 
+Structure-first finance boundary update: generic `/api/admin/resources/[resource]` access to payments, refunds, expenses, adjustments and tax records, plus generic `/api/admin/workflows` transitions for invoices, expenses, adjustments and refunds, now return authorization-aware private/no-store `410` responses before database operations. Dedicated screens remain read-only or locally preparatory. This is only an application-layer safeguard: direct Supabase grants/RLS, exact ledger behavior, Paystack checkout/webhook settlement/refunds/reconciliation, and referral attribution/commission/payout remain unverified and incomplete.
+
 These are static findings. Whether database constraints or deployed functions mitigate a path is unverified.
 
 | ID | Evidence and impact | Required resolution |
