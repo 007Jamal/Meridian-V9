@@ -26,41 +26,40 @@ export default async function ProjectWorkspace({params,searchParams}:{params:Pro
   if(!result.data)notFound();const project=result.data;
   let content:React.ReactNode;
   if(tab==="delivery"){
-    const [milestones,tasks]=await Promise.all([
+    const [milestones,tasks,memberResult]=await Promise.all([
       access.supabase.from("milestones").select("id,title,status,client_visible,due_date").eq("project_id",id).order("order_index").range(0,100),
       access.supabase.from("project_tasks").select("id,title,status,visibility,due_date,assigned_to").eq("project_id",id).order("order_index").range(0,100),
+      access.canManage?access.supabase.from("project_members").select("profile_id").eq("project_id",id).is("left_at",null).order("joined_at").range(0,50):Promise.resolve(null),
     ]);
     const taskRows=tasks.data??[];
-    const assignedValues=taskRows.map(task=>task.assigned_to).filter(value=>value!==null&&value!==undefined);
+    const assignedValues=taskRows.slice(0,100).map(task=>task.assigned_to).filter(value=>value!==null&&value!==undefined);
     const assignedIds=[...new Set(assignedValues.filter(isUuid))];
-    let taskAssigneeNames=new Map<string,string>();
+    const memberProfileValues=(memberResult?.data??[]).map(member=>member.profile_id);
+    const memberProfileIds=[...new Set(memberProfileValues.filter(isUuid))];
+    let assignmentAvailable=Boolean(access.canManage&&memberResult&&!memberResult.error&&(memberResult.data?.length??0)<=50&&memberProfileValues.every(isUuid));
+    const allProfileIds=[...new Set([...assignedIds,...(assignmentAvailable?memberProfileIds:[])])];
+    const people=allProfileIds.length?await access.supabase.from("profiles").select("id,full_name").in("id",allProfileIds).limit(allProfileIds.length):{data:[],error:null};
+    const names=new Map((people.data??[]).filter(person=>typeof person.full_name==="string"&&person.full_name.trim()).map(person=>[person.id,person.full_name.trim()]));
+    const taskAssigneeNames=new Map(assignedIds.filter(profileId=>names.has(profileId)).map(profileId=>[profileId,names.get(profileId)!]));
     let taskAssigneesUnavailable=assignedValues.some(value=>!isUuid(value));
-    if(assignedIds.length){
-      const people=await access.supabase.from("profiles").select("id,full_name").in("id",assignedIds).limit(100);
-      if(people.error||people.data?.length!==assignedIds.length) taskAssigneesUnavailable=true;
-      else taskAssigneeNames=new Map((people.data??[]).filter(person=>typeof person.full_name==="string"&&person.full_name.trim()).map(person=>[person.id,person.full_name.trim()]));
-      if(assignedIds.some(profileId=>!taskAssigneeNames.has(profileId))) taskAssigneesUnavailable=true;
-    }
+    if(assignedIds.some(profileId=>!taskAssigneeNames.has(profileId))||people.error) taskAssigneesUnavailable=true;
     const taskAssigneeLabel=(value:unknown)=>value===null?"Unassigned":typeof value==="string"&&isUuid(value)?taskAssigneeNames.get(value)||"Assignee unavailable":"Assignment unavailable";
-    const memberResult=access.canManage?await access.supabase.from("project_members").select("profile_id").eq("project_id",id).is("left_at",null).order("joined_at").range(0,50):null;
     let assignees:Array<{id:string;label:string}>=[];
-    let assignmentAvailable=true;
-    if(access.canManage&&memberResult){
-      const profileIds=[...new Set((memberResult.data??[]).map(member=>member.profile_id).filter(isUuid))];
-      if(memberResult.error||(memberResult.data?.length??0)>50||(memberResult.data??[]).some(member=>!isUuid(member.profile_id))) assignmentAvailable=false;
-      else if(profileIds.length){
-        const people=await access.supabase.from("profiles").select("id,full_name").in("id",profileIds).limit(50);
-        if(people.error||people.data?.length!==profileIds.length||(people.data??[]).some(person=>typeof person.full_name!=="string"||!person.full_name.trim())) assignmentAvailable=false;
-        else assignees=(people.data??[]).map(person=>({id:person.id,label:person.full_name.trim()}));
-      }
-    }
+    if(assignmentAvailable&&memberProfileIds.some(profileId=>!names.has(profileId))) assignmentAvailable=false;
+    if(assignmentAvailable) assignees=memberProfileIds.map(profileId=>({id:profileId,label:names.get(profileId)!}));
     content=milestones.error||tasks.error?<WorkspaceState error title="Delivery plan unavailable" description="Milestones and tasks could not be loaded completely. Please try again later."/>:<><div className="grid gap-6 xl:grid-cols-2">{[{title:"Milestones",rows:milestones.data??[]},{title:"Tasks",rows:taskRows}].map(group=><section key={group.title} className="rounded-2xl border border-line bg-white p-6"><h2 className="font-serif text-2xl">{group.title}</h2><p className="mt-2 text-xs text-gray">Up to 100 records are shown.</p>{group.title==="Tasks"&&taskAssigneesUnavailable&&<p role="alert" className="mt-3 text-xs leading-5 text-gray">Some task assignee names could not be verified. Raw account identifiers are hidden.</p>}{group.rows.length?<div className="mt-4 divide-y divide-line">{group.rows.slice(0,100).map(row=><article key={row.id} className="py-4"><div className="flex flex-wrap justify-between gap-3"><h3 className="text-sm font-semibold">{row.title}</h3><StatusBadge status={String(row.status).replaceAll("_"," ")}/></div><p className="mt-2 text-xs text-gray">Due {workspaceDate(row.due_date)} · {"client_visible"in row?(row.client_visible?"Client visible":"Internal"):String(row.visibility||"Visibility not recorded")}{group.title==="Tasks"&&"assigned_to"in row&&<> · Assignee: {taskAssigneeLabel(row.assigned_to)}</>}</p></article>)}</div>:<p className="mt-4 text-sm text-gray">No {group.title.toLowerCase()} are available for this project.</p>}</section>)}</div>{access.canManage&&<ProjectTaskPreparation milestones={(milestones.data??[]).map(row=>({id:row.id,title:row.title}))} assignees={assignees} assignmentAvailable={assignmentAvailable}/>}</>;
   }else if(tab==="team"){
-    const members=await access.supabase.from("project_members").select("id,profile_id,membership_type,is_primary,joined_at").eq("project_id",id).is("left_at",null).order("joined_at").limit(51);
+    const pmIds=[...new Set([project.primary_pm_id,project.backup_pm_id].filter(isUuid))];
+    const [members,hrAccess]=await Promise.all([
+      access.supabase.from("project_members").select("id,profile_id,membership_type,is_primary,joined_at").eq("project_id",id).is("left_at",null).order("joined_at").limit(51),
+      pmIds.length?requireAdminAccess("hr.view"):Promise.resolve(null),
+    ]);
     const ids=[...new Set([project.primary_pm_id,project.backup_pm_id,project.lead_id,...(members.data??[]).map(member=>member.profile_id)].filter(isUuid))];
-    const people=ids.length?await access.supabase.from("profiles").select("id,full_name").in("id",ids).limit(100):{data:[],error:null};
-    const pmIds=[...new Set([project.primary_pm_id,project.backup_pm_id].filter(isUuid))];const today=new Date().toISOString().slice(0,10);const hrAccess=pmIds.length?await requireAdminAccess("hr.view"):null;
-    const leaveResult=hrAccess?.allowed&&pmIds.length?await hrAccess.supabase.from("leave_records").select("profile_id,start_date,end_date,status").in("profile_id",pmIds).eq("status","approved").order("start_date",{ascending:true}).limit(101):null;
+    const today=new Date().toISOString().slice(0,10);
+    const [people,leaveResult]=await Promise.all([
+      ids.length?access.supabase.from("profiles").select("id,full_name").in("id",ids).limit(100):Promise.resolve({data:[],error:null}),
+      hrAccess?.allowed&&pmIds.length?hrAccess.supabase.from("leave_records").select("profile_id,start_date,end_date,status").in("profile_id",pmIds).eq("status","approved").order("start_date",{ascending:true}).limit(101):Promise.resolve(null),
+    ]);
     let pmAvailability:Map<string,{state:"unassigned"|"approved_leave_recorded"|"no_approved_leave_record_found"}>=new Map();let availabilityUnavailable=false;let pmLeaveRecords:Array<{profile_id:string;start_date:string;end_date:string;status:string}>=[];
     if(hrAccess?.allowed&&leaveResult){if(leaveResult.error||(leaveResult.data?.length??0)>100)availabilityUnavailable=true;else try{pmLeaveRecords=(leaveResult.data??[]).map(row=>({profile_id:row.profile_id,start_date:row.start_date,end_date:row.end_date,status:row.status}));for(const profileId of pmIds)pmAvailability.set(profileId,adminProjectPmAvailability(profileId,pmLeaveRecords.filter(row=>row.profile_id===profileId),today));}catch{availabilityUnavailable=true;pmLeaveRecords=[];}}
     const names=new Map((people.data??[]).map(person=>[person.id,person.full_name]));

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 226 — Batch Admin project workspace reads
+
+### PERF-210 — Reduce serial project roster lookups
+
+- **Before:** the delivery tab loaded milestones/tasks, task assignee names, the active project roster and roster names in four serial stages. The Team tab loaded members, display names, HR permission and approved leave in four serial stages after project authorization.
+- **Plan:** keep the project authorization check first, then load independent delivery/team prerequisites in parallel and resolve the displayed task/member profile names with one bounded query. Preserve profile-ID omission, HR gating, leave evidence semantics and existing unavailable states.
+- **Result:** `VERIFIED` locally. TypeScript and the optimized production build pass, all 245 unit tests pass, and the three focused project browser regressions confirm project tabs, unresolved assignee-ID hiding and PM cover behavior. Delivery now uses one bounded profile-name request for visible task assignees and active project members; Team member names and approved leave load in parallel after their access checks. No SQL or live database operation ran.
+
 ## Phase 225 — Keep slow navigation work off the first render
 
 ### PERF-209 — Stream loading states and defer the Portal badge count
