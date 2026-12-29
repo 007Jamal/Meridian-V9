@@ -94,6 +94,8 @@ Active non-client accounts can now prepare a permission request with a key, glob
 
 The public enquiry wizard now validates the required name and email before advancing from its first step, and it surfaces safe server error messages after a failed submission. Focused offline browser coverage checks missing name, malformed email, correction, forward navigation and no premature write. Durable delivery recovery and legal-version evidence remain open.
 
+The public contact route now reads JSON with a 16 KiB UTF-8 streaming cap and returns 413 before Turnstile or database work when a declared or observed body exceeds the limit. Unit coverage checks chunk cancellation, malformed input and multibyte decoding; focused offline browser coverage checks the oversized request is rejected without outbound verification traffic. This does not establish edge/proxy request limits or live contact persistence and delivery.
+
 After the contact API confirms a saved enquiry, the success panel now says “received” and shows the returned UUID reference when valid. It no longer implies outbound email delivery or promises a response window. A mocked offline browser check covers the completion state and reference; the real database insert and notification outcome remain unverified here.
 
 HR lifecycle preparation now defaults an `active` employee or contractor engagement to its active review checkpoints. Other or unrecognized recorded statuses require an explicit stage selection before checklist preparation. Focused browser coverage verifies the active default, the unknown-status guard and no-write behavior; full employment/engagement state mapping and persisted lifecycle evidence remain open.

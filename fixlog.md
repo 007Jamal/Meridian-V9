@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 196 — Bound public enquiry request bodies
+
+### BUILD-178 — Stream and cap contact JSON before external work
+
+- **Before:** The public contact route called `request.json()` before trimming its individually bounded fields. An oversized request could therefore be buffered and parsed before Turnstile or rate-limit checks.
+- **Plan:** read JSON in bounded streaming chunks with a 16 KiB UTF-8 ceiling, reject oversized declared or observed bodies with HTTP 413, and test malformed bodies plus the route's no-external-work rejection path.
+- **Result:** `VERIFIED` locally. Three unit cases pass for valid UTF-8 JSON, chunked overflow cancellation, oversized declared length, malformed JSON and invalid UTF-8. Production build and the focused offline browser route test pass; the route returns 413 before outbound verification requests. This does not verify real Turnstile, Supabase rate limiting, enquiry persistence or email delivery.
+
 ## Phase 195 — Bound Paystack verifier input
 
 ### BUILD-177 — Reject oversized signed webhook payloads

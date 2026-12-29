@@ -103,6 +103,21 @@ test("contact success confirms the saved enquiry and shows its returned referenc
   assert.deepEqual(writes, ["POST"]);
 });
 
+test("public contact route rejects oversized JSON before human verification or database work", async t => {
+  const page = await authenticatedPage(t);
+  const externalRequests = [];
+  page.on("request", request => {
+    if (new URL(request.url()).hostname !== "127.0.0.1") externalRequests.push(request.url());
+  });
+  const response = await page.request.post(`${origin}/api/contact`, {
+    headers: { "content-type": "application/json" },
+    data: JSON.stringify({ name: "Amina Yusuf", email: "amina@example.com", more: "x".repeat(17 * 1024) }),
+  });
+  assert.equal(response.status(), 413);
+  assert.match((await response.json()).error, /too large/i);
+  assert.deepEqual(externalRequests, []);
+});
+
 test("public consultation request reviews guest details without booking or sending", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

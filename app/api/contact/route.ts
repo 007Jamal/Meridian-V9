@@ -2,6 +2,9 @@ import { after, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { contactInquiryInsert, hasDraftNoticeAcknowledgement } from "@/lib/contact-notice-policy";
+import { readBoundedJson } from "@/lib/request-body";
+
+const MAX_REQUEST_BYTES = 16 * 1024;
 
 const MAX_LENGTHS = {
   name: 120,
@@ -44,7 +47,9 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const parsed = await readBoundedJson(request, MAX_REQUEST_BYTES);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.status === 413 ? "This enquiry is too large. Please shorten it and try again." : "Invalid request." }, { status: parsed.status });
+    const body = parsed.value && typeof parsed.value === "object" && !Array.isArray(parsed.value) ? parsed.value as Record<string, unknown> : {};
     const name = clean(body.name, MAX_LENGTHS.name);
     const email = clean(body.email, MAX_LENGTHS.email).toLowerCase();
     const business = clean(body.business, MAX_LENGTHS.business);
