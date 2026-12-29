@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 242 — Convert invoice amounts exactly for provider requests
+
+### PAY-225 — Add a safe decimal-to-minor-unit policy
+
+- **Before:** the checkout path has no exact policy for converting decimal invoice values into the integer minor units expected by Paystack. Floating-point conversion could round a charge amount or conceal excess invoice precision.
+- **Plan:** accept only canonical decimal strings, an uppercase currency code and an explicit configured fraction scale; use integer arithmetic, reject non-zero precision beyond the currency scale and reject values outside JavaScript's safe integer range. Keep invoice lookup, provider initialization and settlement disconnected while SQL/provider work remains deferred.
+- **Result:** `VERIFIED` locally. Focused payment amount and Paystack webhook policy tests pass (10 tests); `npx tsc --noEmit` and `git diff --check` pass. This policy does not select currency rules, read or mutate invoices, initialize a provider transaction, or establish payment settlement. No SQL or live provider calls were made.
+
 ## Phase 241 — Preserve concept preview contrast across themes
 
 ### DESIGN-224 — Keep static device screens in their intended light palette
