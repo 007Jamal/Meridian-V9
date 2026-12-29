@@ -5,13 +5,13 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
-## Phase 231 — Wait for Portal document and project rows
+## Phase 233 — Parallelize Portal project detail reads
 
-### TEST-216 — Avoid counting list rows before streamed data arrives
+### PERF-216 — Run independent project reads concurrently
 
-- **Before:** a full browser rerun found two list assertions that immediately counted Shared Documents and Portal project rows after navigation. The streamed pages sometimes reached the loading shell before their records, producing a transient zero; focused local checks confirm the records appear afterward.
-- **Plan:** wait for the first record link in each list before asserting the existing page-size and pagination behavior.
-- **Result:** `VERIFIED` locally. Focused Shared Documents and Portal project dashboard/list checks pass (2/2). No application behavior changed. The full browser workflow for this test synchronization is pending.
+- **Before:** after the project account/scope check, the detail loader waited for milestones and dependent tasks, then fetched client-visible updates and change requests serially. These last two reads do not depend on the task result, so the page paid for avoidable round trips.
+- **Plan:** start the bounded milestone, client-visible update, and change-request queries together after project authorization. Keep task loading dependent on the verified milestone IDs and preserve the independent safe projections and error states.
+- **Result:** `VERIFIED` locally. The focused Portal project-detail browser regression and TypeScript check pass. The production build passed immediately before this small read-scheduling change; the full GitHub workflow for this increment is pending. No SQL, data policy, scope, or write behavior changed.
 
 ## Phase 232 — Assert intent prefetch without assuming request count
 
@@ -19,7 +19,15 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** GitHub browser run 52505803409 failed because one hover produced two RSC requests for `/portal/projects`, while the test required exactly one. The no-request-before-hover check passed; the failure was the exact request count.
 - **Plan:** assert that the target route is prefetched after hover without assuming Next.js emits exactly one RSC request. Keep the pre-hover zero-request assertion.
-- **Result:** `VERIFIED` locally. The focused Playwright check passes with zero target requests before hover and target requests after hover. Full GitHub workflow for this correction is pending.
+- **Result:** `VERIFIED` locally. The focused Playwright check passes with zero target requests before hover and target requests after hover. Full GitHub workflow passed in run 52507799959. Staging latency and prefetch request counts still need production-like measurement.
+
+## Phase 231 — Wait for Portal document and project rows
+
+### TEST-216 — Avoid counting list rows before streamed data arrives
+
+- **Before:** a full browser rerun found two list assertions that immediately counted Shared Documents and Portal project rows after navigation. The streamed pages sometimes reached the loading shell before their records, producing a transient zero; focused local checks confirm the records appear afterward.
+- **Plan:** wait for the first record link in each list before asserting the existing page-size and pagination behavior.
+- **Result:** `VERIFIED`. Focused Shared Documents and Portal project dashboard/list checks pass (2/2). No application behavior changed. Full GitHub workflow 52507799959 passes browser, foundation and database jobs.
 
 ## Phase 230 — Prefetch large workspace menus on intent
 
@@ -27,7 +35,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** the Admin and Portal sidebars contain dozens of workspace links. Default Next.js link behavior can prefetch route shells as those links enter the viewport, even when the user does not open those workspaces. That adds background requests to authenticated navigation.
 - **Plan:** render sidebar links with viewport prefetch disabled, and use a shared accessible link that prefetches on pointer entry or keyboard focus. Preserve native link behavior and check that a target is not prefetched before intent but is warmed on hover.
-- **Result:** `VERIFIED` locally. TypeScript, the optimized production build, all 245 unit tests, and the focused pointer-intent browser check pass. The browser check confirms zero `/portal/projects` prefetches before intent and a target prefetch after hover; it does not assume a fixed RSC request count. Full GitHub CI for this increment is pending. Staging latency and prefetch request counts still need production-like measurement.
+- **Result:** `VERIFIED`. TypeScript, the optimized production build, all 245 unit tests, the focused pointer-intent browser check, and full GitHub workflow 52507799959 pass. The browser check confirms zero `/portal/projects` prefetches before intent and a target prefetch after hover; it does not assume a fixed RSC request count. Staging latency and prefetch request counts still need production-like measurement.
 
 ## Phase 229 — Wait for streamed records in browser checks
 

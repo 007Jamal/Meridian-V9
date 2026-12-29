@@ -95,9 +95,18 @@ export async function getPortalProject(id: string) {
     if (!project) return { ok: false as const, status: 404 };
     if (!portalOwnsRecord(project, scope, "client_id")) throw new Error("Project scope mismatch");
 
-    const milestoneResult = await access.supabase.from("milestones")
-      .select("id,project_id,title,client_facing_title,description,status,due_date,order_index")
-      .eq("project_id", id).eq("client_visible", true).order("order_index", { ascending: true }).order("id").range(0, 100);
+    const [milestoneResult, updateResult, changeRequestResult] = await Promise.all([
+      access.supabase.from("milestones")
+        .select("id,project_id,title,client_facing_title,description,status,due_date,order_index")
+        .eq("project_id", id).eq("client_visible", true).order("order_index", { ascending: true }).order("id").range(0, 100),
+      access.supabase.from("project_updates")
+        .select("id,project_id,title,body,visibility,created_at")
+        .eq("project_id", id).in("visibility", ["client", "public", "client_visible"])
+        .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(25),
+      access.supabase.from("change_requests")
+        .select("id,project_id,title,description,client_facing_message,status,created_at")
+        .eq("project_id", id).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(25),
+    ]);
     let deliveryAvailable = !milestoneResult.error && (milestoneResult.data?.length ?? 0) <= 100;
     const milestones = deliveryAvailable ? (milestoneResult.data ?? []) as MilestoneRow[] : [];
     if (milestones.some(milestone => milestone.project_id !== id)) throw new Error("Milestone scope mismatch");
@@ -114,10 +123,6 @@ export async function getPortalProject(id: string) {
     }
     if (tasks.some(task => task.project_id !== id || !milestoneIds.includes(task.milestone_id) || !["client", "public", "client_visible"].includes(String(task.visibility).toLowerCase()))) throw new Error("Task visibility mismatch");
 
-    const updateResult = await access.supabase.from("project_updates")
-      .select("id,project_id,title,body,visibility,created_at")
-      .eq("project_id", id).in("visibility", ["client", "public", "client_visible"])
-      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(25);
     let updatesAvailable = !updateResult.error && Array.isArray(updateResult.data) && updateResult.data.length <= 25;
     let updates: PortalProjectUpdate[] = [];
     if (updatesAvailable) {
@@ -125,9 +130,6 @@ export async function getPortalProject(id: string) {
       catch { updatesAvailable = false; updates = []; }
     }
 
-    const changeRequestResult = await access.supabase.from("change_requests")
-      .select("id,project_id,title,description,client_facing_message,status,created_at")
-      .eq("project_id", id).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(25);
     let changeRequestsAvailable = !changeRequestResult.error && Array.isArray(changeRequestResult.data) && changeRequestResult.data.length <= 25;
     let changeRequests: PortalProjectChangeRequest[] = [];
     if (changeRequestsAvailable) {
