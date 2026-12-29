@@ -11,7 +11,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** the new provider client accepted its secret only as a function argument, but Next.js had no explicit module boundary preventing a future Client Component from importing it.
 - **Plan:** add Next.js's `server-only` marker to the client, declare the marker package, and run Node unit tests with the React server condition so the marker resolves safely in tests.
-- **Result:** `VERIFIED`. The full Node unit suite passes (257 tests) and TypeScript passes. The marker package is now a production dependency, and the client cannot be imported from a Client Component during Next.js bundling. No provider request or credential use occurred.
+- **Result:** `VERIFIED`. The full Node unit suite passes (257 tests), TypeScript passes and `npm run build` compiles successfully with all 141 static pages generated. The marker package is now a production dependency, and the client cannot be imported from a Client Component during Next.js bundling. No provider request or credential use occurred.
 
 ## Phase 244 — Add a bounded Paystack server client
 
