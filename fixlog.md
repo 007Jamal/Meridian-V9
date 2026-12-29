@@ -11,7 +11,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** the full GitHub browser run found that the notification list, People directory and HR employee register occasionally had zero links immediately after `page.goto()`. These routes now stream their loading shell before the records; the test counted before the page data resolved. The records appeared when the same checks were run after waiting for the first link.
 - **Plan:** wait for the first row link before checking page counts on each affected list. Keep the expected bounded count and subsequent pagination/detail assertions unchanged.
-- **Result:** `VERIFIED` locally. Focused notification and People/HR browser checks pass (2/2). The complete GitHub browser suite needs a rerun after this test synchronization change. No application access logic or production behavior changed.
+- **Result:** `VERIFIED`. Focused notification and People/HR browser checks pass (2/2), and the full GitHub run 52503150069 passes browser, foundation and database jobs. No application access logic or production behavior changed.
 
 ## Phase 228 — Batch multi-permission Admin access checks
 
@@ -49,7 +49,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** there were no route loading boundaries, Admin layout and page could independently verify the same identity, and the Client Portal awaited an exact unread-notification count before returning every page.
 - **Plan:** add root/Admin/Portal loading feedback; move the Portal count behind a private, no-store endpoint requested after the shell mounts. Preserve notification counts and permission checks. Delay the count in an isolated browser fixture and verify the Portal destination is available while that request remains pending.
-- **Result:** `NEEDS-RECHECK` for the full suite. TypeScript and the optimized production build pass. The focused browser case delays the scoped count for 15 seconds and confirms the payment page heading is available while the badge request remains pending, then confirms the badge appears when the count resolves. The count is refreshed after each Portal route change, remains scoped to the signed-in profile and is not cached. Admin caching was removed and tracked in Phase 227. No SQL or provider operation ran; actual production latency still needs a staged measurement.
+- **Result:** `VERIFIED` in the full GitHub workflow and focused local checks. The delayed badge test confirms the page heading is available while the count request remains pending, then the badge appears when the count resolves. The count is refreshed after each Portal route change, remains scoped to the signed-in profile and is not cached. Admin caching was removed and tracked in Phase 227. No SQL or provider operation ran; actual production latency still needs a staged measurement.
 
 ## Phase 224 — Hide unneeded referrer identity from finance-only review
 
