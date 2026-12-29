@@ -2080,8 +2080,9 @@ test("leave register shows bounded dates without HR reasons or approval controls
   await page.goto(`${origin}/admin/hr/leave`);
   await page.getByRole("heading",{name:"Leave records",exact:true}).waitFor();
   const rows=page.getByRole("region",{name:"Leave records records"});
-  assert.equal(await rows.getByRole("link").count(),2);
-  await page.getByRole("link",{name:/annual/}).click();
+  assert.equal(await rows.getByRole("link").count(),3);
+  await page.getByRole("link",{name:/annual.*Operations Reader/}).click();
+  await page.waitForURL(/\/admin\/hr\/leave\/[0-9a-f-]+$/i);
   await page.getByRole("heading",{name:"annual",exact:true}).waitFor();
   assert.ok(await page.getByText("Operations Reader",{exact:true}).count()>=1);
   await page.getByText("2026-06-10",{exact:true}).waitFor();
@@ -2147,7 +2148,7 @@ test("resource audience and department checks distinguish contractors from staff
   assert.equal(await page.getByRole("region",{name:"Resource Center records"}).getByRole("link").count(),25);
   const html=await page.content();for(const secret of ["FOUNDER-RESOURCE-SECRET","DRAFT-RESOURCE-SECRET","OTHER-DEPARTMENT-RESOURCE-SECRET","UNMAPPED-AUDIENCE-RESOURCE-SECRET"])assert.equal(html.includes(secret),false);
   await page.getByRole("navigation",{name:"Resource Center pages"}).getByRole("link",{name:"Next",exact:true}).click();await page.waitForURL(/page=2/);
-  assert.equal(await page.getByRole("region",{name:"Resource Center records"}).getByRole("link").count(),3);
+  assert.equal(await page.getByRole("region",{name:"Resource Center records"}).getByRole("link").count(),4);
   await page.goto(`${origin}/admin/resources/new`);await page.getByRole("heading",{name:"Permission required",exact:true}).waitFor();
   const contractor=await authenticatedPage(t,"00000000-0000-4000-8000-000000000005");
   await contractor.goto(`${origin}/admin/resources`);

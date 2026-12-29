@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 170 — Refresh vulnerable dependencies
+
+### BUILD-152 — Patch current audit findings without a major upgrade
+
+- **Before:** a fresh npm audit reported the pinned Next.js 16.3.8 affected by multiple current advisories, including a critical severity finding, plus moderate advisories in `postcss-selector-parser` and `semver`.
+- **Plan:** update Next.js to the audit's fixed 16.5.3 release while preserving an exact version pin, apply non-major transitive fixes, then check the audit, unit tests, TypeScript, production build and focused browser coverage. Do not force a major update.
+- **Result:** `VERIFIED` locally. `package.json` and `package-lock.json` pin Next.js 16.5.3 exactly; npm audit reports zero vulnerabilities, including the two moderate transitive findings. The 226 unit tests, clean TypeScript check and production build pass. The full 113-case browser run initially passed 111 cases and exposed two stale fixture cardinality/navigation assertions; after correcting the expected three leave records, four second-page resources and waiting for the detail URL, both focused cases pass. Thus all 113 browser cases passed across the full and focused runs. No application records, SQL or environment settings changed.
+
 ## Phase 169 — Reconcile role evidence in implementation docs
 
 ### BUILD-151 — Remove stale live-role and helper divergence claims
