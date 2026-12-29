@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {portalOwnerFilter,portalOwnsRecord,projectEnquiry,projectSupportCase,clientProjectUpdate,supportFollowUpAllowed,prepareSupportFollowUp,projectReviewContext,publicOrganization,prepareClientRequest,prepareDeliveryResponse,portalPage} from "../lib/portal-workspace-policy.ts";
+import {portalOwnerFilter,portalOwnsRecord,projectEnquiry,projectSupportCase,clientProjectUpdate,clientProjectChangeRequest,supportFollowUpAllowed,prepareSupportFollowUp,projectReviewContext,publicOrganization,prepareClientRequest,prepareDeliveryResponse,portalPage} from "../lib/portal-workspace-policy.ts";
 const user="00000000-0000-4000-8000-000000000002",org="00000000-0000-4000-8000-000000001100";
 const scope={userId:user,organizations:[org]};
 test("client ownership requires the authenticated subject or current organization membership, never an email match",()=>{
@@ -27,6 +27,14 @@ test("project update projection is project-scoped, client-visible and bounded",(
   assert.throws(()=>clientProjectUpdate({...update,visibility:"internal"},org));
   assert.throws(()=>clientProjectUpdate({...update,body:""},org));
   assert.equal(JSON.stringify(clientProjectUpdate(update,org)).includes("PRIVATE-SECRET"),false);
+});
+test("project change request projection keeps only client-safe details for its project",()=>{
+  const request={id:user,project_id:org,title:"  Add report  ",description:"  Add a reporting screen and downloadable summary.  ",client_facing_message:"The request is under review.",status:"under_review",created_at:"2030-06-14T10:00:00.000Z",internal_notes:"PRIVATE-CHANGE-SECRET",cost_impact:"9007199254740999.99"};
+  const result=clientProjectChangeRequest(request,org);
+  assert.deepEqual(result,{id:user,title:"Add report",description:"Add a reporting screen and downloadable summary.",clientMessage:"The request is under review.",status:"Under review",createdAt:request.created_at});
+  assert.equal(JSON.stringify(result).includes("PRIVATE-CHANGE-SECRET"),false);
+  assert.throws(()=>clientProjectChangeRequest({...request,project_id:user},org));
+  assert.throws(()=>clientProjectChangeRequest({...request,description:""},org));
 });
 test("support follow-up preparation is bounded and only open states allow a reply draft",()=>{
   for(const status of ["open","in progress","waiting_for_client","waiting on client","escalated"])assert.equal(supportFollowUpAllowed(status),true);

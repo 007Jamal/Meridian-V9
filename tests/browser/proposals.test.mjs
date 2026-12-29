@@ -1157,6 +1157,12 @@ test("delivery response preparation requires review and confirmation without cha
   await page.getByRole("heading",{name:"Latest updates",exact:true}).waitFor();
   await page.getByText("The discovery session is complete. We are preparing the first design review.",{exact:true}).waitFor();
   assert.equal(await page.getByText("Internal planning update",{exact:true}).count(),0);
+  await page.getByRole("heading",{name:"Your change requests",exact:true}).waitFor();
+  await page.getByRole("heading",{name:"Add reporting screen",exact:true}).waitFor();
+  await page.getByText("Under review",{exact:true}).waitFor();
+  await page.getByText("Meridian is reviewing the scope, cost and timing for this request.",{exact:true}).waitFor();
+  assert.equal((await page.content()).includes("CHANGE-PRIVATE-SECRET"),false);
+  assert.equal((await page.content()).includes("9007199254740999.99"),false);
   const html=await page.content();assert.equal(html.includes("UNCLASSIFIED-TASK-SECRET"),false);assert.equal(await page.getByText("Prepare wireframes",{exact:true}).count(),0);
 });
 

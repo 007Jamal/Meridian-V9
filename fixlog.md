@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 184 — Show scoped project change request history
+
+### BUILD-166 — Add a client-safe change order register to project detail
+
+- **Before:** clients could prepare a change request, but the project overview did not show earlier requests or a recorded client-facing response. Clients lacked a clear view of whether Meridian had received or was reviewing a requested change.
+- **Plan:** read at most 25 records by verified project ID; validate ownership, required client-safe fields, status and date; project an allowlisted status and explicitly client-facing message while omitting internal notes, actors and raw cost values. Add policy/browser coverage and explain that a request is not an approval or project change. Do not add writes or SQL.
+- **Result:** `VERIFIED` locally. Nine portal policy tests pass, including rejection of another project and omission of internal notes/raw cost. The focused browser case displays the request status and recorded client-facing response while excluding those private fields. TypeScript, production build and `git diff --check` pass. No database or project state changed; deployed change_requests schema and RLS remain unverified.
+
 ## Phase 183 — Keep project conversation links scoped
 
 ### BUILD-165 — Filter the client inbox to its linked project

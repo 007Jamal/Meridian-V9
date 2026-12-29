@@ -1,5 +1,5 @@
 import { getClientOrganizationIds, getPortalAccess } from "@/lib/portal-access";
-import { clientProjectUpdate, portalOwnerFilter, portalOwnsRecord } from "@/lib/portal-workspace-policy";
+import { clientProjectChangeRequest, clientProjectUpdate, portalOwnerFilter, portalOwnsRecord } from "@/lib/portal-workspace-policy";
 import { projectPreview } from "@/lib/portal-overview-policy";
 export { loadClientInvoices as getPortalInvoices, loadClientInvoice as getPortalInvoice } from "@/lib/client-invoice-data";
 
@@ -38,6 +38,7 @@ export type PortalTask = {
 };
 
 export type PortalProjectUpdate = { id:string; title:string; body:string; createdAt:string };
+export type PortalProjectChangeRequest = { id:string; title:string; description:string; clientMessage:string|null; status:string; createdAt:string };
 
 function completedStatus(status: string) {
   return ["completed", "done"].includes(status.toLowerCase());
@@ -124,6 +125,16 @@ export async function getPortalProject(id: string) {
       catch { updatesAvailable = false; updates = []; }
     }
 
+    const changeRequestResult = await access.supabase.from("change_requests")
+      .select("id,project_id,title,description,client_facing_message,status,created_at")
+      .eq("project_id", id).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(25);
+    let changeRequestsAvailable = !changeRequestResult.error && Array.isArray(changeRequestResult.data) && changeRequestResult.data.length <= 25;
+    let changeRequests: PortalProjectChangeRequest[] = [];
+    if (changeRequestsAvailable) {
+      try { changeRequests = (changeRequestResult.data ?? []).map(row => clientProjectChangeRequest(row, id)); }
+      catch { changeRequestsAvailable = false; changeRequests = []; }
+    }
+
     const tasksByMilestone = new Map<string, PortalTask[]>();
     for (const task of tasks) {
       const clientTitle = task.client_facing_title?.trim();
@@ -155,6 +166,8 @@ export async function getPortalProject(id: string) {
       deliveryAvailable,
       updates,
       updatesAvailable,
+      changeRequests,
+      changeRequestsAvailable,
     } };
   } catch {
     return { ok: false as const, status: 503 };
