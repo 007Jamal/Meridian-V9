@@ -13,6 +13,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Plan:** remove the stale downgrade helper, document the current exact 16.5.3 pin and the safe future upgrade checks, align the blueprint and add a regression test that the manifest, lockfile and README agree.
 - **Result:** `VERIFIED`. `npm test` passes all 286 tests, including the new exact-version regression test; `npm run typecheck` passes; and `git diff --check` is clean. No dependency files or app runtime code changed in this increment.
 
+## Phase 277 — Repair stale browser acceptance fixtures
+
+### QA-260 — Make preference failure and mobile navigation checks deterministic
+
+- **Before:** the full production browser suite built successfully but passed 132/134 cases. The preference error case used a fixture account that returned a valid preference row, and the mobile Admin navigation check matched duplicate responsive navigation summaries.
+- **Plan:** use an offline fixture account whose preference query returns a deliberate provider error; scope the mobile click to the first (mobile-visible) navigation summary. Do not change runtime behavior.
+- **Result:** `VERIFIED`. Both previously failing browser cases pass with the corrected fixtures/locator. The full suite’s other 132 cases passed before this correction; the production build had succeeded. No runtime behavior changed.
+
 ## Phase 275 — Extend the local public-route load sample
 
 ### PERF-258 — Exercise the capped route smoke tool at concurrency 10

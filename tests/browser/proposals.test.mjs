@@ -1464,7 +1464,7 @@ test("account details and preferences prepare changes without changing saved val
 });
 
 test("unavailable preference reads do not render an editable default or report success", async t => {
-  const page = await authenticatedPage(t);
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000005");
   await page.goto(`${origin}/portal/profile/preferences`);
   await page.getByRole("alert").filter({ hasText: "Preferences unavailable" }).waitFor();
   assert.equal(await page.getByLabel("Email updates", { exact: true }).count(), 0);
@@ -2716,7 +2716,7 @@ test("a client cannot enter internal people, HR, resource or communication works
 
 test("mobile internal navigation and current resource review remain usable without horizontal overflow",async t=>{
   const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");await page.setViewportSize({width:390,height:844});
-  await page.goto(`${origin}/admin/people`);await page.getByText("Admin navigation",{exact:true}).click();
+  await page.goto(`${origin}/admin/people`);await page.getByText("Admin navigation",{exact:true}).first().click();
   await page.getByRole("navigation",{name:"Knowledge",exact:true}).getByRole("link",{name:"Resource Center",exact:true}).click();
   await page.getByRole("heading",{name:"Resource Center",exact:true}).waitFor();
   await page.goto(`${origin}/admin/resources/00000000-0000-4000-8000-000000003500`);
