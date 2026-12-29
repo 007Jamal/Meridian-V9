@@ -242,6 +242,8 @@ The original checkout and its available Git history contained no matching fix lo
 
 Structure-first finance boundary update: generic `/api/admin/resources/[resource]` access to payments, refunds, expenses, adjustments and tax records, plus generic `/api/admin/workflows` transitions for invoices, expenses, adjustments and refunds, now return authorization-aware private/no-store `410` responses before database operations. Dedicated screens remain read-only or locally preparatory. This is only an application-layer safeguard: direct Supabase grants/RLS, exact ledger behavior, Paystack checkout/webhook settlement/refunds/reconciliation, and referral attribution/commission/payout remain unverified and incomplete.
 
+Structure-first operations boundary update: unused generic `/api/admin/project-ops`, `/api/admin/tasks`, and `/api/admin/hr` endpoints, plus `/api/admin/ai/settings` and `/api/admin/ai/alerts`, now return permission-aware private/no-store `410` responses before business table or provider operations. Repository search found no app callers. Admin projects, HR and AI screens remain explicitly read-only/preparatory. This does not verify project assignment/membership enforcement, HR lifecycle ownership, AI usage/balance ledgers, provider behavior, or production RLS. Dedicated workflow contracts and staging acceptance remain required.
+
 These are static findings. Whether database constraints or deployed functions mitigate a path is unverified.
 
 | ID | Evidence and impact | Required resolution |

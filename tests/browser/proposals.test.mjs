@@ -1674,6 +1674,26 @@ test("Admin finance keeps decimal values exact and separates query failures from
   assert.equal((await client.request.post(`${origin}/api/admin/workflows`, { data: { table: "refunds", id: "00000000-0000-4000-8000-000000000001", status: "approved" } })).status(), 403);
 });
 
+test("unverified project, HR and AI routes stay permission-gated and perform no operations", async t => {
+  const admin = await authenticatedPage(t);
+  const checks = [
+    ["/api/admin/ai/settings", "GET"], ["/api/admin/ai/settings", "PATCH"],
+    ["/api/admin/ai/alerts", "GET"], ["/api/admin/ai/alerts", "PATCH"],
+    ["/api/admin/project-ops", "GET"], ["/api/admin/project-ops", "POST"],
+    ["/api/admin/project-ops", "PATCH"], ["/api/admin/project-ops", "DELETE"],
+    ["/api/admin/tasks", "POST"], ["/api/admin/tasks", "PATCH"],
+    ["/api/admin/hr", "GET"], ["/api/admin/hr", "POST"], ["/api/admin/hr", "PATCH"],
+  ];
+  for (const [path, method] of checks) {
+    const response = await admin.request.fetch(`${origin}${path}`, { method, data: method === "GET" ? undefined : { id: "00000000-0000-4000-8000-000000000001" } });
+    assert.equal(response.status(), 410, `${method} ${path}`);
+    assert.match(response.headers()["cache-control"] || "", /no-store/);
+  }
+  const client = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002");
+  assert.equal((await client.request.get(`${origin}/api/admin/ai/settings`)).status(), 403);
+  assert.equal((await client.request.post(`${origin}/api/admin/hr`, { data: { table: "employee_records" } })).status(), 403);
+});
+
 test("Admin payment register shows recorded data and processing gaps without settlement or writes", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });

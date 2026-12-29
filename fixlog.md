@@ -9,6 +9,14 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 Structure-first work is active. SQL changes and live database checks are deferred. The historical open-item table below has been reconciled against the current approved role model and static migration review: it is not a runbook for applying old SQL or promoting an account. The user-approved roles are `super_admin`, `admin`, `staff`, and `client`; V9's historical `founder` references do not authorize a new role assignment. Live state must be re-established from current database evidence during integration.
 
+## Phase 174 — Gate unverified project, HR, and AI endpoints
+
+### BUILD-156 — Disable unconsumed generic operational routes
+
+- **Before:** `/api/admin/project-ops`, `/api/admin/tasks`, and `/api/admin/hr` had no in-repository UI callers but could perform generic writes or broad reads against project/HR records. `/api/admin/ai/settings` and `/api/admin/ai/alerts` were likewise unused; their service-role routes read or changed settings and acknowledgements without a verified usage ledger, provider contract, or audit path.
+- **Plan:** preserve each route's relevant Admin permission check, then return private/no-store `410` before business-table or provider operations. Keep `401`/`403` for unsigned or unauthorized callers. Add offline browser coverage and document the integration gates. Do not change SQL, data, provider settings, or the visible preparation screens.
+- **Result:** `VERIFIED` locally. All 13 authorized GET/POST/PATCH/DELETE route checks return private/no-store `410`; a client without the required permission receives `403`. The focused browser regression, TypeScript, production build, and all 226 unit tests pass. No project/HR/AI business operation, SQL change, or provider call occurred. Repo search found no application callers; external callers cannot be inventoried from this checkout.
+
 ## Phase 173 — Gate generic content publication
 
 ### BUILD-155 — Disable the unused public-content state endpoint
