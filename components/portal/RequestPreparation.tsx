@@ -3,8 +3,8 @@ import Link from "next/link";
 import {useState} from "react";
 import {prepareClientRequest} from "@/lib/portal-workspace-policy";
 
-export default function RequestPreparation({kind,name,projectTitle}:{kind:"enquiry"|"support";name:string;projectTitle?:string}){
-  const [subject,setSubject]=useState(""),[message,setMessage]=useState(""),[business,setBusiness]=useState(""),[budget,setBudget]=useState(""),[timeline,setTimeline]=useState("");
+export default function RequestPreparation({kind,name,projectTitle,initialSubject=""}:{kind:"enquiry"|"support";name:string;projectTitle?:string;initialSubject?:string}){
+  const [subject,setSubject]=useState(initialSubject),[message,setMessage]=useState(""),[business,setBusiness]=useState(""),[budget,setBudget]=useState(""),[timeline,setTimeline]=useState("");
   const [consent,setConsent]=useState(false),[error,setError]=useState("");
   const [review,setReview]=useState<{subject:string;message:string;business:string;budget:string;timeline:string;projectTitle?:string}|null>(null);
   const input="mt-2 w-full rounded-xl border border-line bg-white px-3 py-3 text-sm";

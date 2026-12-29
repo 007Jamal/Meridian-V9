@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 210 — Add a Client Portal AI assistance workspace
+
+### BUILD-192 — Keep AI unavailable while providing a clear human path
+
+- **Before:** AI work existed only in Admin preparation. Clients had no Portal workspace describing AI status or connecting AI questions to the existing support preparation flow.
+- **Plan:** add a protected Portal Assistant route with an explicit unavailable state, no context/model access and a human-support link that safely pre-fills an editable subject. Add responsive navigation and offline browser coverage for the route and zero-write handoff.
+- **Result:** `VERIFIED` locally. The focused Portal browser check confirms assistant navigation, unavailable-state wording, the editable AI assistance support subject, disabled submission and zero mutation requests. TypeScript and the production build pass. No provider or database action ran.
+
 ## Phase 209 — Preserve an AI usage-policy review copy
 
 ### BUILD-191 — Export proposed usage controls without applying them

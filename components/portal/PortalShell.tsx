@@ -19,6 +19,7 @@ const nav = [
   { label: "Payments", href: "/portal/payments", icon: ReceiptIcon },
   { label: "Messages", href: "/portal/messages", icon: MessageIcon },
   { label: "Support", href: "/portal/support", icon: MessageIcon },
+  { label: "Assistant", href: "/portal/assistant", icon: MessageIcon },
   { label: "Meetings", href: "/portal/meetings", icon: CalendarIcon },
   { label: "Bookings", href: "/portal/bookings", icon: CalendarIcon },
   { label: "Documents", href: "/portal/documents", icon: FileIcon },

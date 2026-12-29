@@ -1164,6 +1164,27 @@ test("enquiry and support preparations retain edits but never submit, notify or 
   assert.deepEqual(writes,[]);
 });
 
+test("client AI assistant shows an honest unavailable state and routes to human support preparation", async t => {
+  const page = await authenticatedPage(t, "00000000-0000-4000-8000-000000000002"), writes = [];
+  page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  await page.goto(`${origin}/portal/assistant`);
+  await page.getByRole("heading", { name: "Meridian assistant", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "AI responses are unavailable", exact: true }).waitFor();
+  await page.getByText("No model request is made from this page.", { exact: false }).waitFor();
+  assert.equal(await page.getByRole("navigation", { name: "Portal navigation" }).getByRole("link", { name: "Assistant", exact: true }).getAttribute("aria-current"), "page");
+  await page.getByRole("link", { name: "Prepare an AI assistance support request", exact: true }).click();
+  await page.waitForURL(/\/portal\/support\/new\?topic=ai_assistance/);
+  const subject = page.getByLabel("Subject", { exact: true });
+  assert.equal(await subject.inputValue(), "AI assistance");
+  await subject.fill("AI assistance with my project plan");
+  await page.getByLabel("Describe your request", { exact: true }).fill("Please have a person explain which project milestone is currently awaiting my review.");
+  await page.getByRole("button", { name: "Review request", exact: true }).click();
+  await page.getByRole("heading", { name: "Review your support request", exact: true }).waitFor();
+  await page.getByText("This request has not been sent or saved.", { exact: false }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Send support request", exact: true }).isDisabled(), true);
+  assert.deepEqual(writes, []);
+});
+
 test("organizations and support expose shared client context without internal routing or foreign organizations",async t=>{
   const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000002");
   const writes=[];
