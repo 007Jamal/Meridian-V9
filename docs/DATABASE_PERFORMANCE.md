@@ -24,6 +24,12 @@ These are observed filters and sort orders in the current source. They are not p
 5. Run route-level load tests after the workflow contracts stabilize. Include concurrent notification claims and authenticated project/message/invoice reads; keep provider traffic mocked.
 6. Evaluate application scaling and any separate load balancer after measured bottlenecks. Keep job workers independently bounded and observable; a load balancer does not solve slow queries, retry safety or queue recovery.
 
+## Local baseline
+
+`npm run perf:local` runs bounded, loopback-only GET requests against the production build at `127.0.0.1:3102`. It defaults to 80 requests, concurrency 4, and the public routes `/`, `/about`, `/services` and `/portfolio`. Use `MERIDIAN_LOAD_REQUESTS` (1–500), `MERIDIAN_LOAD_CONCURRENCY` (1–10) and `MERIDIAN_LOAD_ORIGIN` to adjust the local run; the script rejects non-loopback hosts. It makes no writes.
+
+The first local run completed 80/80 requests with HTTP 200 in 3.175 seconds (25.19 requests/second). Per-route p95 was 276–365 ms. This is a single machine/build smoke baseline; it does not measure browser rendering, authentication, database/RLS, external providers, staging capacity or production traffic.
+
 ## Current boundary
 
 No index migration or production SQL was authored from this inventory. Durable job scheduling, stale-processing recovery, and staging load-test baselines remain open work. The standalone database URL is configured, but the current environment does not include `psql` or a Node PostgreSQL driver; the verified check is limited to zero-row Supabase API reads.

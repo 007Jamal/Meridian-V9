@@ -9,6 +9,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
+    "perf:local": "node scripts/load-smoke.mjs",
     "typecheck": "tsc --noEmit",
     "check:env": "node scripts/verify-env.mjs",
     "check:supabase": "node scripts/check-supabase-access.mjs"

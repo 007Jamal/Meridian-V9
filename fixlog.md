@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 263 — Add a bounded loopback performance smoke baseline
+
+### PERF-246 — Measure public production-build GET routes locally
+
+- **Before:** there was no repeatable local tool to sample page response latency under bounded concurrency; staging and RLS-aware load evidence are still unavailable.
+- **Plan:** add a GET-only benchmark restricted to loopback hosts, with capped request/concurrency inputs and a clear boundary between local smoke measurements and staging load acceptance.
+- **Result:** `VERIFIED` locally. A production build served through the offline provider completed 80/80 requests across `/`, `/about`, `/services`, and `/portfolio` at concurrency 4 (25.19 requests/second; route p95 276–365 ms). No writes or external provider calls were made. This is not a production or database load test.
+
 ## Phase 262 — Record query evidence required before index work
 
 ### PERF-245 — Inventory observed query shapes without guessing production indexes

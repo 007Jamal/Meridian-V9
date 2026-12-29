@@ -24,6 +24,8 @@ The Resend notification dispatcher now treats provider acceptance as confirmed o
 
 Observed query shapes for the notification queue, messages, project lists, invoices and permission grants are recorded in [the database performance worklist](DATABASE_PERFORMANCE.md). The recovered API schema contains no index inventory or plans, so index DDL and load-test claims remain deferred until existing definitions and representative RLS-aware plans are measured.
 
+The loopback-only `npm run perf:local` tool gives a repeatable bounded GET smoke baseline for four public routes. Its first 80-request run passed at concurrency 4, but does not represent authenticated, database-backed or staging load; those scenarios remain open.
+
 The Services, FAQs, Blog, Testimonials, Team, Portfolio, Meetings, Refund detail and Reconciliation workspaces request paired view/manage decisions in one Admin authorization pass. Each route still reads its own permission result independently; data remains behind the same view check, and manage-only preparation controls still use the manage result. Local typecheck, production build and focused browser coverage pass; full GitHub workflow is pending.
 
 Large Admin and Portal sidebars now prefetch a route only after pointer or keyboard focus intent. This avoids warming every visible workspace shell while preserving quick navigation to a target the user is about to open. The focused browser test confirms no projects-shell request before intent and a target prefetch after hover; it does not assume one fixed request count because Next.js may emit multiple RSC requests.
