@@ -11,7 +11,7 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 
 - **Before:** the notification dispatcher loaded a recipient address and sent queued email without checking `notification_preferences`. The recovered schema contains `email_enabled` and `urgent_email_enabled`, and the Portal displays these saved settings even though it cannot edit them yet.
 - **Plan:** require the current recipient's preference row before any email-provider call; routine mail requires email enabled, urgent mail requires both email and urgent email enabled, and missing/malformed evidence must not send.
-- **Result:** `VERIFIED` locally. Policy tests cover routine/urgent opt-in, opt-out, missing/malformed rows and recipient mismatch; a focused offline browser test confirms an opted-out recipient is not passed to provider delivery. All 281 unit tests, TypeScript and production build pass. No live email or DB mutation was performed. Preference editing and live provider delivery remain unverified.
+- **Result:** `VERIFIED` locally. Policy tests cover routine/urgent opt-in, opt-out, missing/malformed rows and recipient mismatch; a focused offline browser test confirms an opted-out recipient is not passed to provider delivery. All 281 unit tests and 132 offline browser tests pass; TypeScript and production build pass. No live email or DB mutation was performed. Preference editing and live provider delivery remain unverified.
 
 ## Phase 264 — Bound client organization scope resolution
 
