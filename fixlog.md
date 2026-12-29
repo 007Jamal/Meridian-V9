@@ -33,6 +33,14 @@ Structure-first work is active. SQL changes and live database checks are deferre
 - **Plan:** load at most 50 active member profile IDs for the current project only when the actor can manage projects. Offer a local assignee choice only when the bounded roster and every required profile name load and validate; otherwise keep task drafting available but disable assignment. State that employment/contractor engagement, department, capacity and assignment eligibility remain unverified. Add an offline browser assertion and update the blueprint. Do not write a task, assignment or SQL.
 - **Result:** `VERIFIED` locally. Task preparation now offers a planned assignee from a bounded list of active project membership records, using profile names; missing/oversized roster or incomplete name lookup disables assignment while preserving the unassigned draft path. The focused browser case selects a real fixture roster member in the local review and confirms no write request. TypeScript and production build pass. No task, assignment, SQL or live state changed; employment/contractor, department, scope and capacity checks remain open.
 
+## Phase 177 — Open project documents through the private-file gateway
+
+### BUILD-159 — Add authorized file opening to the Admin project documents tab
+
+- **Before:** the bounded Admin project document list displayed metadata but explicitly said document opening was unavailable, even though other authorized invoice and Portal views use the existing short-lived file gateway.
+- **Plan:** add the existing `DocumentOpenButton` only for active/issued document records. Keep other states unavailable. Verify the browser sends only the document ID and download mode to the gateway and displays recoverable open behavior; do not read storage paths, call the live function, change a document or modify storage policy.
+- **Result:** `VERIFIED` locally. Active/issued project document rows use the existing `DocumentOpenButton`; other states remain closed. The focused browser case confirms only `{document_id, download}` is sent to the private-file gateway and the gateway-returned HTTPS URL is exposed as the fallback link. TypeScript and production build pass. No live Edge Function, storage object or policy was called; deployed authorization, audit behavior and signed-link lifetime remain unverified.
+
 ## Phase 173 — Gate generic content publication
 
 ### BUILD-155 — Disable the unused public-content state endpoint

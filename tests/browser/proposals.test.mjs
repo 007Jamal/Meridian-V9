@@ -469,6 +469,21 @@ test("project task preparation requires a client title for shared work and never
   assert.deepEqual(writes, []);
 });
 
+test("Admin project documents open only through the private-file gateway", async t => {
+  const page = await authenticatedPage(t);
+  const bodies = [];
+  await page.route("**/functions/v1/meridian-file-url", async route => {
+    bodies.push(route.request().postDataJSON());
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ signed_url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/sign/offline-project-document?token=offline-test` }) });
+  });
+  await page.goto(`${origin}/admin/projects/00000000-0000-4000-8000-000000000950?tab=documents`);
+  await page.getByRole("heading", { name: "Project documents", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Project scope", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("link", { name: "open the file in a new tab", exact: true }).waitFor();
+  assert.deepEqual(bodies, [{ document_id: "00000000-0000-4000-8000-000000000954", download: false }]);
+});
+
 test("project template outline stays in preparation until template storage and copy rules are verified", async t => {
   const page = await authenticatedPage(t), writes = [];
   page.on("request", request => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
