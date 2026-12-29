@@ -6,7 +6,7 @@ This document records application query shapes for later measurement. It is not 
 
 | Priority | Current application query | Candidate evidence to collect |
 | --- | --- | --- |
-| Queue | `notification_deliveries`: `status = pending`, `attempt_count < 5`, order by `created_at ASC`, bounded limit | Existing index definitions; pending queue size and age; `EXPLAIN (ANALYZE, BUFFERS)` for empty, normal and backlog cases; claim contention with concurrent workers |
+| Queue | `notification_deliveries`: `status = pending`, `attempt_count < 5`, attempt-count/`last_attempt_at` retry cutoff, order by `created_at ASC`, bounded limit | Existing index definitions; pending queue size and age; `EXPLAIN (ANALYZE, BUFFERS)` for empty, normal and backlog cases; claim contention with concurrent workers |
 | Conversation | `messages`: one `conversation_id`, `message_type = message`, order by `created_at DESC, id DESC`, bounded page | Message count distribution by conversation; current composite indexes; first and later page plans under membership RLS |
 | Client project list | `projects`: authorized `client_id` or organization IDs, order by `created_at DESC, id DESC`, bounded page | Separate individual and organization plans, RLS policy/helper cost, row counts and pagination plans |
 | Admin project list | `projects`: order by `updated_at DESC, id DESC`, bounded page | Sort vs index scan on representative staging volume and the existing index set |

@@ -71,7 +71,7 @@ channels.forEach(value=>{value.project_id=null;value.department_id=null;});
 channelMembers.push(...[3897,3898].map(value=>({channel_id:ref(value),profile_id:ref(3),left_at:null})));
 const notification = {id:ref(1800),recipient_id:clientId,notification_type:"project_update",title:"Project update",body:"Your delivery plan has been updated.",priority:"important",action_url:`/portal/projects/${ref(950)}?next=https://other.invalid/`,read_at:timestamp,dismissed_at:null,created_at:timestamp,related_entity_id:"NOTIFICATION-ENTITY-SECRET"};
 const exhaustedAttemptNotification = {...notification,id:ref(1807),recipient_id:founderId,title:"Retry exhausted fixture",priority:"normal"};
-const notificationDeliveries = [{id:ref(1806),notification_id:notification.id,channel:"email",status:"pending",attempt_count:0,created_at:timestamp},{id:ref(1808),notification_id:exhaustedAttemptNotification.id,channel:"email",status:"pending",attempt_count:4,created_at:timestamp}];
+const notificationDeliveries = [{id:ref(1806),notification_id:notification.id,channel:"email",status:"pending",attempt_count:0,created_at:timestamp,last_attempt_at:null},{id:ref(1808),notification_id:exhaustedAttemptNotification.id,channel:"email",status:"pending",attempt_count:4,created_at:timestamp,last_attempt_at:"2020-01-01T00:00:00.000Z"}];
 const adminNotification={...notification,id:ref(4100),recipient_id:clientId,title:"Admin delivery update",body:"Recorded update for a project delivery.",related_entity_id:"ADMIN-NOTIFICATION-PRIVATE-ENTITY"};
 const adminAuditEvent={id:ref(4101),action:"project.updated",target_table:"projects",target_id:ref(950),summary:"A project delivery field was updated.",created_at:timestamp,before_state:{secret:"AUDIT-BEFORE-SECRET"},after_state:{secret:"AUDIT-AFTER-SECRET"},ip_address:"AUDIT-IP-SECRET",session_id:"AUDIT-SESSION-SECRET"};
 const adminPermission={key:"projects.edit",name:"Edit projects",domain:"projects",description:"Update project delivery details.",is_sensitive:false,internal:"PERMISSION-PRIVATE-SECRET"};
@@ -136,6 +136,18 @@ function communicationPage(rows, params) {
 function match(row, params) {
   for (const [key, value] of params) {
     if(key==="or"){
+      if (value.includes("attempt_count.eq.")) {
+        const clauses=value.match(/and\(attempt_count\.eq\.\d+,last_attempt_at\.(?:is\.null|lt\.[^)]+)\)/g)??[];
+        const eligible=clauses.some(clause=>{
+          const attempts=Number(clause.match(/attempt_count\.eq\.(\d+)/)?.[1]);
+          if(row.attempt_count!==attempts)return false;
+          if(clause.includes("last_attempt_at.is.null"))return row.last_attempt_at==null;
+          const cutoff=Date.parse(clause.match(/last_attempt_at\.lt\.([^)]+)/)?.[1]??"");
+          return row.last_attempt_at!=null&&Number.isFinite(cutoff)&&Date.parse(row.last_attempt_at)<cutoff;
+        });
+        if(!eligible)return false;
+        continue;
+      }
       if(value.includes("audience.in.")){
         const audiences=value.match(/audience\.in\.\(([^)]+)\)/)?.[1].split(",")??[], department=value.match(/department_id\.eq\.([0-9a-f-]+)/)?.[1],creator=value.match(/created_by\.eq\.([0-9a-f-]+)/)?.[1];
         if(!((audiences.includes(row.audience)||(row.audience==="department"&&department&&row.department_id===department))&&(row.status==="published"||(row.status==="draft"&&creator&&row.created_by===creator))&&(row.department_id===null||row.department_id===department)))return false;

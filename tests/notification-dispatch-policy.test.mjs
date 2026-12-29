@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition } from "../lib/notification-dispatch-policy.ts";
+import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition, notificationRetryEligibilityFilter } from "../lib/notification-dispatch-policy.ts";
 
 const id = "00000000-0000-4000-8000-000000000123";
 
@@ -30,4 +30,16 @@ test("notification provider failures stop retrying at the configured attempt lim
   assert.equal(notificationRetryDisposition(MAX_NOTIFICATION_DELIVERY_ATTEMPTS - 1), "retry");
   assert.equal(notificationRetryDisposition(MAX_NOTIFICATION_DELIVERY_ATTEMPTS), "exhausted");
   for (const invalid of [0, -1, 1.5, "5", null]) assert.equal(notificationRetryDisposition(invalid), "invalid");
+});
+
+test("notification retry query delays attempts with bounded backoff", () => {
+  const now = new Date("2026-01-01T00:10:00.000Z");
+  assert.equal(notificationRetryEligibilityFilter(now), [
+    "and(attempt_count.eq.0,last_attempt_at.is.null)",
+    "and(attempt_count.eq.1,last_attempt_at.lt.2026-01-01T00:09:00.000Z)",
+    "and(attempt_count.eq.2,last_attempt_at.lt.2026-01-01T00:05:00.000Z)",
+    "and(attempt_count.eq.3,last_attempt_at.lt.2025-12-31T23:40:00.000Z)",
+    "and(attempt_count.eq.4,last_attempt_at.lt.2025-12-31T22:10:00.000Z)",
+  ].join(","));
+  assert.throws(() => notificationRetryEligibilityFilter(new Date("invalid")), TypeError);
 });

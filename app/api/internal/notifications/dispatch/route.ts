@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
-import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition } from "@/lib/notification-dispatch-policy";
+import { emailPreferenceDecision, MAX_NOTIFICATION_DELIVERY_ATTEMPTS, notificationClaimed, notificationRetryDisposition, notificationRetryEligibilityFilter } from "@/lib/notification-dispatch-policy";
 import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit } from "@/lib/notification-dispatch-request";
 import { readBoundedResendJson, resendAcceptance, resendErrorMessage } from "@/lib/resend-response-policy";
 import { readBoundedJson } from "@/lib/request-body";
@@ -34,11 +34,13 @@ export async function POST(request: Request) {
   const limit = parseNotificationDispatchLimit(parsed.value);
   if (limit === null) return NextResponse.json({ error: "Dispatch limit must be a whole number from 1 to 100." }, { status: 400 });
   const service = createServiceClient();
+  const dispatchStartedAt = new Date();
   const { data: deliveries, error } = await service
     .from("notification_deliveries")
     .select("id,notification_id,channel,status,attempt_count")
     .eq("status", "pending")
     .lt("attempt_count", MAX_NOTIFICATION_DELIVERY_ATTEMPTS)
+    .or(notificationRetryEligibilityFilter(dispatchStartedAt))
     .order("created_at", { ascending: true })
     .limit(limit);
   if (error) return NextResponse.json({ error: "Unable to load notification queue." }, { status: 500 });

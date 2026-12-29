@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 268 — Space notification retries with persisted backoff
+
+### QUEUE-251 — Select only provider retries whose delay has elapsed
+
+- **Before:** definite provider failures below the five-attempt cap returned to `pending` and could be retried immediately by the next scheduled dispatch. That could amplify provider rate limits.
+- **Plan:** derive queue eligibility from existing required `attempt_count` and `last_attempt_at` fields with bounded delays of 1 minute, 5 minutes, 30 minutes and 2 hours. Select first attempts separately; do not add columns or change data.
+- **Result:** `VERIFIED` locally. The focused policy test checks all four cutoffs and invalid reference time; both offline dispatcher cases pass, all 283 unit tests pass, TypeScript passes, and `git diff --check` is clean. No schema change or live provider call occurred. Scheduler availability and actual staging timing remain unverified.
+
 ## Phase 267 — Compare notification attempt count during claim
 
 ### QUEUE-250 — Reject stale pending-delivery selections

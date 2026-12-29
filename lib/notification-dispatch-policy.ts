@@ -1,4 +1,5 @@
 export const MAX_NOTIFICATION_DELIVERY_ATTEMPTS = 5;
+const NOTIFICATION_RETRY_DELAYS_MS = [0, 60_000, 5 * 60_000, 30 * 60_000, 2 * 60 * 60_000] as const;
 
 export function notificationClaimed(row: unknown, error: unknown, expectedId: string): boolean {
   if (error !== null || !row || typeof row !== "object" || Array.isArray(row)) return false;
@@ -8,6 +9,16 @@ export function notificationClaimed(row: unknown, error: unknown, expectedId: st
 export function notificationRetryDisposition(attemptCount: unknown): "retry" | "exhausted" | "invalid" {
   if (typeof attemptCount !== "number" || !Number.isSafeInteger(attemptCount) || attemptCount < 1) return "invalid";
   return attemptCount >= MAX_NOTIFICATION_DELIVERY_ATTEMPTS ? "exhausted" : "retry";
+}
+
+export function notificationRetryEligibilityFilter(now = new Date()): string {
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError("A valid retry reference time is required.");
+  const clauses = ["and(attempt_count.eq.0,last_attempt_at.is.null)"];
+  for (let attempts = 1; attempts < MAX_NOTIFICATION_DELIVERY_ATTEMPTS; attempts += 1) {
+    const cutoff = new Date(now.getTime() - NOTIFICATION_RETRY_DELAYS_MS[attempts]).toISOString();
+    clauses.push(`and(attempt_count.eq.${attempts},last_attempt_at.lt.${cutoff})`);
+  }
+  return clauses.join(",");
 }
 
 export function emailPreferenceDecision(value: unknown, recipientId: string, priority: unknown): "enabled" | "disabled" | "unavailable" {
