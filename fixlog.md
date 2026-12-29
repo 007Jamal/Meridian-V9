@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 267 — Compare notification attempt count during claim
+
+### QUEUE-250 — Reject stale pending-delivery selections
+
+- **Before:** a worker's conditional claim checked `id` and `status = pending`, but not the attempt count it had selected. If another worker completed a fast provider rejection and restored `pending` before this claim reached the database, a stale worker could claim using an out-of-date count.
+- **Plan:** include the selected `attempt_count` in the claim compare-and-set, so only the selected queue version can enter `processing` and increment its count.
+- **Result:** `VERIFIED` locally. Both focused offline dispatcher cases pass, all 282 unit tests pass, TypeScript passes, and `git diff --check` is clean. The existing offline delivery fixture exercises the selected count through the conditional claim. No schema change or live notification was made.
+
 ## Phase 266 — Stop notification retries at the configured attempt limit
 
 ### QUEUE-249 — Mark a fifth definite provider rejection as terminal

@@ -52,9 +52,13 @@ export async function POST(request: Request) {
     }
     const attemptCount = currentAttemptCount + 1;
     const now = new Date().toISOString();
-    const { data: claim, error: claimError } = await service.from("notification_deliveries").update({
-      status: "processing", last_attempt_at: now, attempt_count: attemptCount
-    }).eq("id", delivery.id).eq("status", "pending").select("id").maybeSingle();
+    const { data: claim, error: claimError } = await service.from("notification_deliveries")
+      .update({ status: "processing", last_attempt_at: now, attempt_count: attemptCount })
+      .eq("id", delivery.id)
+      .eq("status", "pending")
+      .eq("attempt_count", currentAttemptCount)
+      .select("id")
+      .maybeSingle();
     if (!notificationClaimed(claim, claimError, delivery.id)) { results.push({ id: delivery.id, status: claimError ? "claim_failed" : "claim_lost" }); continue; }
 
     const { data: notification } = await service.from("notifications").select("recipient_id,title,body,priority,action_url").eq("id", delivery.notification_id).maybeSingle();
