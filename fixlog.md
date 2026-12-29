@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 235 — Wait for streamed Admin communications rows
+
+### TEST-218 — Count conversation and channel records after streaming
+
+- **Before:** GitHub run 52513705052 failed when the internal conversation browser test counted its links immediately after navigation and observed zero before streamed records arrived. The same test also counted message articles and channel links without first waiting for records.
+- **Plan:** wait for the first conversation link, message article and channel link before asserting each existing bounded count. Preserve membership, scope, projection, pagination and privacy assertions.
+- **Result:** `APPLIED`. Focused browser regression and full workflow rerun are pending. No app behavior or authorization policy changed.
+
 ## Phase 234 — Reuse Admin authorization across paired permissions
 
 ### PERF-217 — Avoid duplicate Admin session/profile reads

@@ -2593,9 +2593,13 @@ test("training register filters to visible training resources and does not claim
 test("internal conversation and channel views require current participation and keep their identities separate",async t=>{
   const page=await authenticatedPage(t,"00000000-0000-4000-8000-000000000003");
   await page.goto(`${origin}/admin/communications`);
-  assert.equal(await page.getByRole("region",{name:"Your conversations records"}).getByRole("link").count(),25);
+  const conversationRows=page.getByRole("region",{name:"Your conversations records"}).getByRole("link");
+  await conversationRows.first().waitFor();
+  assert.equal(await conversationRows.count(),25);
   await page.goto(`${origin}/admin/communications/00000000-0000-4000-8000-000000003600`);
-  assert.equal(await page.getByRole("region",{name:"Internal message history"}).getByRole("article").count(),50);
+  const messageRows=page.getByRole("region",{name:"Internal message history"}).getByRole("article");
+  await messageRows.first().waitFor();
+  assert.equal(await messageRows.count(),50);
   await page.getByText("Delivery team latest note",{exact:true}).waitFor();
   assert.equal((await page.content()).includes("INTERNAL-DELETED-SECRET"),false);
   assert.equal(await page.getByRole("button",{name:"Send message",exact:true}).isDisabled(),true);
@@ -2604,7 +2608,9 @@ test("internal conversation and channel views require current participation and 
   assert.equal(await page.getByRole("region",{name:"Internal message history"}).getByRole("article").count(),2);
   for(const suffix of [3601,3602]){await page.goto(`${origin}/admin/communications/00000000-0000-4000-8000-${String(suffix).padStart(12,"0")}`);for(const secret of ["PRIVATE-DM-SECRET","LEFT-OPERATIONS-THREAD-SECRET"])assert.equal((await page.content()).includes(secret),false);}
   await page.goto(`${origin}/admin/communications/channels`);
-  assert.equal(await page.getByRole("region",{name:"Your channels records"}).getByRole("link").count(),25);
+  const channelRows=page.getByRole("region",{name:"Your channels records"}).getByRole("link");
+  await channelRows.first().waitFor();
+  assert.equal(await channelRows.count(),25);
   await page.goto(`${origin}/admin/communications/channels/00000000-0000-4000-8000-000000003800`);
   await page.getByText("Channel identity is separate from conversation identity.",{exact:false}).waitFor();
   assert.equal(await page.getByRole("region",{name:"Internal message history"}).count(),0);
