@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 208 — Align incident owner inputs with the privacy notice
+
+### BUILD-190 — Collect incident roles without personal names
+
+- **Before:** the incident draft told users not to enter staff names, but then requested a proposed incident lead and communications owner without indicating that roles or teams were expected.
+- **Plan:** relabel both assignments as role/team fields, provide examples and a clear privacy hint, retain the separate-owner check, and assert the inputs and preparation-only state in the browser test.
+- **Result:** `VERIFIED` locally. The focused incident browser test passes with distinct role/team labels, same-owner rejection and preparation-only state; TypeScript and the production build pass. No incident record or notification is created.
+
 ## Phase 207 — Preserve an Admin refund recommendation review copy
 
 ### BUILD-189 — Export exact local recommendation context without processing
