@@ -23,6 +23,15 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Result:** `VERIFIED` locally: focused Bachs policy tests pass 8/8, the full unit suite passes 301/301, `npm run typecheck` passes, and `git diff --check` is clean. The normalizer does not query attempts, write webhook events, deduplicate in storage, call Bachs APIs or settle invoices. No live provider or database operation occurred.
 - **Source:** [Bachs `collection.succeeded` event](https://docs.bachs.io/guides/webhooks/events/collection-succeeded), retrieved 2026-12-30.
 
+## Phase 293 — Add a guarded Bachs checkout client
+
+### CORE-276 — Prepare provider checkout without bypassing payment-attempt idempotency
+
+- **Before:** Bachs webhook validation and event normalization existed, but there was no server-side Bachs checkout request contract. Public docs require one-off prices as exact decimal strings, recommend `Idempotency-Key` on POSTs, and warn that network/5xx outcomes may be uncertain.
+- **Change:** added `lib/bachs-provider-client.ts`, which posts raw-amount checkout sessions to fixed sandbox/live origins, requires environment-matching key prefixes and exact amount/currency precision, requires same-origin HTTPS success/cancel URLs, sends a caller-supplied stable idempotency key and merchant reference, bounds response reads, validates the checkout response and allows redirects only to Bachs' hosted checkout domain. Network and 5xx outcomes return `uncertain`; there is no automatic retry or fallback checkout. Added mock-fetch coverage and updated the provider evaluation/blueprint.
+- **Result:** `VERIFIED` locally: focused Bachs client tests pass 5/5, the full unit suite passes 306/306, `npm run typecheck` passes, and `git diff --check` is clean. The module has no route caller and no credential was used. A durable payment attempt/idempotency record must exist before a real request; uncertain operations still require reconciliation, and no real Bachs sandbox or production call was made.
+- **Sources:** [Bachs checkout session API](https://docs.bachs.io/api-reference/payments/create-checkout-session), [one-off pricing](https://docs.bachs.io/guides/checkout/adhoc-pricing), and [idempotency](https://docs.bachs.io/guides/idempotency), retrieved 2026-12-30.
+
 ## Phase 290 — Constrain notification email destinations
 
 ### CORE-273 — Reuse the Portal allowlist for outgoing notification links
