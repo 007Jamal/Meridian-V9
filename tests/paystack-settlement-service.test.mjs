@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { processVerifiedPaystackSettlement } from "../lib/paystack-settlement-service.ts";
+import { processVerifiedPaystackSettlement } from "../lib/payment-settlement-service.ts";
 
 const charge = { event: "charge.success", providerTransactionId: 41823, amountMinor: 7850, currency: "NGN", reference: "invoice_ref_2026" };
-const attempt = { id: "82e1bdb3-8651-43f5-9a68-fd1717e4f512", invoiceId: "31ce4af6-31bb-4f25-9ca1-6b98fe6d28af", reference: charge.reference, amountMinor: charge.amountMinor, currency: charge.currency };
+const attempt = { id: "82e1bdb3-8651-43f5-9a68-fd1717e4f512", provider: "paystack", invoiceId: "31ce4af6-31bb-4f25-9ca1-6b98fe6d28af", reference: charge.reference, amountMinor: charge.amountMinor, currency: charge.currency };
 
 function store(overrides = {}) {
   const calls = { lookup: 0, settle: [] };

@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 289 — Add a provider-neutral settlement boundary
+
+### CORE-272 — Share verified payment matching across Paystack and Bachs
+
+- **Before:** Paystack settlement validation was provider-specific. Bachs had a provider evaluation and could not share the normalized exact-match/atomic-store contract, even though no Bachs merchant account or sandbox result is verified.
+- **Change:** added `lib/payment-settlement-service.ts` with a provider-bound trusted-attempt lookup, provider/event pairing (`paystack` + `charge.success`, `bachs` + `collection.succeeded`), bounded event identity, and exact reference/amount/currency checks before an atomic adapter call. The Paystack wrapper preserves its current input shape. Added offline tests for the Bachs normalized boundary, cross-provider attempt denial, invalid events and unavailable outcomes; updated the provider evaluation and implementation blueprint.
+- **Result:** `VERIFIED` locally: `npm test` passes 290/290 and `npm run typecheck` passes. No live provider request, database mutation, UI work or production SQL occurred. Bachs raw-body signature verifier/event parser/client, trusted-attempt adapter, durable event uniqueness and atomic settlement transaction remain unimplemented; this is not an active Bachs integration.
+
 ## Phase 288 — Verify asynchronous notification claim concurrency
 
 ### CORE-271 — Prove one-time delivery claims and finalization under PostgreSQL concurrency

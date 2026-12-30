@@ -21,6 +21,8 @@ Keep Paystack as the existing first provider while the optional Bachs adapter is
 
 Use a provider adapter boundary, but keep provider-specific event verification and immutable references separate. A shared payment attempt must retain its provider, exact amount/currency, invoice and milestone scope, status, and unique provider reference. Bachs accepts decimal-string amounts while Paystack's existing policy uses exact minor units; convert only through a currency-exponent-aware server policy, never through a floating-point browser value.
 
+The local `lib/payment-settlement-service.ts` now provides a shared contract for normalized, already-verified Paystack `charge.success` and Bachs `collection.succeeded` facts. It requires a trusted attempt from the same provider and exact reference/amount/currency matches before calling an atomic store. The existing Paystack policy wrapper preserves its current input shape. Bachs raw-body verification, event parser, provider client, trusted attempt database adapter and atomic settlement store are still absent; this shared contract is not an active Bachs integration.
+
 For each provider, build checkout from an authorized invoice balance, verify an exact raw-body webhook signature, persist/deduplicate the provider event, compare amount/currency/reference to the prepared attempt, and settle invoice/milestone/receipt/outbox state atomically. Keep refunds and reconciliation as separately linked events. A browser redirect is not payment evidence. Replaying a provider event must not create a second settlement, receipt or referral commission.
 
 ## Remaining due diligence
