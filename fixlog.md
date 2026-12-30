@@ -5,6 +5,16 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 287 — Queue public-read SQL diagnosis and least-privilege repair
+
+### DB-270 — Diagnose denied public reads, then test a scoped SQL repair
+
+- **Before:** the supplied access inventory and zero-row public-key probes show `blog_posts` failing during `has_permission(text)` policy evaluation, while `services`, `team_profiles`, `testimonials`, `seo_redirects`, `payment_receipts`, and `bookings` are denied at table privilege checks. The inventory does not include policy predicates or the helper body, so a production grant or policy change cannot yet be scoped safely.
+- **Plan for later SQL Editor run:** run the read-only [public read policy details query](supabase/baseline/public-read-policy-details.sql). Inspect the `has_permission(text)` definition for credential literals before sharing its output. Use the returned `USING`/`WITH CHECK` predicates and helper definition to prepare a separate least-privilege repair; preserve tenant/owner filters, and do not expose `payment_receipts` publicly without an explicit verified public predicate. Do not apply this diagnostic query as a repair.
+- **Required isolated PostgreSQL tests before live application:** reproduce current anonymous denials; verify only intended published rows are visible to `anon`; verify draft/unpublished and private or cross-tenant rows remain hidden; verify `authenticated` access remains scoped; verify the helper’s execute grant is sufficient only if its body is safe for anonymous invocation; verify no write, delete, or structural privilege is added; and verify the repair rejects unexpected schema/policy drift and is repeatable. Record the exact test command and results before proposing the live repair.
+- **Live verification after the user runs an approved repair:** repeat zero-row API probes for all seven affected relations, then use known published and unpublished controls to confirm row visibility and scope. A `200`/empty result alone verifies endpoint availability, not policy correctness. Keep all five currently passing anonymous reads passing and rerun `npm run check:supabase`.
+- **Result:** `NEEDS-DB`. The detail query is prepared, but neither a public-read repair nor its tests have been applied/run against the live database. The user will run the SQL later; no production grants or policies changed in this phase.
+
 ## Phase 286 — Reconcile supplied role/policy inventory with live public reads
 
 ### DB-269 — Record access boundaries and detect public content permission failures
