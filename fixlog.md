@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 288 — Verify asynchronous notification claim concurrency
+
+### CORE-271 — Prove one-time delivery claims and finalization under PostgreSQL concurrency
+
+- **Before:** the notification worker used conditional updates on `status` and `attempt_count` to claim deliveries, and compare-and-set finalization from `processing`. Offline route tests covered retry and stale outcomes, but the PostgreSQL row-lock behavior for overlapping workers lacked a focused contract test.
+- **Change:** added `tests/database/notification-claim.test.mjs`. It starts an isolated, network-disabled, test-owned PostgreSQL container, overlaps two identical claim transactions, and checks that only one claims/increments the attempt. It also checks that only the first finalizer can update a processing delivery.
+- **Result:** `VERIFIED` locally: focused tests pass 2/2 and `npm run test:database` passes 59/59. The test owns and removes its isolated container. No production schema, live Supabase data, UI or provider behavior changed. Live RLS, deployed API behavior, load capacity and end-to-end email delivery remain unverified.
+
 ## Phase 287 — Queue public-read SQL diagnosis and least-privilege repair
 
 ### DB-270 — Diagnose denied public reads, then test a scoped SQL repair

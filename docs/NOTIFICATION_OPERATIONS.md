@@ -25,6 +25,10 @@ The `limit` is optional, defaults to 25, and accepts only whole numbers from 1 t
 - The Admin notification queue displays a fixed instruction for that review code. It omits raw provider errors, recipient addresses, message content, provider message IDs and metadata. It cannot resend or resolve the record.
 - A run's `processed` value counts stale claims moved to review and pending deliveries handled. `results` gives only delivery IDs and safe result codes.
 
+## Concurrency contract
+
+`tests/database/notification-claim.test.mjs` exercises the same `status = pending` and expected `attempt_count` compare-and-set used by the worker, with two overlapping transactions against a test-owned PostgreSQL container. Exactly one transaction claims the delivery, incrementing the attempt once. The test also verifies that finalization only updates a row still in `processing`; a second finalizer cannot replace a completed result. This is local PostgreSQL concurrency evidence for the SQL pattern, not a live Supabase/RLS, load-capacity or provider-delivery test.
+
 ## Scheduler and rollout
 
 No Vercel Cron, GitHub Actions schedule, or other production scheduler is declared. Once the host is selected, run this endpoint no slower than the desired notification latency permits; the retry delays are minimum waits, and the next scheduled invocation performs the retry. Test schedule, secret injection, authentication, provider response handling and stale-claim behavior in isolated staging before enabling production dispatch. Provider idempotency and a manual retry/reconciliation workflow are still required before uncertain deliveries can be safely resent.
