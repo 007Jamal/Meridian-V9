@@ -5,6 +5,15 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 291 — Add isolated Bachs webhook signature verification
+
+### CORE-274 — Verify Bachs timestamped webhook signatures from the exact raw body
+
+- **Before:** the shared settlement contract accepted normalized Bachs event facts, but the repository had no provider-specific signature verifier. Official Bachs docs specify V2 `t=...,v1=...` and legacy timestamp/signature headers, HMAC-SHA256 over `timestamp.raw_body`, up to 300 seconds of timestamp tolerance, and multiple V2 signatures during rotation.
+- **Change:** added `lib/bachs-webhook-policy.ts` with the preferred V2 verifier, legacy V1 compatibility, constant-time digest comparison, timestamp freshness, strict header parsing, and a 64 KiB bounded streaming UTF-8 reader. Added isolated policy tests. Documented the implemented boundary in the provider evaluation and blueprint.
+- **Result:** `VERIFIED` locally: focused Bachs policy tests pass 6/6, the full unit suite passes 299/299, and `npm run typecheck` passes. This helper authenticates a delivery only. There is no event parser, mounted webhook route, durable inbox/deduplication, trusted attempt lookup, or atomic settlement. No Bachs credentials or payment operation were used.
+- **Source:** [Bachs webhook setup and verification](https://docs.bachs.io/guides/webhooks/overview), retrieved 2026-12-30.
+
 ## Phase 290 — Constrain notification email destinations
 
 ### CORE-273 — Reuse the Portal allowlist for outgoing notification links
