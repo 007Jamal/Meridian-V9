@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 286 — Reconcile supplied role/policy inventory with live public reads
+
+### DB-269 — Record access boundaries and detect public content permission failures
+
+- **Before:** the sanitized table-grant report did not include RLS role or policy metadata. Repair 004 had been reported successful, and the service-role zero-row access check passed.
+- **Plan:** analyze the user's complete `access_inventory` JSON, compare only zero-row public-key API probes for listed public-policy tables, and make no new grants until policy expressions and function behavior are recovered.
+- **Result:** `VERIFIED` for the supplied role/access metadata and read-only API probes. RLS is enabled for all 88 public relations and forced for none; API roles have schema `USAGE` and no `CREATE`. Five expected public reads succeed. `blog_posts` fails with `42501` on `has_permission(text)` during policy evaluation; `services`, `team_profiles`, `testimonials`, `seo_redirects`, `payment_receipts`, and `bookings` fail at table privilege checks. The policy export omitted `qual`/`with_check`, so no additional production grant/policy change is safe yet. Evidence is summarized in `supabase/baseline/access-inventory-summary.json` and `supabase/baseline/STATUS.md`.
+
 ## Phase 285 — Apply and recheck API-role structural privilege repair
 
 ### DB-268 — Confirm public structural privileges are removed
