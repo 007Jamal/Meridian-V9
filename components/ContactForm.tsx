@@ -12,8 +12,11 @@ export default function ContactForm() {
   const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
   const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [stepError, setStepError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [inquiryReference, setInquiryReference] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
-  const [consent, setConsent] = useState(false);
+  const [draftNoticeAcknowledged, setDraftNoticeAcknowledged] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -33,6 +36,7 @@ export default function ContactForm() {
   }, [searchParams]);
 
   function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setStepError("");
     setForm((f) => ({ ...f, [key]: value }));
   }
 
@@ -43,22 +47,45 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, turnstileToken, consent }),
+        body: JSON.stringify({ ...form, turnstileToken, draftNoticeAcknowledged }),
       });
-      if (!res.ok) throw new Error("Request failed");
+      const result = await res.json().catch(() => null) as { error?: unknown; inquiryId?: unknown } | null;
+      if (!res.ok) {
+        setSubmitError(typeof result?.error === "string" ? result.error : "We could not send your enquiry. Please try again.");
+        setStatus("error");
+        return;
+      }
+      setInquiryReference(typeof result?.inquiryId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(result.inquiryId) ? result.inquiryId : "");
       setStatus("sent");
     } catch {
+      setSubmitError("We could not send your enquiry. Check your connection and try again.");
       setStatus("error");
     }
+  }
+
+  function nextStep() {
+    setStepError("");
+    if (step === 1) {
+      if (!form.name.trim()) {
+        setStepError("Enter your name to continue.");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+        setStepError("Enter a valid email address to continue.");
+        return;
+      }
+    }
+    setStep((current) => Math.min(totalSteps, current + 1));
   }
 
   const totalSteps = 4;
 
   if (status === "sent") {
     return (
-      <div className="rounded-2xl bg-pale p-10 text-center">
-        <h3 className="mb-2 font-serif text-2xl text-navy">Thanks, that's sent.</h3>
-        <p className="text-sm text-gray">We'll get back to you within 24 hours, Monday to Friday.</p>
+      <div role="status" aria-live="polite" className="rounded-2xl bg-pale p-10 text-center">
+        <h3 className="mb-2 font-serif text-2xl text-navy">Your enquiry was received.</h3>
+        <p className="text-sm text-gray">Your enquiry has been recorded. Keep this reference if you contact us about it.</p>
+        {inquiryReference && <p className="mt-4 break-all text-sm font-semibold text-navy">Reference: {inquiryReference}</p>}
       </div>
     );
   }
@@ -77,11 +104,13 @@ export default function ContactForm() {
 
       {step === 1 && (
         <div className="flex flex-col gap-4">
+          {stepError && <p role="alert" className="text-sm text-red-700">{stepError}</p>}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Name">
               <input
                 value={form.name}
                 onChange={(e) => update("name", e.target.value)}
+                aria-invalid={Boolean(stepError && !form.name.trim())}
                 placeholder="Your full name"
                 className="input"
               />
@@ -91,6 +120,7 @@ export default function ContactForm() {
                 type="email"
                 value={form.email}
                 onChange={(e) => update("email", e.target.value)}
+                aria-invalid={Boolean(stepError && form.name.trim())}
                 placeholder="you@business.com"
                 className="input"
               />
@@ -159,19 +189,19 @@ export default function ContactForm() {
       {step === 4 && (
         <div>
           <p className="mb-4 text-[13.5px] text-gray">
-            Review your details, verify you're human, and confirm the privacy and terms acknowledgement before sending.
+            Review your details, verify you're human, and acknowledge the draft notice before sending.
           </p>
           <div className="space-y-4">
             <Turnstile onToken={setTurnstileToken} />
             <label className="flex items-start gap-3 rounded-xl border border-line bg-white p-4">
               <input
                 type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
+                checked={draftNoticeAcknowledged}
+                onChange={(e) => setDraftNoticeAcknowledged(e.target.checked)}
                 className="mt-0.5 h-4 w-4 rounded border-line accent-accent"
               />
               <span className="text-xs leading-5 text-gray">
-                I agree to Meridian Solutions' <Link href="/terms" className="font-semibold text-navy underline underline-offset-2">Terms</Link> and acknowledge the <Link href="/privacy" className="font-semibold text-navy underline underline-offset-2">Privacy Policy</Link>.
+                I understand the <Link href="/terms" className="font-semibold text-navy underline underline-offset-2">Terms</Link> and <Link href="/privacy" className="font-semibold text-navy underline underline-offset-2">Privacy Policy</Link> pages are draft templates awaiting review. I authorize Meridian to use the details I submit to respond to this enquiry; this does not accept final legal terms.
               </span>
             </label>
           </div>
@@ -191,7 +221,7 @@ export default function ContactForm() {
         {step < totalSteps ? (
           <button
             type="button"
-            onClick={() => setStep((s) => Math.min(totalSteps, s + 1))}
+            onClick={nextStep}
             className="rounded-full bg-navy px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-dark"
           >
             Next
@@ -199,7 +229,7 @@ export default function ContactForm() {
         ) : (
           <button
             type="submit"
-            disabled={status === "submitting" || !turnstileToken || !consent}
+          disabled={status === "submitting" || !turnstileToken || !draftNoticeAcknowledged}
             className="rounded-full bg-navy px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-dark disabled:opacity-60"
           >
             {status === "submitting" ? "Sending…" : "Send Inquiry"}
@@ -207,7 +237,7 @@ export default function ContactForm() {
         )}
       </div>
       {status === "error" && (
-        <p className="mt-3 text-sm text-red-600">Something went wrong. Please try again.</p>
+        <p role="alert" className="mt-3 text-sm text-red-600">{submitError || "Something went wrong. Please try again."}</p>
       )}
     </form>
   );
@@ -215,9 +245,9 @@ export default function ContactForm() {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-[12.5px] font-semibold text-navy">{label}</label>
+    <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-navy">
+      <span>{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

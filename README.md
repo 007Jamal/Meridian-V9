@@ -1,4 +1,6 @@
-# Meridian Solutions — Finance & Document Update
+# Meridian Solutions — Application Workspace
+
+The working base is Meridian-V9 with the independently developed authentication, authorization, proposal and verification work reconciled on `work/reconcile-v9`. The user-approved roles are `super_admin`, `admin`, `staff`, `client`, with compatibility for existing records. See [the reconciliation report](docs/V9_RECONCILIATION.md), [implementation blueprint](docs/IMPLEMENTATION_BLUEPRINT.md) and [fix log](fixlog.md) for completed work, evidence and remaining architecture requirements. Financial/provider descriptions below still require live integration verification.
 
 This source includes the finance/document work for Meridian's client and admin portals.
 
@@ -36,12 +38,15 @@ npm run build
 
 `npm run check:env` validates the required production environment variable names and the Supabase URL. It does not print or validate secret values.
 
+`npm run check:supabase` separately checks whether the configured service credential is accepted by Supabase Auth and can perform zero-row reads on eight core tables. It prints status/error codes without keys or business rows. A valid API key can still encounter PostgreSQL table permission denial. See [the live access diagnosis](supabase/baseline/STATUS.md) before replacing credentials or changing grants.
+
 ### Hosting
 
 - Deploy the Next.js application on Vercel (or another Node 22+ Next.js host).
 - Point the public Meridian domain through Cloudflare DNS. Keep the application hostname proxied through Cloudflare when using Cloudflare WAF/DDoS protection and Turnstile.
 - Do not add a second CDN in front of Vercel; let Next.js/Vercel handle application and asset caching.
 - Configure the same environment variables from `.env.example` in the production host. Never expose service-role, Resend, Turnstile secret, DeepSeek, or notification-dispatch secrets as browser variables.
+- The notification worker request, retry behavior, stale-delivery review state and scheduler rollout requirements are documented in [notification operations](docs/NOTIFICATION_OPERATIONS.md). No production scheduler is configured yet.
 
 ### Public caching
 
@@ -70,7 +75,7 @@ npm run check:env
 npm run build
 ```
 
-The lockfile already contains `@next/swc-linux-x64-gnu` for the current Next.js version. The sandbox used during development could not download that package from npm, so its local production build cannot be used as the final deployment verification. Vercel's Linux build environment should install it from the lockfile.
+The synchronized lockfile includes the platform-specific Next.js packages. A clean Node 22/npm 10.9.2 installation and local Linux production build have passed. Vercel's build and staging behavior still need separate verification.
 
 ### Vercel + Cloudflare
 
@@ -87,17 +92,20 @@ node scripts/verify-deployment.mjs https://meridiansolutions.agency
 
 The smoke test checks the public pages, `robots.txt`, `sitemap.xml`, HTTP status, cache headers and indexing headers.
 
-## Next.js 16.3.8 security upgrade
+## Next.js security baseline
 
-This release candidate targets Next.js 16.3.8. The dependency lockfile is intentionally left unchanged until a machine with npm registry access can regenerate it; do **not** run `npm ci` from this package until the lockfile has been regenerated.
+The manifest and lockfile currently pin Next.js 16.5.3. Use Node 22 and npm 10.9.2 with `npm ci --include=optional` for a reproducible install. The earlier upgrade helper pinned 16.3.8 and has been removed because running it would downgrade the current dependency.
 
-On a networked Linux/CI machine:
+For a future security upgrade, select a reviewed vendor-fixed release, update the exact manifest and lockfile together, then run `npm audit`, `npm test`, `npm run typecheck`, `npm run check:env` and `npm run build`. Verify the result in CI and staging before production approval.
 
-```bash
-node scripts/upgrade-next-16-3.mjs
-npm run typecheck
-npm run check:env
-npm run build
-```
+## Implementation foundation
 
-Then run the deployment smoke test against the resulting Vercel deployment. Do not deploy the release candidate until the lockfile, Linux SWC package, production build, and smoke tests all pass.
+The implementation order and architecture audit are in [the blueprint](docs/IMPLEMENTATION_BLUEPRINT.md). Database baseline recovery is documented under [supabase/baseline](supabase/baseline/README.md). The current [permission contract](docs/PERMISSIONS.md) records implemented behavior and remaining database enforcement work.
+
+Run `npm test` for permission, business workflow, redirect and metadata sanitization regression tests. The initial GitHub Actions workflow validates frozen installation, tests, route type generation and TypeScript. Production builds and database integration gates still need staging configuration and the recovered migration/function source.
+
+Standard development and build commands now use the verified Webpack configuration. Run `npm run test:browser` to build the current source and exercise the authentication UI with mocked provider responses. Install a Playwright Chromium browser with `npx playwright install chromium`, or set `CHROMIUM_PATH` to an installed Chromium executable. The tests start and stop their own local production server on port 3100 and block external browser requests. No real auth emails or account mutations are performed.
+
+The [proposal workspace](docs/PROPOSALS.md) adds private Admin drafts with validated terms and conflict detection. Its browser checks use a separate test-owned server on port 3101 with an in-memory provider. Run `npm run test:database` for the isolated PostgreSQL commercial/RLS and inventory checks; Docker is required. The fixture is not the deployed schema.
+
+Live access findings are in [client verification](docs/CLIENT_ACCESS.md). `node scripts/verify-client-access.mjs --live-fixtures` explicitly opts into creating and cleaning up disposable Auth accounts. It is separate from CI/offline tests and currently reports the deployed recursive profile-update policy failure.

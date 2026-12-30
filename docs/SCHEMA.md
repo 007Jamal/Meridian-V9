@@ -1,10 +1,11 @@
 # Meridian Solutions — Data Model & Schema Specification
 
 > **Status:** design authority for the revised *client-first* model.
-> **Important:** this repository contains **no SQL migrations**. The live schema exists only in
-> Supabase project `aveyovkshhduzpimsgam`. Everything marked *Discovered* below was inferred from
-> the TypeScript data layer, not from introspection. Run `supabase/introspection.sql` and reconcile
-> before applying any migration.
+> **Reconciled status:** the user selected the four-role model below. Imported SQL is retained as
+> review candidates under `supabase/candidates/v9/`, not approved executable migrations. The live
+> API baseline in `supabase/baseline/` establishes 88 entities and 18 RPC signatures; policy and
+> function source remains incomplete. Earlier *Discovered* entries below were inferred from the
+> data layer and must be reconciled against that evidence. See `supabase/MIGRATION_REVIEW.md`.
 
 ---
 
@@ -36,21 +37,25 @@
 There is **no** `client_admin` / `client_member` split. Multiple people can be attached to one
 client through `client_users` (see §4) without inventing a client hierarchy.
 
-### Discovered live roles
+### Application role compatibility
 
-`lib/admin-core.ts` and `lib/admin-finance.ts` read `profiles.role` and match `founder` / `ceo`,
-then fall back to `role_permissions` + `permission_grants`. The revised four roles therefore need
-a **mapping**, not a destructive rename:
+These are application mappings in `lib/access-policy.ts`, not verified live role rows. The
+structure-first phase defers database inspection and changes. Preserve these aliases for
+compatibility while using the approved four-role model in product behavior:
 
-| Live value (observed) | Revised role |
+| Application role value | Canonical role |
 | --- | --- |
 | `founder` | `super_admin` |
 | `ceo` | `admin` |
-| (internal staff roles) | `staff` |
-| (client portal users) | `client` |
+| `lead`, `contractor` | `staff` |
+| `super_admin`, `admin`, `staff`, `client` | Same value |
 
-The foundation migration defines helpers that recognise **both** vocabularies so old and new rows
-coexist during the transition (`public.is_staff()`, `public.is_super_admin()`).
+Live role enum values, profile rows, grants and deployed policies still require reconciliation
+before database integration. Do not treat these application aliases as a finding about production.
+
+The unapplied candidate foundation migration defines helpers that recognise both vocabularies
+(`public.is_staff()`, `public.is_super_admin()`). This does not establish their live presence,
+ownership, grants or behavior.
 
 ---
 
@@ -271,12 +276,13 @@ a client must not read `visibility = 'internal'` tasks/documents; a client must 
 
 ## 10. Reconciliation with the live database
 
-Because there are no migrations in the repo, the following is the required order of operations.
+No executable reconciliation migration has been approved yet. Use this order of operations.
 
 1. Run `supabase/introspection.sql` in the Supabase SQL editor and save the output.
 2. Diff it against §3–§9. Produce a mapping table of *existing table → target table*.
-3. Apply `supabase/migrations/0001_client_first_foundation.sql` (additive; creates only what is
-   missing).
+3. Review `supabase/candidates/v9/0001_client_first_foundation.sql` against the actual baseline,
+   resolve the findings in `supabase/MIGRATION_REVIEW.md`, test new/existing-table behavior and
+   scope rules, then promote reviewed additive SQL to the executable migration directory.
 4. Apply data backfills (role mapping, `clients` rows from `client_id`/`client_organization_id`).
 5. Only then add FKs / tighten NOT NULLs / drop legacy columns.
 
@@ -289,6 +295,6 @@ Because there are no migrations in the repo, the following is the required order
 | 0003 enforce | FKs, NOT NULL, CHECK constraints, RLS on existing tables | with care |
 | 0004 cleanup | drop legacy columns once nothing reads them | no |
 
-> `0001` is intentionally non-destructive. It does **not** rename `profiles.role`, does **not**
-> drop `client_organization_id`, and does **not** alter existing tables. Those are later phases
-> that require the introspection output.
+> The imported `0001` does not rename `profiles.role` or drop `client_organization_id`, but it
+> **does** alter an existing `clients` table and replace a live helper. Its initial guarantee
+> must not be treated as verification. Resolve the migration review before applying it.

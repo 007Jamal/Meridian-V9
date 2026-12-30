@@ -1,0 +1,32 @@
+{
+  "evidence": "User-supplied Supabase SQL Editor access_inventory JSON, followed by zero-row PostgREST probes using the configured publishable key.",
+  "roles": {
+    "anon": { "can_login": false, "bypass_rls": false },
+    "authenticated": { "can_login": false, "bypass_rls": false },
+    "service_role": { "can_login": false, "bypass_rls": true },
+    "authenticator": { "can_login": true, "bypass_rls": false }
+  },
+  "public_schema": {
+    "anon": { "usage": true, "create": false },
+    "authenticated": { "usage": true, "create": false },
+    "service_role": { "usage": true, "create": false }
+  },
+  "public_relations": {
+    "count": 88,
+    "rls_enabled": 88,
+    "rls_forced": 0,
+    "note": "Policies are permissive and the export lists role/command/name only; it omits USING and WITH CHECK expressions. This is not sufficient to verify tenant or permission scope."
+  },
+  "anonymous_zero_row_api_probes": {
+    "http_200": ["announcements", "faqs", "homepage_sections", "portfolio_projects", "seo_metadata"],
+    "http_401_42501_function_permission": {
+      "blog_posts": "Policy evaluation calls public.has_permission(text), which anon cannot execute."
+    },
+    "http_401_42501_table_permission": ["services", "team_profiles", "testimonials", "seo_redirects", "payment_receipts", "bookings"]
+  },
+  "review_notes": [
+    "The access_inventory reports anon table SELECT on blog_posts, but the live zero-row Data API probe fails with 42501 while evaluating has_permission(text); the policy predicate and function body are not in the export.",
+    "Policy names alone do not establish that a public SELECT is filtered to published content or that authenticated access is tenant-scoped.",
+    "No production grant or policy change was made from these probes."
+  ]
+}

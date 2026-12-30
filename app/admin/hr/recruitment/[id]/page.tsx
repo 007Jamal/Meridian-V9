@@ -1,0 +1,20 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import AdminShell from "@/components/admin/AdminShell";
+import OperationsNav from "@/components/admin/OperationsNav";
+import WorkspaceState from "@/components/admin/WorkspaceState";
+import { isUuid } from "@/lib/client-commercial-policy";
+import { loadRecruitmentApplicants, loadRecruitmentOpenings, operationsAccess } from "@/lib/admin-operations-data";
+import { operationsPage } from "@/lib/admin-operations-policy";
+
+export default async function RecruitmentOpeningPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string | string[] }> }) {
+  const { id } = await params, page = operationsPage((await searchParams).page);
+  if (!isUuid(id)) notFound();
+  const access = await operationsAccess("hr.view"), opening = access.allowed ? await loadRecruitmentOpenings(1, id) : null;
+  if (!opening?.ok) {
+    if (opening?.status === 404) notFound();
+    return <AdminShell title="Recruitment opening"><OperationsNav/><WorkspaceState error={access.allowed} title={access.allowed ? "Recruitment opening unavailable" : "Permission required"} description="We could not verify and load this opening."/></AdminShell>;
+  }
+  const record = opening.rows[0], manager = await operationsAccess("hr.manage"), applicants = manager.allowed ? await loadRecruitmentApplicants(id, page) : null;
+  return <AdminShell title="Recruitment opening"><OperationsNav/><div className="space-y-6"><Link href="/admin/hr/recruitment" className="text-sm font-semibold text-accent">Back to recruitment openings</Link><header><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Human resources</p><h1 className="mt-2 break-words font-serif text-4xl">{record.title}</h1></header><section className="rounded-2xl border border-line bg-white p-5 sm:p-7"><h2 className="font-serif text-2xl">Opening record</h2><dl className="mt-5 grid gap-5 text-sm sm:grid-cols-2"><div><dt className="text-gray">Recorded status</dt><dd className="mt-1 font-semibold">{record.status}</dd></div><div><dt className="text-gray">Employment type</dt><dd className="mt-1 font-semibold">{record.employmentType || "Not recorded"}</dd></div></dl>{record.description && <p className="mt-5 whitespace-pre-wrap break-words text-sm leading-7 text-gray">{record.description}</p>}<p className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6">Read-only review. Publishing, candidate decisions and employee account or role creation are not available here.</p></section><section aria-label="Applicant records" className="rounded-2xl border border-line bg-white p-5 sm:p-7"><h2 className="font-serif text-2xl">Applicants</h2>{!manager.allowed ? <p className="mt-3 text-sm leading-7 text-gray">Candidate names and contact details require HR management access.</p> : !applicants?.ok ? <WorkspaceState error title="Applicant records unavailable" description="Candidate records could not be verified. Please try again." href={`/admin/hr/recruitment/${id}?page=${page}`} label="Try again"/> : applicants.rows.length ? <><ul className="mt-4 divide-y divide-line">{applicants.rows.map(applicant=><li key={applicant.id} className="grid gap-2 py-4 text-sm sm:grid-cols-[1fr_1.4fr_auto]"><span className="font-semibold">{applicant.name}</span><span className="break-all text-gray">{applicant.email}</span><span className="text-gray">{applicant.stage}</span></li>)}</ul><nav aria-label="Applicant pages" className="mt-4 flex items-center justify-between gap-3 text-sm">{page>1?<Link href={`/admin/hr/recruitment/${id}?page=${page-1}`} className="font-semibold text-accent">Previous</Link>:<span/>}<span>Page {page}</span>{applicants.hasMore?<Link href={`/admin/hr/recruitment/${id}?page=${page+1}`} className="font-semibold text-accent">Next</Link>:<span/>}</nav><p className="mt-4 text-xs leading-5 text-gray">Phone, resume files and reviewer notes are not included in this view. No stage or hiring decision can be changed.</p></> : <p className="mt-3 text-sm text-gray">No applicant records were returned for this opening.</p>}</section></div></AdminShell>;
+}

@@ -1,12 +1,12 @@
 import { requireAdminAccess } from "@/lib/admin-core";
 
-const RESOURCES: Record<string, { table: string; permission: string; writePermission?: string; writable: boolean; deletePermission?: string; deletable?: boolean }> = {
+const RESOURCES: Record<string, { table: string; permission: string; writePermission?: string; writable: boolean; deletePermission?: string; deletable?: boolean; genericEndpoint?: boolean }> = {
   inquiries: { table: "inquiries", permission: "crm.view", writePermission: "crm.manage", writable: true, deletable: false },
   projects: { table: "projects", permission: "projects.view", writePermission: "projects.manage", writable: true, deletable: false },
   milestones: { table: "milestones", permission: "projects.view", writePermission: "projects.manage", writable: true, deletable: false },
   tasks: { table: "project_tasks", permission: "tasks.view", writePermission: "tasks.create", writable: true, deletePermission: "tasks.create", deletable: true },
   changeRequests: { table: "change_requests", permission: "projects.view", writePermission: "projects.manage", writable: true, deletable: false },
-  proposals: { table: "proposals", permission: "crm.view", writePermission: "crm.manage", writable: true, deletable: false },
+  proposals: { table: "proposals", permission: "crm.view", writePermission: "crm.manage", writable: false, deletable: false },
   agreements: { table: "agreements", permission: "crm.view", writePermission: "crm.manage", writable: true, deletable: false },
   support: { table: "support_cases", permission: "clients.view", writePermission: "clients.manage", writable: true, deletable: false },
   meetings: { table: "project_meetings", permission: "projects.view", writePermission: "projects.manage", writable: true, deletable: false },
@@ -27,17 +27,17 @@ const RESOURCES: Record<string, { table: string; permission: string; writePermis
   announcements: { table: "announcements", permission: "content.view", writePermission: "content.manage", writable: true },
   seo: { table: "seo_metadata", permission: "content.view", writePermission: "content.manage", writable: true },
   redirects: { table: "seo_redirects", permission: "content.view", writePermission: "content.manage", writable: true },
-  finance: { table: "payments", permission: "finance.view", writable: false, deletable: false },
-  refunds: { table: "refunds", permission: "finance.view", writePermission: "finance.manage", writable: true },
-  expenses: { table: "expenses", permission: "finance.view", writePermission: "finance.manage", writable: true },
-  adjustments: { table: "financial_adjustments", permission: "finance.view", writePermission: "finance.manage", writable: true },
-  taxRecords: { table: "tax_records", permission: "finance.view", writePermission: "finance.manage", writable: true },
+  finance: { table: "payments", permission: "finance.view", writable: false, deletable: false, genericEndpoint: false },
+  refunds: { table: "refunds", permission: "finance.view", writePermission: "finance.manage", writable: true, genericEndpoint: false },
+  expenses: { table: "expenses", permission: "finance.view", writePermission: "finance.manage", writable: true, genericEndpoint: false },
+  adjustments: { table: "financial_adjustments", permission: "finance.view", writePermission: "finance.manage", writable: true, genericEndpoint: false },
+  taxRecords: { table: "tax_records", permission: "finance.view", writePermission: "finance.manage", writable: true, genericEndpoint: false },
 };
 
-export function getResource(name: string) { return RESOURCES[name]; }
+export function getResource(name: string) { return Object.hasOwn(RESOURCES, name) ? RESOURCES[name] : undefined; }
 
 export async function requireResource(name: string, write = false) {
-  const config = RESOURCES[name];
+  const config = getResource(name);
   if (!config) return { ...await requireAdminAccess(), config: null, allowed: false };
   const permission = write && config.writable ? (config.writePermission || config.permission.replace(/\.view$/, ".manage")) : config.permission;
   const auth = await requireAdminAccess(permission);

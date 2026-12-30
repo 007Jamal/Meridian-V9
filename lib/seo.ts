@@ -33,10 +33,22 @@ const publicRoutes: Record<string, { title: string; description: string }> = {
     description:
       "Insights on software development, SaaS, ecommerce, websites, technology and building digital products.",
   },
+  "/faq": {
+    title: "Frequently Asked Questions",
+    description: "Answers about Meridian Solutions services, project delivery, pricing, support and client security.",
+  },
+  "/assistant": {
+    title: "AI Assistance and Human Support",
+    description: "Find Meridian Solutions information and contact the team while AI assistance is being prepared.",
+  },
   "/contact": {
     title: "Start a Project",
     description:
       "Tell Meridian Solutions what you are building, what you need and where you want to go next.",
+  },
+  "/consultation": {
+    title: "Request a Consultation",
+    description: "Prepare a consultation request with Meridian Solutions and share a preferred time for availability review.",
   },
   "/privacy": {
     title: "Privacy Policy",
@@ -49,7 +61,10 @@ const publicRoutes: Record<string, { title: string; description: string }> = {
 };
 
 export function absoluteUrl(path: string) {
-  return new URL(path, SITE_URL).toString();
+  const base = new URL(SITE_URL);
+  const url = new URL(path, base);
+  if (url.origin !== base.origin) throw new TypeError("SEO URLs must stay on the Meridian site origin.");
+  return url.toString();
 }
 
 export function createPageMetadata(path: string, overrides: Partial<Metadata> = {}): Metadata {

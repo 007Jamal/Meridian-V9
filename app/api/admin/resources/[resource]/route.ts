@@ -1,68 +1,36 @@
 import { NextResponse } from "next/server";
 import { getResource, requireResource } from "@/lib/admin-api";
-import { parseLimit, parseOffset } from "@/lib/admin-query";
 
 export const runtime = "nodejs";
 
-function cleanPayload(value: unknown) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const result = { ...(value as Record<string, unknown>) };
-  delete result.id; delete result.created_at; delete result.updated_at;
-  return result;
+async function unavailable(resource: string, write: boolean) {
+  const auth = await requireResource(resource, write);
+  const headers = { "Cache-Control": "private, no-store" };
+  if (!auth.user) return NextResponse.json({ error: "Authentication required." }, { status: 401, headers });
+  if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403, headers });
+  return NextResponse.json({ error: "Generic resource access is unavailable until a dedicated scope and workflow contract is verified." }, { status: 410, headers });
 }
 
-export async function GET(request: Request, context: { params: Promise<{ resource: string }> }) {
+export async function GET(_request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
-  const config = getResource(resource);
-  if (!config) return NextResponse.json({ error: "Unknown resource." }, { status: 404 });
-  const auth = await requireResource(resource);
-  if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const url = new URL(request.url);
-  const limit = parseLimit(url.searchParams.get("limit"));
-  const offset = parseOffset(url.searchParams.get("offset"));
-  const { data, error } = await auth.supabase.from(config.table).select("*").range(offset, offset + limit - 1);
-  if (error) return NextResponse.json({ error: "Unable to load resource." }, { status: 400 });
-  return NextResponse.json({ data: data ?? [], limit, offset });
+  if (!getResource(resource)) return NextResponse.json({ error: "Unknown resource." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  return unavailable(resource, false);
 }
 
-export async function POST(request: Request, context: { params: Promise<{ resource: string }> }) {
+export async function POST(_request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
-  const config = getResource(resource);
-  if (!config?.writable) return NextResponse.json({ error: "Resource is not writable." }, { status: 403 });
-  const auth = await requireResource(resource, true);
-  if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const payload = cleanPayload(await request.json());
-  if (!payload) return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
-  const { data, error } = await auth.supabase.from(config.table).insert(payload).select("*").single();
-  if (error) return NextResponse.json({ error: "Unable to create resource." }, { status: 400 });
-  return NextResponse.json({ data }, { status: 201 });
+  if (!getResource(resource)) return NextResponse.json({ error: "Unknown resource." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  return unavailable(resource, true);
 }
 
-export async function PATCH(request: Request, context: { params: Promise<{ resource: string }> }) {
+export async function PATCH(_request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
-  const config = getResource(resource);
-  if (!config?.writable) return NextResponse.json({ error: "Resource is not writable." }, { status: 403 });
-  const auth = await requireResource(resource, true);
-  if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const url = new URL(request.url);
-  const id = url.searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "Missing id." }, { status: 400 });
-  const payload = cleanPayload(await request.json());
-  if (!payload) return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
-  const { data, error } = await auth.supabase.from(config.table).update(payload).eq("id", id).select("*").single();
-  if (error) return NextResponse.json({ error: "Unable to update resource." }, { status: 400 });
-  return NextResponse.json({ data });
+  if (!getResource(resource)) return NextResponse.json({ error: "Unknown resource." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  return unavailable(resource, true);
 }
 
-export async function DELETE(request: Request, context: { params: Promise<{ resource: string }> }) {
+export async function DELETE(_request: Request, context: { params: Promise<{ resource: string }> }) {
   const { resource } = await context.params;
-  const config = getResource(resource);
-  if (!config?.writable || !config.deletable) return NextResponse.json({ error: "Resource deletion is not permitted." }, { status: 403 });
-  const auth = await requireResource(resource, true);
-  if (!auth.allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const id = new URL(request.url).searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "Missing id." }, { status: 400 });
-  const { error } = await auth.supabase.from(config.table).delete().eq("id", id);
-  if (error) return NextResponse.json({ error: "Unable to delete resource." }, { status: 400 });
-  return NextResponse.json({ ok: true });
+  if (!getResource(resource)) return NextResponse.json({ error: "Unknown resource." }, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  return unavailable(resource, true);
 }

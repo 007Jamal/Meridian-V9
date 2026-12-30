@@ -1,10 +1,5 @@
-import { redirect } from "next/navigation";
-import AdminTablePage from "@/components/admin/AdminTablePage";
-import { requireAdminAccess } from "@/lib/admin-core";
-
-export default async function Page() {
-  const { supabase, allowed } = await requireAdminAccess("staff.view");
-  if (!allowed) redirect("/login?next=/admin/people");
-  const { data } = await supabase.from("profiles").select("id,full_name,email,role,department_id,employment_status").limit(100);
-  return <AdminTablePage title="People" eyebrow="People" description="Manage people within the Meridian operating system." rows={data ?? []} columns={[{ key: "id", label: "Id" }, { key: "full_name", label: "Full Name" }, { key: "email", label: "Email" }, { key: "role", label: "Role" }, { key: "department_id", label: "Department Id" }, { key: "employment_status", label: "Employment Status" }]} />;
-}
+import { loadPeople } from "@/lib/admin-operations-data";
+import { operationsPage } from "@/lib/admin-operations-policy";
+import { applicationRole } from "@/lib/access-policy";
+import OperationsList from "@/components/admin/OperationsList";
+export default async function PeoplePage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=operationsPage((await searchParams).page),result=await loadPeople(page);return <OperationsList title="People" description="Account identities, authority roles, operational departments and working relationships remain separate. HR records have their own permission boundary." base="/admin/people" page={page} denied={!result.ok&&result.status===403} error={!result.ok&&result.status!==403} hasMore={result.ok&&result.hasMore} rows={result.ok?result.rows.map(person=>({id:person.id,title:person.name,summary:person.email,meta:`Role: ${applicationRole(person.role)||"Unknown"} · Relationship: ${person.relationship||"Not recorded"} · Account activity: ${person.activity||"Not recorded"}`})):[]}/>;}

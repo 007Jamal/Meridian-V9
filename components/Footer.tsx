@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import { services } from "@/lib/services-data";
+import CookiePreferencesButton from "./CookiePreferencesButton";
 
 export default function Footer() {
   return (
@@ -48,9 +49,10 @@ export default function Footer() {
           <div>
             <h5 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#7d92b8]">Resources</h5>
             <ul className="flex flex-col gap-3">
-              <li><Link href="/#faq" className="text-sm text-[#c7d5ec] hover:text-white">FAQ</Link></li>
+              <li><Link href="/faq" className="text-sm text-[#c7d5ec] hover:text-white">FAQ</Link></li>
               <li><Link href="/privacy" className="text-sm text-[#c7d5ec] hover:text-white">Privacy Policy</Link></li>
               <li><Link href="/terms" className="text-sm text-[#c7d5ec] hover:text-white">Terms of Service</Link></li>
+              <li><CookiePreferencesButton /></li>
               <li><Link href="/login" className="text-sm text-[#c7d5ec] hover:text-white">Client Login</Link></li>
             </ul>
           </div>

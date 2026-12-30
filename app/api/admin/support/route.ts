@@ -1,35 +1,9 @@
-import { NextResponse } from "next/server";
-import { requireAdminAccess } from "@/lib/admin-core";
-import { transitionWorkflow } from "@/lib/workflow-service";
+import { adminUnverifiedOperation } from "@/lib/admin-unverified-operation";
 
 export const runtime = "nodejs";
-export async function GET(request: Request) {
-  const { supabase, allowed } = await requireAdminAccess("clients.manage");
-  if (!allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const url = new URL(request.url); const id = url.searchParams.get("id");
-  let q = supabase.from("support_cases").select("*").order("updated_at", { ascending: false });
-  if (id) q = q.eq("id", id);
-  const { data, error } = await q;
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ data: id ? data?.[0] ?? null : data });
-}
-export async function POST(request: Request) {
-  const { supabase, user, allowed } = await requireAdminAccess("clients.manage");
-  if (!allowed || !user) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const body = await request.json();
-  if (!body?.title) return NextResponse.json({ error: "title is required." }, { status: 400 });
-  const { data, error } = await supabase.from("support_cases").insert({ ...(body || {}), created_by: user.id }).select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ data }, { status: 201 });
-}
-export async function PATCH(request: Request) {
-  const body = await request.json(); const id = String(body?.id || "");
-  if (!id) return NextResponse.json({ error: "id is required." }, { status: 400 });
-  if (body.status) { const result = await transitionWorkflow("support_cases", id, String(body.status), body.fields || {}); return NextResponse.json(result.body, { status: result.status }); }
-  const { supabase, allowed } = await requireAdminAccess("clients.manage");
-  if (!allowed) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  const changes = { ...(body.fields || {}) }; delete changes.id; delete changes.created_at;
-  const { data, error } = await supabase.from("support_cases").update(changes).eq("id", id).select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ data });
-}
+
+const unavailable = "Support writes require verified client scope, status, communication, audit and notification transactions.";
+
+export async function GET() { return adminUnverifiedOperation("clients.manage", "The generic support API is unavailable until its client scope and read projection are verified."); }
+export async function POST() { return adminUnverifiedOperation("clients.manage", unavailable); }
+export async function PATCH() { return adminUnverifiedOperation("clients.manage", unavailable); }

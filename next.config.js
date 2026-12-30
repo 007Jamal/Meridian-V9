@@ -43,6 +43,7 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  ...(process.env.CODEX_PREVIEW_HOST ? { allowedDevOrigins: [process.env.CODEX_PREVIEW_HOST] } : {}),
   // Hides the Next.js dev-tools badge (the "Issues" tab in the bottom-left corner).
   // Development only — has no effect on the production build.
   devIndicators: false,
@@ -66,6 +67,14 @@ const nextConfig = {
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/portal/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
       { source: "/login/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
+      ...["/auth/:path*", "/invite/:path*", "/forgot-password", "/reset-password"].map((source) => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: "no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      })),
     ];
   },
 };

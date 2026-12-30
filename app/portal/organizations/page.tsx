@@ -1,0 +1,7 @@
+import Link from "next/link";
+import PortalWorkspaceState from "@/components/portal/PortalWorkspaceState";
+import {loadClientOrganizations} from "@/lib/portal-workspace-data";
+export default async function OrganizationsPage(){
+  const result=await loadClientOrganizations();
+  return <div className="space-y-7"><header><p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Account access</p><h1 className="mt-2 font-serif text-4xl text-navy">Organizations</h1><p className="mt-3 max-w-2xl text-sm leading-7 text-gray">View organizations you can currently access. A business name or matching email alone does not grant membership.</p></header>{!result.ok?<PortalWorkspaceState error title="Organizations unavailable" description="We could not verify your organization memberships. Please try again later."/>:result.rows.length?<section aria-label="Your organizations" className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">{result.rows.map(organization=><Link key={organization.id} href={`/portal/organizations/${organization.id}`} className="block p-5 hover:bg-pale"><h2 className="text-sm font-semibold text-navy">{organization.name}</h2><p className="mt-2 text-xs text-gray">Active membership · View organization</p></Link>)}</section>:<PortalWorkspaceState title="No active organizations" description="Your individual account can still have its own enquiries and projects. Organization access requires an active membership."/>}</div>;
+}

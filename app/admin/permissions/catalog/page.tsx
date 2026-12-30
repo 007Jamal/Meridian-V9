@@ -1,0 +1,5 @@
+import {redirect} from "next/navigation";
+import OperationsList from "@/components/admin/OperationsList";
+import {loadPermissionCatalog,operationsAccess} from "@/lib/admin-operations-data";
+import {operationsPage} from "@/lib/admin-operations-policy";
+export default async function PermissionCatalogPage({searchParams}:{searchParams:Promise<{page?:string|string[]}>}){const page=operationsPage((await searchParams).page),access=await operationsAccess("permissions.manage");if(!access.allowed)redirect("/login?next=/admin/permissions/catalog");const result=await loadPermissionCatalog(page);return <OperationsList title="Permission catalog" description="Review the registered permission keys and sensitivity labels. Catalog metadata describes possible authority; it does not grant access." base="/admin/permissions/catalog" page={page} error={!result.ok} rows={result.ok?result.rows.map(row=>({id:row.key,title:row.name,summary:row.description,meta:`${row.domain} · ${row.key} · ${row.sensitive?"Sensitive":"Standard"}`})):[]} hasMore={result.ok&&result.hasMore}/>;}

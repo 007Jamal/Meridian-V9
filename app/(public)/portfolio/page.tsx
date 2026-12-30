@@ -3,6 +3,7 @@ import { createPageMetadata } from "@/lib/seo";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import Link from "next/link";
+import { publicContentPage, publicContentWindow } from "@/lib/public-content-pagination";
 
 const conceptProject = {
   slug: "carepath",
@@ -14,28 +15,39 @@ const conceptProject = {
 
 export const metadata: Metadata = createPageMetadata("/portfolio");
 export const revalidate = 300;
+const pageSize = 12;
 
 const getPublishedProjects = unstable_cache(
-  async () => {
-    const supabase = createPublicClient();
-    const { data } = await supabase
-      .from("portfolio_projects")
-      .select("slug,title,summary,project_type,featured,display_order")
-      .eq("status", "published")
-      .order("featured", { ascending: false })
-      .order("display_order", { ascending: true });
-    return data ?? [];
+  async (start: number, queryEnd: number) => {
+    try {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from("portfolio_projects")
+        .select("slug,title,summary,project_type,featured,display_order")
+        .eq("status", "published")
+        .order("featured", { ascending: false })
+        .order("display_order", { ascending: true })
+        .order("slug", { ascending: true })
+        .range(start, queryEnd);
+      if (error || !data) return null;
+      const visibleCount = queryEnd - start;
+      return { projects: data.slice(0, visibleCount), hasMore: data.length > visibleCount };
+    } catch {
+      return null;
+    }
   },
   ["public-portfolio-projects"],
   { revalidate: 300, tags: ["public-portfolio-projects"] },
 );
 
-export default async function PortfolioPage() {
-  const data = await getPublishedProjects();
+export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+  const page = publicContentPage((await searchParams).page);
+  const window = publicContentWindow(page, pageSize, 1);
+  const result = await getPublishedProjects(window.start, window.queryEnd);
 
   const projects = [
-    conceptProject,
-    ...(data ?? []).filter((project) => project.slug !== conceptProject.slug).map((project) => ({
+    ...(page === 1 ? [conceptProject] : []),
+    ...(result?.projects ?? []).filter((project) => project.slug !== conceptProject.slug).map((project) => ({
       slug: project.slug,
       title: project.title,
       desc: project.summary || "A Meridian Solutions project.",
@@ -52,6 +64,7 @@ export default async function PortfolioPage() {
         <h1 className="font-serif text-[38px] leading-[1.15] text-navy">A look at what <em className="italic text-accent">we build.</em></h1>
         <p className="mt-3.5 text-[16.5px] text-gray">A mix of delivered client projects and concept work that shows what we're capable of.</p>
       </div>
+      {result === null && <p role="alert" className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-7 text-navy">Published client projects are temporarily unavailable. Only the clearly labelled concept work is shown where applicable.</p>}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((p) => (
           <Link key={p.slug} href={`/portfolio/${p.slug}`} className="group block overflow-hidden rounded-card border border-line bg-white transition hover:-translate-y-1 hover:shadow-[0_20px_40px_-18px_rgba(20,43,79,0.22)]">
@@ -63,6 +76,8 @@ export default async function PortfolioPage() {
           </Link>
         ))}
       </div>
+      {result !== null && page > 1 && projects.length === 0 && <div className="mt-6 rounded-2xl border border-line bg-white p-7 text-center"><p className="text-sm text-gray">There are no projects on this page.</p><Link href="/portfolio" className="mt-4 inline-flex font-semibold text-accent hover:underline">Browse the portfolio</Link></div>}
+      {result !== null && (page > 1 || result.hasMore) && <nav aria-label="Portfolio pages" className="mt-10 flex items-center justify-between gap-4"><div>{page > 1 ? <Link href={page === 2 ? "/portfolio" : `/portfolio?page=${page - 1}`} className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-navy">← Previous projects</Link> : <span/>}</div><span className="text-sm text-gray">Page {page}</span><div>{result.hasMore ? <Link href={`/portfolio?page=${page + 1}`} className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-navy">More projects →</Link> : <span/>}</div></nav>}
     </section>
   );
 }

@@ -15,6 +15,10 @@ export default function AdminNotFound() {
     <NotFoundContent
       title="We couldn't find that record."
       message="This client, project, invoice or page may have been removed, or you may not have permission to view it."
+      homeHref="/admin"
+      homeLabel="Back to admin"
+      secondaryHref="/admin/support"
+      secondaryLabel="Open support"
     />
   );
 }

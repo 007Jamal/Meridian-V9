@@ -6,6 +6,8 @@ import ThemeControl from "./ThemeControl";
 const navLinks = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/blog", label: "Blog" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/assistant", label: "AI assistance" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

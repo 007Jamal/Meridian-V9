@@ -1,8 +1,9 @@
 import Link from "next/link";
-import DotBlob from "@/components/DotBlob";
 import ServiceCard from "@/components/ServiceCard";
 import FAQAccordion from "@/components/FAQAccordion";
+import PortfolioDevicePreview from "@/components/portfolio/PortfolioDevicePreview";
 import { services } from "@/lib/services-data";
+import { publicFaqs } from "@/lib/public-faqs";
 
 const process = [
   { n: "01", title: "Discovery", body: "Tell us about your idea through our project form. We learn your goals, budget, and timeline." },
@@ -13,18 +14,6 @@ const process = [
   { n: "06", title: "Support", body: "Need updates, fixes, or ongoing management after launch? We're still here." },
 ];
 
-const faqs = [
-  { q: "What services do you offer?", a: "We build custom web and mobile applications, SaaS products, MVPs for startups, ecommerce platforms, WordPress websites, and offer hosting and maintenance for existing sites. Whatever stage your idea is at, we can help." },
-  { q: "How is pricing determined?", a: "Every project is different, so we don't use flat pricing. Tell us what you're building, and we'll send a clear, fixed-price proposal based on the scope. No hidden fees, no surprise invoices." },
-  { q: "How long does a typical project take?", a: "Most projects take around 3 to 6 weeks from kickoff to launch, depending on complexity. We'll give you a specific timeline estimate as part of your proposal." },
-  { q: "Do I need to pay upfront?", a: "It's your choice. You can pay the full project fee upfront, or split it across milestones with a deposit to begin. Either way, you'll always know exactly what you're paying for and when." },
-  { q: "Can I trust you with my project?", a: "Every project runs on a signed agreement covering scope, confidentiality, and payment terms, and your final files and IP are transferred to you on completion. Work is delivered in milestones, so you can review progress before releasing further payment." },
-  { q: "What if I don't know exactly what I need?", a: "That's completely normal. Tell us the problem you're trying to solve in the contact form, and we'll help shape it into the right solution during a discovery conversation. No technical knowledge required on your end." },
-  { q: "How many revisions are included?", a: "Each project includes a set number of revision rounds per milestone, agreed upfront in your proposal. This keeps the process fair for both sides while still giving you room to fine-tune the result." },
-  { q: "Do you offer support after launch?", a: "Yes. Every project includes a warranty period for post-launch fixes, and we offer ongoing care plans for updates, hosting, and maintenance if you want us to keep managing things long-term." },
-  { q: "How do you keep my project and data secure?", a: "Every engagement is covered by a signed confidentiality agreement, and account access is limited to only what's needed to complete your project. Your client account uses a secure magic-link sign-in flow. We never ask for a password, and access is tied to your verified email address." },
-];
-
 export const revalidate = 300;
 
 
@@ -32,50 +21,55 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-white to-pale pt-24 text-center">
-        <DotBlob size={420} className="left-1/2 top-[-40px] -ml-[210px] opacity-40" />
-        <div className="relative z-10 mx-auto max-w-6xl px-6">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" className="mx-auto mb-6">
-            <path
-              d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4"
-              stroke="#3d6fd1"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
-          <p className="mb-3.5 flex items-center justify-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent">
-            <span className="inline-block h-px w-4 bg-accent" /> Meridian Solutions
-          </p>
-          <h1 className="mx-auto max-w-[760px] font-serif text-[52px] leading-[1.14] text-navy">
-            We turn ideas into working solutions, <em className="italic text-ink">fast.</em>
-          </h1>
-          <p className="mx-auto mt-5 max-w-[520px] text-[17px] text-gray">
-            From small businesses going online to founders launching their first product, we build custom
-            websites, apps, and software that move at the speed of your business.
-          </p>
-          <div className="mt-8 flex justify-center">
-            <Link
-              href="/contact"
-              className="rounded-full bg-navy px-7 py-3.5 text-[15px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-accent-dark hover:shadow-lg"
-            >
-              Start Your Project
-            </Link>
+      <section className="relative isolate overflow-hidden bg-gradient-to-b from-white to-pale pb-14 pt-10 sm:pb-20 sm:pt-14 lg:pb-20 lg:pt-16">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-blue-100/60 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[.86fr_1.14fr] lg:gap-12">
+          <div className="max-w-xl">
+            <p className="home-hero-tag mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-navy shadow-sm sm:text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Nigeria based · building for the world
+            </p>
+            <h1 className="font-serif text-[clamp(2.75rem,5.5vw,4.65rem)] leading-[1.02] tracking-[-0.035em] text-navy">
+              We turn ideas into working solutions, <em className="italic text-accent">fast.</em>
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-7 text-gray sm:text-lg">
+              From a first website to a custom software product, we help businesses and founders shape the right idea and bring it to life.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href="/contact" className="brand-primary inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-lg">
+                Start a conversation
+              </Link>
+              <Link href="/portfolio" className="home-hero-secondary inline-flex min-h-12 items-center justify-center rounded-full border border-line bg-white/70 px-6 py-3 text-sm font-semibold text-navy transition hover:bg-white">
+                Explore our work
+              </Link>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-5 text-[11px] font-medium text-gray sm:text-xs">
+              <span>Websites</span><span>Custom software</span><span>Mobile apps</span><span>Product design</span>
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <PortfolioDevicePreview />
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 px-1">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-accent">Concept study</p>
+                <h2 className="mt-1 font-serif text-xl text-navy sm:text-2xl">CarePath · clinic booking</h2>
+              </div>
+              <Link href="/portfolio/carepath" className="text-xs font-semibold text-navy underline decoration-accent underline-offset-4 transition hover:text-accent sm:text-sm">
+                View concept
+              </Link>
+            </div>
           </div>
         </div>
-
-        <div className="relative z-10 mx-auto mt-14 max-w-6xl px-6">
-          <div className="grid grid-cols-1 gap-4 rounded-t-[36px] bg-sky px-6 pt-14 sm:grid-cols-3">
+        <div className="relative mx-auto mt-12 max-w-6xl px-5 sm:px-8 lg:mt-16">
+          <div className="grid gap-3 border-t border-line pt-5 sm:grid-cols-3 sm:gap-6">
             {[
-              { n: 1, title: "Small Businesses", body: "Get online properly: fast, professional sites and booking systems." },
-              { n: 2, title: "Founders & Startups", body: "Turn your idea into a working MVP or SaaS product." },
-              { n: 3, title: "Established Businesses", body: "Custom tools and platforms shaped around how you work." },
-            ].map((a) => (
-              <div key={a.n} className="relative rounded-t-2xl bg-white px-6 pb-10 pt-9 text-center">
-                <div className="absolute left-1/2 top-[-19px] flex h-[38px] w-[38px] -translate-x-1/2 items-center justify-center rounded-full border border-line bg-white font-serif text-[17px] text-navy shadow-md">
-                  {a.n}
-                </div>
-                <h4 className="mb-2 mt-2 font-serif text-xl text-navy">{a.title}</h4>
-                <p className="text-[12.5px] text-gray">{a.body}</p>
+              { title: "Small businesses", body: "Professional websites and useful digital tools." },
+              { title: "Founders & startups", body: "MVPs and software shaped around your product." },
+              { title: "Established teams", body: "Custom platforms that fit the way you work." },
+            ].map((audience) => (
+              <div key={audience.title} className="py-2 sm:py-3">
+                <h2 className="text-sm font-semibold text-navy">{audience.title}</h2>
+                <p className="mt-1 text-xs leading-5 text-gray sm:text-sm">{audience.body}</p>
               </div>
             ))}
           </div>
@@ -128,35 +122,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Selected work */}
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <div className="mb-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-[640px]">
-            <p className="mb-3.5 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent"><span className="inline-block h-px w-4 bg-accent" /> Selected Work</p>
-            <h2 className="font-serif text-[38px] leading-[1.15] text-navy">Work that starts with the <em className="italic text-accent">problem.</em></h2>
-            <p className="mt-3.5 text-[16.5px] text-gray">We publish real work when it is ready. Until then, we keep concept work clearly labelled rather than dressing it up as client results.</p>
-          </div>
-          <Link href="/portfolio" className="text-sm font-semibold text-navy underline underline-offset-4">View all work</Link>
-        </div>
-        <Link href="/portfolio/carepath" className="group block overflow-hidden rounded-[28px] border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-xl">
-          <div className="grid lg:grid-cols-[1.1fr_.9fr]">
-            <div className="min-h-[280px] bg-gradient-to-br from-pale via-sky to-white p-8 sm:p-12">
-              <span className="rounded-full border border-line bg-white px-3 py-1 text-[11px] font-semibold text-accent">Concept Project</span>
-              <div className="mt-10 rounded-2xl border border-line bg-white p-5 shadow-lg">
-                <div className="mb-4 flex items-center justify-between"><div className="h-2 w-28 rounded bg-pale" /><div className="h-7 w-7 rounded-full bg-pale" /></div>
-                <div className="grid gap-3 sm:grid-cols-3"><div className="h-24 rounded-xl bg-pale" /><div className="h-24 rounded-xl bg-pale" /><div className="h-24 rounded-xl bg-pale" /></div>
-              </div>
-            </div>
-            <div className="flex flex-col justify-center p-8 sm:p-12">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">SaaS Concept</p>
-              <h3 className="mt-2 font-serif text-3xl text-navy">CarePath: Clinic Booking System</h3>
-              <p className="mt-4 text-sm leading-6 text-gray">A concept for a modern appointment booking and patient management platform designed around the practical needs of small clinics.</p>
-              <span className="mt-7 text-sm font-semibold text-navy transition group-hover:text-accent">Explore concept</span>
-            </div>
-          </div>
-        </Link>
-      </section>
-
       {/* About + team */}
       <section className="bg-pale py-24">
         <div className="mx-auto max-w-6xl px-6">
@@ -188,7 +153,8 @@ export default function HomePage() {
               A few things <em className="italic text-accent">people usually ask.</em>
             </h2>
           </div>
-          <FAQAccordion items={faqs} />
+          <FAQAccordion items={publicFaqs} />
+          <div className="mt-8 text-center"><Link href="/faq" className="text-sm font-semibold text-accent hover:underline">Read all frequently asked questions →</Link></div>
         </div>
       </section>
     </>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import PortalShell from "@/components/portal/PortalShell";
-import { createClient } from "@/lib/supabase/server";
+import { getPortalAccess } from "@/lib/portal-access";
 
 export const metadata: Metadata = {
   title: "Client Portal | Meridian Solutions",
@@ -10,15 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
+  const { supabase, user, profile, allowed } = await getPortalAccess();
   if (!user) redirect("/login?next=/portal");
+  if (!allowed) redirect("/auth/complete");
 
-  const [{ data: profile }, { count: unreadNotifications }] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
-    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("recipient_id", user.id).is("read_at", null).is("dismissed_at", null),
-  ]);
-
-  return <PortalShell name={profile?.full_name || user.email?.split("@")[0] || "Client"} unreadNotifications={unreadNotifications ?? 0}>{children}</PortalShell>;
+  return <PortalShell name={profile?.full_name || user.email?.split("@")[0] || "Client"}>{children}</PortalShell>;
 }

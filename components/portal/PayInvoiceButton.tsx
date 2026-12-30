@@ -1,42 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import { formatInvoiceMoney } from "@/lib/client-invoice-policy";
+import { checkoutReview } from "@/lib/payment-preparation-policy";
 
-export default function PayInvoiceButton({ invoiceId, amount, milestoneId, label = "Pay now" }: { invoiceId: string; amount: number; milestoneId?: string | null; label?: string }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+export default function PayInvoiceButton({ amount, currency, itemLabel }: { amount: string; currency: string; itemLabel: string }) {
+  const [reviewing, setReviewing] = useState(false);
+  const prepared = checkoutReview({ amount, currency, itemLabel });
+  if (!prepared.ok) return <p role="status" className="max-w-sm text-xs leading-5 text-gray">Payment review unavailable because the amount or currency could not be verified. No payment request was sent.</p>;
 
-  async function start() {
-    setBusy(true);
-    setError(null);
-    try {
-      const supabase = createClient();
-      const { data: payment, error: createError } = await supabase.rpc("create_client_payment", {
-        p_invoice_id: invoiceId,
-        p_amount: amount,
-        p_milestone_id: milestoneId ?? null,
-      });
-      if (createError) throw new Error(createError.message);
-      const paymentId = Array.isArray(payment) ? payment[0]?.payment_id : payment?.payment_id;
-      if (!paymentId) throw new Error("We could not create the payment session.");
+  if (reviewing) return <section aria-label="Payment review" className="w-full rounded-xl border border-line bg-pale p-4 sm:max-w-sm">
+    <h3 className="text-sm font-semibold text-navy">Review payment</h3>
+    <p className="mt-2 text-xs leading-5 text-gray">This review uses the amount recorded on the authorized invoice or milestone. It has not started checkout, contacted Paystack or reserved this amount.</p>
+    <dl className="mt-4 space-y-3 text-sm"><div><dt className="text-xs text-gray">Payment for</dt><dd className="mt-1 break-words font-semibold text-navy">{prepared.draft.itemLabel}</dd></div><div><dt className="text-xs text-gray">Amount due</dt><dd className="mt-1 font-semibold text-navy">{formatInvoiceMoney(prepared.draft.amount, prepared.draft.currency)} <span className="text-xs font-normal">({prepared.draft.amount} {prepared.draft.currency})</span></dd></div></dl>
+    <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => setReviewing(false)} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-navy">Back</button><button type="button" disabled className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white opacity-60">Continue to Paystack unavailable</button></div>
+    <p role="status" className="mt-3 text-xs leading-5 text-gray">Checkout is disabled until secure initialization, server-side balance checks and signed settlement are connected. If you need to arrange payment, prepare a billing question for Meridian.</p>
+    <Link href="/portal/support/new?topic=payment" className="mt-3 inline-flex rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-accent">Ask Meridian about payment</Link>
+  </section>;
 
-      const { data, error: initError } = await supabase.functions.invoke("paystack-initialize", {
-        body: { payment_id: paymentId },
-      });
-      if (initError) throw new Error(initError.message);
-      if (!data?.authorization_url) throw new Error("Paystack did not return a checkout link.");
-      window.location.assign(data.authorization_url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to start payment.");
-      setBusy(false);
-    }
-  }
-
-  return <div>
-    <button type="button" onClick={start} disabled={busy} className="rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#213e68] disabled:cursor-not-allowed disabled:opacity-60">
-      {busy ? "Opening secure checkout…" : label}
-    </button>
-    {error ? <p className="mt-2 text-xs text-red-700" role="alert">{error}</p> : null}
-  </div>;
+  return <div className="max-w-sm"><button type="button" onClick={() => setReviewing(true)} aria-label={`Review payment for ${prepared.draft.itemLabel}`} className="rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white">Review payment</button><p className="mt-2 text-xs leading-5 text-gray">Review the recorded amount before checkout becomes available. No payment request is sent.</p></div>;
 }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <style>
+    .tile { fill: #F5F7FB; }
+    .mark { fill: #071638; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #071638; }
+      .mark { fill: #F8FAFC; }
+    }
+  </style>
+  <rect class="tile" width="512" height="512" rx="116"/>
+  <path class="mark" d="M72 104C72 86.327 86.327 72 104 72H151L256 178L361 72H408C425.673 72 440 86.327 440 104V440H354V250L256 334L158 250V440H72V104Z"/>
+  <path d="M158 440L256 350L354 440H158Z" fill="#1649F5"/>
+</svg>
