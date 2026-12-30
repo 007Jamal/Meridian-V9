@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 284 — Prepare a narrow repair for unsafe structural grants
+
+### DB-267 — Remove API-role TRUNCATE/DDL privileges without broadening access
+
+- **Before:** the user supplied 1,614 `table_privileges` rows for 88 public and 9 storage relations. `anon` had `REFERENCES`, `TRIGGER` and `TRUNCATE` on 44 public relations; `authenticated` on 86; `service_role` on all 88. The upload did not include RLS policies, default ACLs, indexes or grantors.
+- **Plan:** preserve the sanitized counts, prepare a transaction-guarded repair limited to the three structural privileges on current `public` relations, and test that data-operation grants and RLS remain unchanged. Do not change storage, infer missing policy evidence or apply production SQL without a reachable authorized SQL session.
+- **Result:** local isolated PostgreSQL verification passes 2/2 focused tests and the full database suite passes 57/57: exact-baseline preflight, data-grant/RLS preservation, structural-grant removal, repeatability, drift refusal and role guard. Candidate [repair 004](supabase/repairs/004_revoke_api_role_structural_privileges.sql) is staged but not applied to Supabase. See [the sanitized privilege summary](supabase/baseline/table-privilege-summary.json) and [repair notes](supabase/repairs/README.md). Live application and future default-privilege inventory remain `NEEDS-DB`.
+
 ## Phase 283 — Refresh live Supabase API baseline and retry SQL transport
 
 ### DB-266 — Record current API metadata and PostgreSQL connectivity evidence

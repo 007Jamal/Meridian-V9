@@ -16,6 +16,12 @@ After the user reported successful SQL Editor execution of the first repair, liv
 
 The subsequent live recheck passed: own full name and username changes persisted, the other known-existing test profile stayed hidden and unmodified, and self-deactivation was rejected. Both accounts and profiles were removed. The sanitized report records `profile_update_verified: true` and overall `partial`, because business/organization boundaries still need fixtures. `node scripts/verify-client-access.mjs --live-fixtures` can repeat these explicitly authorized disposable-account checks; it does not attempt live role elevation.
 
+## API-role structural privileges
+
+The user-supplied SQL Editor table-privilege export shows `anon`, `authenticated`, and `service_role` holding `REFERENCES`, `TRIGGER`, and `TRUNCATE` across 44, 86, and 88 `public` relations respectively. `TRUNCATE` bypasses RLS; the other two privileges are for schema operations and are not required by ordinary app queries. [Repair 004](004_revoke_api_role_structural_privileges.sql) revokes only those three privileges from those three API roles on current `public` relations. It does not change `SELECT`, `INSERT`, `UPDATE`, `DELETE`, storage grants or policies. It checks the uploaded counts before applying and aborts if privileges remain through another grant path. It is repeatable after a clean application and has not been applied to production. The full RLS/index/default-privilege inventory is still missing.
+
+The isolated PostgreSQL test verifies the exact baseline, unchanged data grants/RLS, removal of the structural privileges, repeat application, drift refusal and the `postgres` execution guard.
+
 ## Issued client invoice reads
 
 `003_client_invoice_read_api.sql` is an additive read-only API for the portal. The user reports installing it; live verification is deferred while application structure is prioritized. It checks account state, issued records and individual/active-organization ownership, and returns bounded client-facing billing details with exact decimal balances. It preserves existing policies, table grants and finance writes. Its schema/owner/function preconditions abort on incompatible state. See [the full contract and validation limits](../../docs/INVOICES.md).

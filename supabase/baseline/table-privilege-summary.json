@@ -1,0 +1,58 @@
+{
+  "evidence": "User-supplied Supabase SQL Editor table_privileges result; 1614 rows, summarized without user or business records.",
+  "schemas": {
+    "public": {
+      "tables": 88,
+      "anon": {
+        "SELECT": 6,
+        "REFERENCES": 44,
+        "TRIGGER": 44,
+        "TRUNCATE": 44
+      },
+      "authenticated": {
+        "SELECT": 76,
+        "INSERT": 68,
+        "UPDATE": 58,
+        "DELETE": 21,
+        "REFERENCES": 86,
+        "TRIGGER": 86,
+        "TRUNCATE": 86
+      },
+      "service_role": {
+        "SELECT": 10,
+        "INSERT": 2,
+        "UPDATE": 2,
+        "DELETE": 2,
+        "REFERENCES": 88,
+        "TRIGGER": 88,
+        "TRUNCATE": 88
+      }
+    },
+    "storage": {
+      "tables": 9,
+      "anon": {
+        "SELECT": 7,
+        "INSERT": 3,
+        "UPDATE": 3,
+        "DELETE": 3
+      },
+      "authenticated": {
+        "SELECT": 7,
+        "INSERT": 3,
+        "UPDATE": 3,
+        "DELETE": 3
+      },
+      "service_role": {
+        "SELECT": 9,
+        "INSERT": 7,
+        "UPDATE": 7,
+        "DELETE": 7
+      }
+    }
+  },
+  "limits": [
+    "The upload contains table privileges only; it does not include policies, indexes, constraints, triggers, function bodies, owners, grant options, or default privileges.",
+    "Storage privileges are recorded for context and are not modified by repair 004.",
+    "TRUNCATE is not constrained by row-level security. The proposed repair only revokes REFERENCES, TRIGGER, and TRUNCATE from the three API roles in public; it preserves data-operation grants and RLS policies."
+  ]
+}
