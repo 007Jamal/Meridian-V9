@@ -14,6 +14,15 @@ Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live
 - **Result:** `VERIFIED` locally: focused Bachs policy tests pass 6/6, the full unit suite passes 299/299, and `npm run typecheck` passes. This helper authenticates a delivery only. There is no event parser, mounted webhook route, durable inbox/deduplication, trusted attempt lookup, or atomic settlement. No Bachs credentials or payment operation were used.
 - **Source:** [Bachs webhook setup and verification](https://docs.bachs.io/guides/webhooks/overview), retrieved 2026-12-30.
 
+## Phase 292 — Normalize exact Bachs collection success events
+
+### CORE-275 — Keep non-exact Bachs collection outcomes out of settlement
+
+- **Before:** signature verification produced an authenticated body, but there was no Bachs event parser to enforce event identity, organization scope, reference presence, successful payment state or exact currency precision before the shared settlement contract.
+- **Change:** added `verifyBachsCollectionWebhook`, which verifies the signature then validates the documented event ID/type/timestamp and configured organization. It normalizes only `SUCCEEDED` collections with a valid reference and a configured currency fraction scale, preserves the Bachs event ID for durable delivery idempotency, and allows nullable `charge_id` without substituting it for the event identity. `ACCEPTED`, `OVERPAID`, absent references and unknown currency precision fail closed.
+- **Result:** `VERIFIED` locally: focused Bachs policy tests pass 8/8, the full unit suite passes 301/301, `npm run typecheck` passes, and `git diff --check` is clean. The normalizer does not query attempts, write webhook events, deduplicate in storage, call Bachs APIs or settle invoices. No live provider or database operation occurred.
+- **Source:** [Bachs `collection.succeeded` event](https://docs.bachs.io/guides/webhooks/events/collection-succeeded), retrieved 2026-12-30.
+
 ## Phase 290 — Constrain notification email destinations
 
 ### CORE-273 — Reuse the Portal allowlist for outgoing notification links
