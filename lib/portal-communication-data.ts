@@ -7,11 +7,14 @@ import { activeConversationIds, clientConversation, clientConversationTypes, cli
 const communicationScope = cache(async (includeProjectScope = false) => {
   const access = await getPortalAccess();
   if (!access.allowed || !access.user) throw new Error("Account unavailable");
-  const members = await access.supabase.from("conversation_members").select("conversation_id,profile_id,left_at").eq("profile_id", access.user.id).is("left_at", null).order("conversation_id").limit(201);
+  const memberQuery = access.supabase.from("conversation_members").select("conversation_id,profile_id,left_at").eq("profile_id", access.user.id).is("left_at", null).order("conversation_id").limit(201);
+  const [members, parallelOrganizations] = includeProjectScope
+    ? await Promise.all([memberQuery, getClientOrganizationIds(access.user.id)])
+    : [await memberQuery, undefined];
   if (members.error || (members.data?.length ?? 0) > 200) throw new Error("Membership unavailable");
   const ids = activeConversationIds(members.data ?? [], access.user.id);
   if (!ids.length && !includeProjectScope) return { access, scope: { userId: access.user.id, members: ids, organizations: [], projects: [] } };
-  const organizations = await getClientOrganizationIds(access.user.id);
+  const organizations = parallelOrganizations ?? await getClientOrganizationIds(access.user.id);
   if (organizations.length > 100) throw new Error("Organization scope too large");
   const owner = { userId: access.user.id, organizations };
   const projects = await access.supabase.from("projects").select("id,client_id,organization_id").or(portalOwnerFilter(owner, "client_id")).order("id").limit(101);

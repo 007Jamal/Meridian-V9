@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 294 — Parallelize independent Portal communication scope reads
+
+### CORE-277 — Remove one sequential scope round trip for project-filtered conversations
+
+- **Before:** `communicationScope(true)` fetched conversation memberships, then active organization memberships, then client-owned projects. Membership and organization scope are independent after account validation, but were awaited serially.
+- **Change:** for requests that require project scope, run the bounded membership query and validated organization-scope lookup concurrently. The project query still waits for organization validation. For an unfiltered request with no active conversation membership, preserve the existing early return and skip organization/project queries.
+- **Result:** `VERIFIED` locally. TypeScript passes, `npm test` passes 306/306, and the project-message scope browser test passes 1/1 against a rebuilt offline app. The change removes one serial dependency from the project-filtered scope path, but no production p95 or live database benchmark was run. No ownership predicate or query bound changed; no SQL, UI or live database operation was performed.
+
 ## Phase 291 — Add isolated Bachs webhook signature verification
 
 ### CORE-274 — Verify Bachs timestamped webhook signatures from the exact raw body
