@@ -53,6 +53,15 @@ export function safeNotificationPath(value: unknown) {
     return null;
   } catch { return null; }
 }
+export function safeNotificationEmailAction(value: unknown, origin: unknown) {
+  const path = safeNotificationPath(value);
+  if (!path || typeof origin !== "string") return null;
+  try {
+    const base = new URL(origin);
+    if (base.protocol !== "https:" || base.username || base.password || base.pathname !== "/" || base.search || base.hash) return null;
+    return new URL(path, base.origin).toString();
+  } catch { return null; }
+}
 export function clientNotification(value: unknown, userId: string) {
   const record = row(value);
   if (record.recipient_id !== userId || !Object.hasOwn(record, "dismissed_at") || record.dismissed_at !== null || !Object.hasOwn(record, "read_at") || (record.read_at !== null && typeof record.read_at !== "string")) throw new Error("Unavailable notification");

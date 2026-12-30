@@ -6,6 +6,8 @@ import { MAX_NOTIFICATION_DISPATCH_REQUEST_BYTES, parseNotificationDispatchLimit
 import { readBoundedResendJson, resendAcceptance, resendErrorMessage } from "@/lib/resend-response-policy";
 import { readBoundedJson } from "@/lib/request-body";
 import { NOTIFICATION_STALE_OUTCOME_REVIEW_CODE } from "@/lib/admin-operations-policy";
+import { safeNotificationEmailAction } from "@/lib/portal-communication-policy";
+import { SITE_URL } from "@/lib/seo";
 
 export const runtime = "nodejs";
 
@@ -121,10 +123,11 @@ export async function POST(request: Request) {
 
     let response: Response;
     try {
+      const actionUrl = safeNotificationEmailAction(notification.action_url, SITE_URL);
       response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [profile.email], subject: notification.title, text: `${notification.body}${notification.action_url ? `\\n\\n${notification.action_url}` : ""}` }),
+        body: JSON.stringify({ from, to: [profile.email], subject: notification.title, text: `${notification.body}${actionUrl ? `\n\n${actionUrl}` : ""}` }),
         signal: AbortSignal.timeout(8_000),
         cache: "no-store",
       });

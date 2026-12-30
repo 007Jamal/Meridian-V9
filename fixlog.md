@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 290 — Constrain notification email destinations
+
+### CORE-273 — Reuse the Portal allowlist for outgoing notification links
+
+- **Before:** in-app notification rendering passed stored actions through `safeNotificationPath`, but the email worker appended `action_url` directly to outgoing text. A stored external or unsupported destination could therefore be mailed even though the Portal suppressed it. The message builder also emitted literal backslash-n sequences.
+- **Change:** added `safeNotificationEmailAction` to the existing pure Portal communication policy. The dispatcher now accepts only allowlisted Portal paths, discards query strings, and rebuilds links using `SITE_URL` after validating a clean HTTPS origin. Email text uses actual line breaks. Added tests for valid paths, external/script/admin/path-manipulation cases, query stripping and origin validation.
+- **Result:** `VERIFIED` locally: `npm test` passes 293/293 and `npm run typecheck` passes. No live email was sent, no database or UI behavior changed, and no production SQL was applied.
+
 ## Phase 289 — Add a provider-neutral settlement boundary
 
 ### CORE-272 — Share verified payment matching across Paystack and Bachs

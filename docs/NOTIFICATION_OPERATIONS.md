@@ -24,6 +24,7 @@ The `limit` is optional, defaults to 25, and accepts only whole numbers from 1 t
 - A claim left `processing` for more than 10 minutes is conditionally marked `failed` with an outcome-unknown review code. It is not returned to `pending`, because Resend may already have accepted the email.
 - The Admin notification queue displays a fixed instruction for that review code. It omits raw provider errors, recipient addresses, message content, provider message IDs and metadata. It cannot resend or resolve the record.
 - A run's `processed` value counts stale claims moved to review and pending deliveries handled. `results` gives only delivery IDs and safe result codes.
+- Email action destinations pass the same Portal path allowlist used for in-app notifications and are rebuilt on Meridian's canonical HTTPS origin. Stored external URLs, unsupported routes, and query strings are omitted; an email body cannot turn a database value into an arbitrary external link.
 
 ## Concurrency contract
 
