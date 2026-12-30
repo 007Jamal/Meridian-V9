@@ -5,6 +5,14 @@ Every fix is logged **before** the change (problem + evidence) and **after** the
 
 Status legend: `PLANNED` · `APPLIED` · `VERIFIED` · `NEEDS-DB` (requires live Supabase) · `NEEDS-RECHECK` (evidence is historical) · `NEEDS-OWNER` (external credential status) · `STALE—DO NOT RUN` · `OPEN`
 
+## Phase 285 — Apply and recheck API-role structural privilege repair
+
+### DB-268 — Confirm public structural privileges are removed
+
+- **Before:** Phase 284 recorded the user-supplied table-privilege baseline and a locally verified candidate; live application was still outstanding.
+- **Plan:** use the exact guarded SQL candidate as the `postgres` role. Preserve data-operation grants, storage privileges and RLS. Rerun the safe Supabase API access check without requesting or printing customer rows.
+- **Result:** user reports the SQL Editor returned “Success, no rows returned.” Repair 004 includes a transaction-ending postcheck that raises and rolls back if `anon`, `authenticated`, or `service_role` still has effective `REFERENCES`, `TRIGGER`, or `TRUNCATE` on a current public relation. `npm run check:supabase` passes again: admin credential check and all eight zero-row reads succeed. Full RLS/index/default-privilege inventory remains outstanding; this result does not certify client tenant isolation or write policy behavior.
+
 ## Phase 284 — Prepare a narrow repair for unsafe structural grants
 
 ### DB-267 — Remove API-role TRUNCATE/DDL privileges without broadening access
